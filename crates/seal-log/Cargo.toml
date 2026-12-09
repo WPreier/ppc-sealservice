@@ -1,0 +1,19 @@
+[package]
+name = "seal-log"
+description = "Transparenz-Log für PPC-Siegel: Merkle-Baum nach RFC 9162, Kacheln nach C2SP tlog-tiles, Checkpoints nach C2SP tlog-checkpoint"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+sha2.workspace = true
+base64.workspace = true
+
+[dev-dependencies]
+hex.workspace = true
+
+[lints]
+workspace = true
