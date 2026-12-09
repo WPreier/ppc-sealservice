@@ -64,8 +64,10 @@ pub fn ebene(blaetter: &[Hash], h: u32) -> Vec<Hash> {
     let mut stufe = blaetter.to_vec();
     for _ in 0..h {
         stufe = stufe
-            .chunks_exact(2)
-            .map(|p| knoten(&p[0], &p[1]))
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|[l, r]| knoten(l, r))
             .collect();
     }
     stufe
