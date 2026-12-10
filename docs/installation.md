@@ -1,6 +1,6 @@
 # Installation ab Debian 13
 
-Stand 0.1.7 (10.12.2026). Ziel: ein Server für `seals.ppc.at`, ausgehend von einem frisch installierten **Debian 13 „trixie“** (nur Grundsystem und SSH-Server, sonst nichts). Verwandte Anleitungen: [neustart.md](neustart.md), [fehlersuche.md](fehlersuche.md).
+Stand 0.1.9 (10.12.2026). Ziel: ein Server für `seals.ppc.at`, ausgehend von einem frisch installierten **Debian 13 „trixie“** (nur Grundsystem und SSH-Server, sonst nichts). Verwandte Anleitungen: [neustart.md](neustart.md), [fehlersuche.md](fehlersuche.md).
 
 ## Wichtig vorab: Was heute lauffähig ist
 
@@ -20,7 +20,8 @@ Alle Konfigurationsdateien liegen im Repository unter [`deploy/`](../deploy/READ
 
 * **Befehle auf dem Debian-Server** sind Bash. Bis Abschnitt 2 als `root`, danach als Verwaltungsbenutzer mit `sudo`.
 * **Befehle auf dem Windows-PC** sind PowerShell und als solche gekennzeichnet.
-* Platzhalter: `admin` = Name des Verwaltungsbenutzers (frei wählbar, z. B. `wolfgang`), `SERVER-IP` = öffentliche IPv4-Adresse des Servers.
+* Verwaltungsbenutzer: **`sealsadmin`** (Vorgabe; mit diesem Benutzer meldet man sich per SSH an und arbeitet mit `sudo`). Der Dienst selbst läuft getrennt davon unter dem Systembenutzer `seal` ohne Anmeldung (Abschnitt 8).
+* Platzhalter: `SERVER-IP` = öffentliche IPv4-Adresse des Servers.
 
 ## Voraussetzungen
 
@@ -34,7 +35,7 @@ Alle Konfigurationsdateien liegen im Repository unter [`deploy/`](../deploy/READ
 Nur einmal nötig. Falls `$env:USERPROFILE\.ssh\id_ed25519` schon existiert, überspringen.
 
 ```powershell
-ssh-keygen -t ed25519 -C "admin@seals.ppc.at"
+ssh-keygen -t ed25519 -C "sealsadmin@seals.ppc.at"
 Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub
 ```
 
@@ -63,23 +64,23 @@ hostnamectl set-hostname seals
 Verwaltungsbenutzer mit `sudo` anlegen (fragt nach einem Passwort; das wird für `sudo` gebraucht):
 
 ```bash
-adduser admin
-usermod -aG sudo admin
-install -d -m 700 -o admin -g admin /home/admin/.ssh
+adduser sealsadmin
+usermod -aG sudo sealsadmin
+install -d -m 700 -o sealsadmin -g sealsadmin /home/sealsadmin/.ssh
 ```
 
-Öffentlichen Schlüssel vom Windows-PC übertragen. In **PowerShell** auf dem PC (fragt nach dem Passwort von `admin`):
+Öffentlichen Schlüssel vom Windows-PC übertragen. In **PowerShell** auf dem PC (fragt nach dem Passwort von `sealsadmin`):
 
 ```powershell
-Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub | ssh admin@SERVER-IP "cat >> ~/.ssh/authorized_keys; chmod 600 ~/.ssh/authorized_keys"
-ssh admin@SERVER-IP
+Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub | ssh sealsadmin@SERVER-IP "cat >> ~/.ssh/authorized_keys; chmod 600 ~/.ssh/authorized_keys"
+ssh sealsadmin@SERVER-IP
 ```
 
 Die zweite Zeile muss **ohne Passwortabfrage** anmelden (höchstens die Passphrase des Schlüssels). Erst dann weiter.
 
 ## 3. SSH absichern
 
-Ab hier als `admin`. **Die bestehende Sitzung offen lassen**, bis die Anmeldung in einem zweiten Fenster geklappt hat; sonst sperrt man sich bei einem Fehler aus.
+Ab hier als `sealsadmin`. Der Inhalt entspricht [`deploy/ssh/10-ppc.conf`](../deploy/ssh/10-ppc.conf) (der Quellcode ist an dieser Stelle noch nicht auf dem Server, daher als Text). **Die bestehende Sitzung offen lassen**, bis die Anmeldung in einem zweiten Fenster geklappt hat; sonst sperrt man sich bei einem Fehler aus.
 
 ```bash
 sudo tee /etc/ssh/sshd_config.d/10-ppc.conf >/dev/null <<'EOF'
@@ -87,7 +88,7 @@ PermitRootLogin no
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PubkeyAuthentication yes
-AllowUsers admin
+AllowUsers sealsadmin
 X11Forwarding no
 MaxAuthTries 3
 EOF
@@ -98,7 +99,7 @@ sudo systemctl reload ssh
 `sshd -t` darf nichts ausgeben. Dann in einem **zweiten PowerShell-Fenster** prüfen:
 
 ```powershell
-ssh admin@SERVER-IP
+ssh sealsadmin@SERVER-IP
 ```
 
 ## 4. Firewall (nftables)
@@ -134,7 +135,7 @@ sudo systemctl enable --now nftables
 sudo nft list ruleset
 ```
 
-Danach im zweiten PowerShell-Fenster noch einmal `ssh admin@SERVER-IP` testen.
+Danach im zweiten PowerShell-Fenster noch einmal `ssh sealsadmin@SERVER-IP` testen.
 
 Schutz gegen wiederholte Anmeldeversuche:
 
@@ -187,7 +188,7 @@ Es werden nur Sicherheitsupdates von Debian eingespielt, ohne automatischen Neus
 
 ## 7. Rust, Quellcode, Bauen und Testen
 
-Debian 13 liefert ein älteres Rust als die verlangte Version 1.88; deshalb kommt Rust über `rustup` (nur für den Benutzer `admin`, nicht systemweit).
+Debian 13 liefert ein älteres Rust als die verlangte Version 1.88; deshalb kommt Rust über `rustup` (nur für den Benutzer `sealsadmin`, nicht systemweit).
 
 ```bash
 sudo apt install -y build-essential pkg-config
@@ -448,3 +449,82 @@ curl -sSI https://seals.ppc.at/ | head -1
 * Ab D1 zusätzlich `systemctl is-active seal-api` = `active` und `curl -fsS https://seals.ppc.at/v1/gesund` ohne Fehler.
 
 Was bei einem Fehler zu tun ist, steht in [fehlersuche.md](fehlersuche.md).
+
+## 12. Neue Version einspielen
+
+Für einen Server, der schon nach dieser Anleitung läuft. Welche Version gerade ausgecheckt ist und was sich geändert hat:
+
+```bash
+cd ~/ppc-sealservice
+git describe --tags
+git fetch --tags
+git log --oneline HEAD..origin/main
+```
+
+Was neu ist, steht im [CHANGELOG](../CHANGELOG.md). Dann holen, prüfen, bauen (`v0.1.9` durch die gewünschte Version ersetzen; für den neuesten Stand `git checkout main` und `git pull`):
+
+```bash
+git checkout v0.1.9
+source "$HOME/.cargo/env"
+rustup update stable
+bash ci/version.sh
+cargo test --locked --workspace
+cargo build --locked --release --workspace
+```
+
+Konfigurationsdateien vergleichen. **Nicht blind überschreiben:** certbot hat die nginx- und Apache-Dateien auf dem Server um HTTPS ergänzt. Geänderte Zeilen dort von Hand übernehmen; die übrigen Dateien können kopiert werden.
+
+```bash
+sudo diff -u /etc/ssh/sshd_config.d/10-ppc.conf deploy/ssh/10-ppc.conf
+sudo diff -u /etc/seal/seal.env deploy/seal.env
+sudo diff -u /etc/systemd/system/seal-api.service deploy/systemd/seal-api.service
+diff -u /var/www/seals/index.html deploy/www/index.html
+sudo diff -u /etc/nginx/sites-available/seals.ppc.at deploy/nginx/seals.ppc.at
+sudo diff -u /etc/apache2/sites-available/seals.ppc.at.conf deploy/apache/seals.ppc.at.conf
+sudo diff -u /etc/sedat/sedat.toml deploy/sedat/sedat.toml
+```
+
+Keine Ausgabe heißt: gleich. Meldet `diff` „No such file or directory“, ist dieser Teil auf dem Server nicht eingerichtet (z. B. der nicht gewählte Eingang); dann überspringen. Übernehmen, wo es Unterschiede gibt:
+
+```bash
+sudo install -m 640 -o root -g seal deploy/seal.env /etc/seal/seal.env
+sudo install -m 644 deploy/systemd/seal-api.service /etc/systemd/system/seal-api.service
+sudo systemctl daemon-reload
+sudo install -m 644 deploy/www/index.html /var/www/seals/index.html
+```
+
+Bei sedat: `sudo install -m 640 -o root -g sedat deploy/sedat/sedat.toml /etc/sedat/sedat.toml`, dann neu laden wie in [neustart.md](neustart.md). Ab D1 zusätzlich das neue Programm einspielen und den Dienst neu starten (Abschnitt 10). Zum Schluss die Abnahme aus Abschnitt 11.
+
+### Umstieg auf den Verwaltungsbenutzer `sealsadmin`
+
+Ab Version 0.1.9 heißt der Verwaltungsbenutzer `sealsadmin`. Auf einem Server, der noch einen anderen Benutzer verwendet (im Folgenden `ALTER-BENUTZER`), als dieser angemeldet:
+
+```bash
+sudo adduser sealsadmin
+sudo usermod -aG sudo sealsadmin
+sudo install -d -m 700 -o sealsadmin -g sealsadmin /home/sealsadmin/.ssh
+sudo install -m 600 -o sealsadmin -g sealsadmin ~/.ssh/authorized_keys /home/sealsadmin/.ssh/authorized_keys
+sudo sed -i 's/^AllowUsers .*/AllowUsers ALTER-BENUTZER sealsadmin/' /etc/ssh/sshd_config.d/10-ppc.conf
+sudo sshd -t
+sudo systemctl reload ssh
+```
+
+**Sitzung offen lassen** und in einem zweiten PowerShell-Fenster prüfen (Anmeldung ohne Passwort, `sudo` mit dem neuen Passwort):
+
+```powershell
+ssh sealsadmin@SERVER-IP
+```
+
+```bash
+sudo -v
+```
+
+Klappt beides, als `sealsadmin` Rust und den Quellcode einrichten (Abschnitt 7: `rustup`, `git clone`, bauen; sedat-Quellcode bei Variante 9C ebenso) und erst danach den alten Benutzer aus der SSH-Freigabe nehmen:
+
+```bash
+sudo install -m 644 ~/ppc-sealservice/deploy/ssh/10-ppc.conf /etc/ssh/sshd_config.d/10-ppc.conf
+sudo sshd -t
+sudo systemctl reload ssh
+```
+
+Den alten Benutzer erst löschen, wenn nichts mehr in seinem Home-Verzeichnis gebraucht wird: `sudo deluser --remove-home ALTER-BENUTZER`.

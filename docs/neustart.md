@@ -2,7 +2,7 @@
 
 Stand 0.1.7 (10.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Bei Problemen: [fehlersuche.md](fehlersuche.md).
 
-Befehle auf dem Server sind Bash (als `admin`, mit `sudo`); Befehle auf dem Windows-PC sind PowerShell. `admin` steht für den Verwaltungsbenutzer.
+Befehle auf dem Server sind Bash (als `sealsadmin`, mit `sudo`); Befehle auf dem Windows-PC sind PowerShell. `sealsadmin` ist der Verwaltungsbenutzer aus [installation.md](installation.md).
 
 **Bis D1:** Den Dienst `seal-api` gibt es noch nicht. Alle Zeilen mit `seal-api` gelten erst, wenn er installiert ist; vorher weglassen.
 
@@ -19,7 +19,7 @@ Nur der Dienst mit `active` ist gemeint; die Befehle für die anderen beiden weg
 PowerShell auf dem Windows-PC:
 
 ```powershell
-ssh admin@seals.ppc.at
+ssh sealsadmin@seals.ppc.at
 ```
 
 ## Wann neu starten?
@@ -166,7 +166,7 @@ sudo systemctl reboot
 Direkt vom Windows-PC aus (PowerShell; `-t` ist nötig, weil `sudo` nach dem Passwort fragt):
 
 ```powershell
-ssh -t admin@seals.ppc.at "sudo systemctl reboot"
+ssh -t sealsadmin@seals.ppc.at "sudo systemctl reboot"
 ```
 
 Warten, bis der Server wieder erreichbar ist (PowerShell, zeigt `True`, sobald SSH antwortet):

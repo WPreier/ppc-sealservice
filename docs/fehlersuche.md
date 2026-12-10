@@ -2,7 +2,7 @@
 
 Stand 0.1.7 (10.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Neu starten: [neustart.md](neustart.md).
 
-Befehle auf dem Server sind Bash (als `admin`, mit `sudo`); Befehle auf dem Windows-PC sind PowerShell. **Bis D1** gibt es den Dienst `seal-api` noch nicht; Zeilen mit `seal-api` dann weglassen.
+Befehle auf dem Server sind Bash (als `sealsadmin`, mit `sudo`); Befehle auf dem Windows-PC sind PowerShell. **Bis D1** gibt es den Dienst `seal-api` noch nicht; Zeilen mit `seal-api` dann weglassen.
 
 ## Vorgehen in drei Schritten
 
@@ -88,7 +88,7 @@ Mehr Ausgaben: bei `seal-api` (ab D1) in `/etc/seal/seal.env` `RUST_LOG=debug` s
 |---|---|
 | `Connection timed out` | Server aus, Firewall des VM-Anbieters oder nftables. `Test-NetConnection seals.ppc.at -Port 22` prüfen; über die Konsole des Anbieters anmelden. |
 | `Connection refused` | `ssh` läuft nicht. An der Konsole: `sudo systemctl status ssh`, `sudo sshd -t`. |
-| `Permission denied (publickey)` | Falscher Schlüssel oder Benutzer. Mit `ssh -v admin@seals.ppc.at` sehen, welcher Schlüssel angeboten wird; an der Konsole `~/.ssh/authorized_keys` und `AllowUsers` in `/etc/ssh/sshd_config.d/10-ppc.conf` prüfen. |
+| `Permission denied (publickey)` | Falscher Schlüssel oder Benutzer. Mit `ssh -v sealsadmin@seals.ppc.at` sehen, welcher Schlüssel angeboten wird; an der Konsole `~/.ssh/authorized_keys` und `AllowUsers` in `/etc/ssh/sshd_config.d/10-ppc.conf` prüfen. |
 | hängt nach vielen Fehlversuchen | fail2ban hat die eigene Adresse gesperrt. An der Konsole: `sudo fail2ban-client status sshd`, dann `sudo fail2ban-client set sshd unbanip IP-ADRESSE`. |
 | `REMOTE HOST IDENTIFICATION HAS CHANGED` | Server neu installiert. Alten Eintrag löschen: `ssh-keygen -R seals.ppc.at` (PowerShell). Nur wenn die Neuinstallation bekannt ist, sonst als möglichen Angriff behandeln. |
 
@@ -320,7 +320,7 @@ Vor einer Meldung diese Angaben sammeln (die Ausgabe enthält keine Geheimnisse,
 Datei auf den Windows-PC holen (PowerShell):
 
 ```powershell
-scp admin@seals.ppc.at:diagnose.txt $env:USERPROFILE\Desktop\diagnose.txt
+scp sealsadmin@seals.ppc.at:diagnose.txt $env:USERPROFILE\Desktop\diagnose.txt
 ```
 
 Sicherheitslücken bitte nicht öffentlich melden, sondern wie in [SECURITY.md](../SECURITY.md) beschrieben.

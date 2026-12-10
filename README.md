@@ -1,6 +1,6 @@
 # PPC-Seal (ppc-sealservice)
 
-**Version 0.1.8 · Dienst `seals.ppc.at` · Apache-2.0 (Code und Dokumentation)**
+**Version 0.1.9 · Dienst `seals.ppc.at` · Apache-2.0 (Code und Dokumentation)**
 
 **Server einrichten:** [Installation](docs/installation.md) · [Neustart](docs/neustart.md) · [Fehlersuche](docs/fehlersuche.md) · [Konfigurationsdateien](deploy/README.md)
 
@@ -34,13 +34,14 @@ Wer einen Server für `seals.ppc.at` aufsetzt, liest in dieser Reihenfolge:
 
 | Schritt | Dokument | Inhalt |
 |---|---|---|
-| 1 | [docs/installation.md](docs/installation.md) | **Installation** ab frischem Debian 13 (nur Grundsystem) bis lauffähig: Benutzer, SSH, Firewall, Zeit, Updates, Rust, Bauen, PostgreSQL, Eingang wahlweise nginx, Apache oder sedat, Dienst `seal-api`, Abnahme |
+| 1 | [docs/installation.md](docs/installation.md) | **Installation** ab frischem Debian 13 (nur Grundsystem) bis lauffähig: Benutzer, SSH, Firewall, Zeit, Updates, Rust, Bauen, PostgreSQL, Eingang wahlweise nginx, Apache oder sedat, Dienst `seal-api`, Abnahme, neue Version einspielen |
 | 2 | [deploy/README.md](deploy/README.md) | **Konfigurationsdateien** für den Server und wohin sie gehören |
 | 3 | [docs/neustart.md](docs/neustart.md) | **Neustart** von Diensten und Server, sedat aktualisieren, Prüfung danach |
 | 4 | [docs/fehlersuche.md](docs/fehlersuche.md) | **Fehlersuche**: Schnellprüfung, Logs, typische Fehler je Dienst, Diagnose sammeln |
 
 Konfigurationsdateien im Einzelnen:
 
+* [deploy/ssh/10-ppc.conf](deploy/ssh/10-ppc.conf): SSH-Härtung, Verwaltungsbenutzer `sealsadmin`
 * [deploy/nginx/seals.ppc.at](deploy/nginx/seals.ppc.at): nginx (Eingang Variante A)
 * [deploy/apache/seals.ppc.at.conf](deploy/apache/seals.ppc.at.conf): Apache (Eingang Variante B)
 * [deploy/sedat/sedat.toml](deploy/sedat/sedat.toml), [deploy/sedat/sedat-zertifikat](deploy/sedat/sedat-zertifikat), [deploy/sedat/override.conf](deploy/sedat/override.conf): [sedat](https://github.com/WPreier/sedat) (Eingang Variante C)

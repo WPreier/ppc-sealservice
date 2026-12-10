@@ -2,6 +2,14 @@
 
 Jede Änderung bekommt eine neue Versionsnummer (siehe [docs/versionierung.md](docs/versionierung.md)) und hier einen Eintrag mit Wer, Was und Wann.
 
+## [0.1.9] (10.12.2026)
+
+Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Auftrag 10.12.2026, 20:50: Benutzer für die Verwaltung in Doku und Standardkonfiguration auf `sealsadmin` ändern). Was: Doku und Server-Konfiguration.
+
+* Verwaltungsbenutzer heißt jetzt fest **`sealsadmin`** statt des Platzhalters `admin` in `docs/installation.md`, `docs/neustart.md` und `docs/fehlersuche.md` (SSH-Anmeldung, `sudo`, `AllowUsers`, Rust und Quellcode im Home-Verzeichnis). Der Dienstbenutzer `seal` und der sedat-Benutzer `sedat` bleiben.
+* `deploy/ssh/10-ppc.conf` neu: SSH-Härtung als Datei, `AllowUsers sealsadmin`; in `deploy/README.md` und README verlinkt.
+* `docs/installation.md` Abschnitt 12 neu: neue Version einspielen (holen, prüfen, bauen, Konfiguration mit `diff` vergleichen, certbot-Änderungen nicht überschreiben) und Umstieg eines bestehenden Servers auf `sealsadmin`, ohne sich auszusperren.
+
 ## [0.1.8] (10.12.2026)
 
 Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Auftrag 10.12.2026, 18:33: überall PPC-Siegel in PPC-Seal bzw. ppc-seal ändern, README um alle Dokumente erweitern, besonders die Installationsdokumente). Was: Name und Doku.
@@ -81,6 +89,7 @@ Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung O-102, 9.12
 * Dokumentation: Architektur, API v1 (Entwurf), Log-Format, Versionierung, Sicherheitsaudit.
 * Sicherheitsbericht nach CRA (`ci/sicherheitsbericht.sh`), wöchentlich und nach jedem Merge, online auf dem Zweig `sicherheitsberichte`; CI für Format, Clippy, Tests, cargo deny.
 
+[0.1.9]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.8...v0.1.9
 [0.1.8]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.5...v0.1.6
