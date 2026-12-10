@@ -1,6 +1,6 @@
 # Installation ab Debian 13
 
-Stand 0.1.12 (10.12.2026). Ziel: ein Server für `seals.ppc.at`, ausgehend von einem frisch installierten **Debian 13 „trixie“** (nur Grundsystem und SSH-Server, sonst nichts). Verwandte Anleitungen: [neustart.md](neustart.md), [fehlersuche.md](fehlersuche.md).
+Stand 0.1.13 (10.12.2026). Ziel: ein Server für `seals.ppc.at`, ausgehend von einem frisch installierten **Debian 13 „trixie“** (nur Grundsystem und SSH-Server, sonst nichts). Verwandte Anleitungen: [neustart.md](neustart.md), [fehlersuche.md](fehlersuche.md).
 
 ## Wichtig vorab: Was heute lauffähig ist
 
@@ -21,6 +21,7 @@ Alle Konfigurationsdateien liegen im Repository unter [`deploy/`](../deploy/READ
 * **Befehle auf dem Debian-Server** sind Bash. Bis Abschnitt 2 als `root`, danach als Verwaltungsbenutzer mit `sudo`.
 * **Befehle auf dem Windows-PC** sind PowerShell und als solche gekennzeichnet.
 * Verwaltungsbenutzer: **`sealsadmin`** (Vorgabe; mit diesem Benutzer meldet man sich per SSH an und arbeitet mit `sudo`). Der Dienst selbst läuft getrennt davon unter dem Systembenutzer `seal` ohne Anmeldung (Abschnitt 8).
+* Port: `seal-api` lauscht standardmäßig nur lokal auf **`127.0.0.1:8092`** (Einstellung `SEAL_ADRESSE` in `/etc/seal/seal.env`); von außen erreichbar sind nur 80 und 443 über den Eingang.
 * Platzhalter: `SERVER-IP` = öffentliche IPv4-Adresse des Servers.
 
 ## Voraussetzungen
@@ -264,7 +265,7 @@ Geheimnisse (HMAC-Schlüssel der Mandanten, Zugang zur Signier-VM, S3-Zugang fü
 
 ## 9. Eingang: nginx, Apache oder sedat
 
-Von außen erreichbar (Port 80 und 443) ist genau **ein** Programm, der Eingang. Er hält das TLS-Zertifikat für `seals.ppc.at` und reicht Anfragen an `seal-api` weiter (ab D1, `127.0.0.1:8080`). Drei Varianten sind beschrieben; **nur eine davon einrichten**. Die Konfigurationsdateien liegen im Repository unter [`deploy/`](../deploy/README.md) und werden von dort kopiert (der Quellcode liegt seit Abschnitt 7 in `/opt/ppc-sealservice`).
+Von außen erreichbar (Port 80 und 443) ist genau **ein** Programm, der Eingang. Er hält das TLS-Zertifikat für `seals.ppc.at` und reicht Anfragen an `seal-api` weiter (ab D1, `127.0.0.1:8092`). Drei Varianten sind beschrieben; **nur eine davon einrichten**. Die Konfigurationsdateien liegen im Repository unter [`deploy/`](../deploy/README.md) und werden von dort kopiert (der Quellcode liegt seit Abschnitt 7 in `/opt/ppc-sealservice`).
 
 | Variante | Wann | Bis D1 (ohne `seal-api`) | Zertifikat |
 |---|---|---|---|
@@ -282,7 +283,7 @@ Konfiguration: [`deploy/nginx/seals.ppc.at`](../deploy/nginx/seals.ppc.at), voll
 |---|---|
 | Port 80 | nur `/.well-known/acme-challenge/` (Let's Encrypt) aus `/var/www/letsencrypt`, alles andere mit `308` auf HTTPS |
 | Port 443 | TLS 1.2/1.3, HTTP/2, Zertifikat aus `/etc/letsencrypt/live/seals.ppc.at/` |
-| `/v1/` | an `seal-api` (`127.0.0.1:8080`, Keepalive), Ratenbegrenzung 20 Anfragen/s je IP (Spitze 40), sonst `429` |
+| `/v1/` | an `seal-api` (`127.0.0.1:8092`, Keepalive), Ratenbegrenzung 20 Anfragen/s je IP (Spitze 40), sonst `429` |
 | `/log/`, `/siegel/`, `/schluessel/` | an `seal-api` |
 | `/` | Platzhalterseite aus `/var/www/seals`; jeder andere Pfad `404` |
 | Grenzen | 1 MiB je Anfrage, 15 s für Kopf und Körper, 30 s Wartezeit auf `seal-api` |
@@ -353,7 +354,7 @@ sedat ist ein Rust-Programm von PPC und wird wie ppc-sealservice aus dem Quellco
 | `state_dir`, `admin_socket` | `/var/lib/sedat`, `/var/lib/sedat/admin.sock` | Zustand, Audit-Log und Verwaltungs-Socket; Socket unter `state_dir`, damit die Landlock-Sandbox ihn erlaubt |
 | `metrics_listen` | `127.0.0.1:9090` | Prometheus-Werte, nur lokal |
 | `[tls]` | `/etc/sedat/tls/fullchain.pem`, `privkey.pem` | Zertifikat von certbot, bei jeder Erneuerung neu geladen |
-| Route `seals.ppc.at` → | `http://127.0.0.1:8080` | `seal-api`; Gesundheitsprüfung alle 10 s auf `/v1/gesund`, Wiederholung nur für GET/HEAD |
+| Route `seals.ppc.at` → | `http://127.0.0.1:8092` | `seal-api`; Gesundheitsprüfung alle 10 s auf `/v1/gesund`, Wiederholung nur für GET/HEAD |
 | `[proxy_protocol] outbound` | `off` | sedat würde sonst das PROXY-Protokoll v2 an `seal-api` senden, das `seal-api` (noch) nicht versteht |
 | `[limits]` | 1024 Verbindungen, 1 MiB je Anfrage, 100 Anfragen/s je IP (Route: 20/s), Sperre 10 min nach 20 Verstößen | passt zu `MemoryMax=512M` und `LimitNOFILE` in der systemd-Einheit von sedat |
 | `[security_headers]` | HSTS ein Jahr, CSP `default-src 'none'` | die Antworten sind JSON, keine Webseiten |
@@ -446,7 +447,7 @@ git pull
 cargo build --locked --release --workspace
 sudo install -m 755 target/release/seal-api /usr/local/bin/seal-api
 sudo systemctl enable --now seal-api
-curl -fsS http://127.0.0.1:8080/v1/gesund
+curl -fsS http://127.0.0.1:8092/v1/gesund
 ```
 
 Im Eingang ist nichts mehr einzuschalten: Die Konfigurationen aus `deploy/` leiten `/v1/`, `/log/`, `/siegel/` und `/schluessel/` schon an `seal-api` weiter.

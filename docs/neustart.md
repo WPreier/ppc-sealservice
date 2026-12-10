@@ -1,6 +1,6 @@
 # Neustart
 
-Stand 0.1.12 (10.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Bei Problemen: [fehlersuche.md](fehlersuche.md).
+Stand 0.1.13 (10.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Bei Problemen: [fehlersuche.md](fehlersuche.md).
 
 Befehle auf dem Server sind Bash (als `sealsadmin`, mit `sudo`); Befehle auf dem Windows-PC sind PowerShell. `sealsadmin` ist der Verwaltungsbenutzer aus [installation.md](installation.md).
 

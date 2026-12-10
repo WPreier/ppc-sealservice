@@ -14,4 +14,6 @@ Vorlagen für den Server `seals.ppc.at`. Eingerichtet werden sie nach [docs/inst
 | `seal.env` | `/etc/seal/seal.env` | Einstellungen für `seal-api` (Entwurf) |
 | `www/index.html` | `/var/www/seals/index.html` | Platzhalterseite bis D1 (nginx, Apache) |
 
+`seal-api` lauscht standardmäßig auf `127.0.0.1:8092`; alle drei Eingänge leiten dorthin weiter. Wer den Port ändert, ändert ihn in `seal.env` und im gewählten Eingang.
+
 Von den drei Eingängen läuft immer **genau einer** auf Port 80 und 443. Die systemd-Einheit für sedat kommt unverändert aus dem sedat-Repository (`deploy/sedat.service`).

@@ -35,7 +35,7 @@ dns_file = "/var/lib/sedat/acme-dns-challenge.txt"
 host = "seals.ppc.at"
 [[routes.hosts.paths]]
 prefix = "/"
-upstream = "http://127.0.0.1:8080"
+upstream = "http://127.0.0.1:8092"
 upstream_allowlist = ["127.0.0.1"]
 upstream_health_interval_secs = 10
 upstream_health_method = "get"

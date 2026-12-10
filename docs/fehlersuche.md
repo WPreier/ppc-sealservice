@@ -1,6 +1,6 @@
 # Fehlersuche
 
-Stand 0.1.12 (10.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Neu starten: [neustart.md](neustart.md).
+Stand 0.1.13 (10.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Neu starten: [neustart.md](neustart.md).
 
 Befehle auf dem Server sind Bash (als `sealsadmin`, mit `sudo`); Befehle auf dem Windows-PC sind PowerShell. **Bis D1** gibt es den Dienst `seal-api` noch nicht; Zeilen mit `seal-api` dann weglassen.
 
@@ -21,7 +21,7 @@ free -h
 uptime
 chronyc tracking | grep -E 'Leap status|System time'
 curl -sSI https://seals.ppc.at/ | head -1
-curl -fsS http://127.0.0.1:8080/v1/gesund
+curl -fsS http://127.0.0.1:8092/v1/gesund
 journalctl -p err --since "1 hour ago" --no-pager
 ```
 
@@ -96,7 +96,7 @@ Mehr Ausgaben: bei `seal-api` (ab D1) in `/etc/seal/seal.env` `RUST_LOG=debug` s
 
 ```bash
 systemctl is-active nginx apache2 sedat
-sudo ss -tlnp | grep -E ':80 |:443 |:8080 |:8088 '
+sudo ss -tlnp | grep -E ':80 |:443 |:8092 |:8088 '
 sudo nft list ruleset
 ```
 
@@ -123,7 +123,7 @@ sudo tail -n 50 /var/log/nginx/error.log
 | `nginx -t` meldet Fehler | Zeile laut Meldung in `/etc/nginx/sites-available/seals.ppc.at` korrigieren, dann `sudo systemctl reload nginx`. Zum Vergleich: [`deploy/nginx/seals.ppc.at`](../deploy/nginx/seals.ppc.at). |
 | `bind() to 0.0.0.0:80 failed (98: Address already in use)` | Anderer Eingang läuft noch (siehe oben). |
 | `403 Forbidden` auf `/` | `/var/www/seals/index.html` fehlt: `sudo install -m 644 /opt/ppc-sealservice/deploy/www/index.html /var/www/seals/index.html`. |
-| `connect() failed (111: Connection refused) while connecting to upstream` | `seal-api` läuft nicht oder lauscht nicht auf `127.0.0.1:8080`. Bis D1 erwartet. |
+| `connect() failed (111: Connection refused) while connecting to upstream` | `seal-api` läuft nicht oder lauscht nicht auf `127.0.0.1:8092`. Bis D1 erwartet. |
 | `cannot load certificate "/etc/letsencrypt/live/seals.ppc.at/fullchain.pem"` | Zertifikat fehlt; nginx startet erst danach. Zertifikat holen wie in [installation.md](installation.md), Abschnitt 9A (nginx vorher stoppen). |
 | `unknown directive "http2"` | nginx älter als 1.25.1 (nicht Debian 13). Zeile `http2 on;` löschen und `listen 443 ssl http2;` schreiben. |
 | Kunde bekommt `429 Too Many Requests` | Ratenbegrenzung (20/s je IP, Spitze 40). Bei berechtigtem Bedarf `rate=` in `limit_req_zone` erhöhen, `sudo nginx -t`, `sudo systemctl reload nginx`. |
@@ -179,7 +179,7 @@ Die Befehle am Verwaltungs-Socket: `health` (lebt der Prozess), `ready` (bereit,
 | `socat: … No such file or directory` | sedat läuft nicht, oder `admin_socket` in der Konfiguration zeigt woandershin. |
 | `selftest` meldet `FAIL restart_required` | Eine Änderung braucht einen Neustart statt Reload: `sudo systemctl restart sedat` (siehe [neustart.md](neustart.md)). |
 | `ready` meldet `ERR not_ready` | Die laufende Konfiguration weicht vom Start ab; Neustart. |
-| `upstream health: down` im Journal, Antwort `503 all upstreams down` | `seal-api` läuft nicht oder `/v1/gesund` antwortet nicht mit 2xx. Bis D1 erwartet. Ab D1: `curl -fsS http://127.0.0.1:8080/v1/gesund`. |
+| `upstream health: down` im Journal, Antwort `503 all upstreams down` | `seal-api` läuft nicht oder `/v1/gesund` antwortet nicht mit 2xx. Bis D1 erwartet. Ab D1: `curl -fsS http://127.0.0.1:8092/v1/gesund`. |
 | Kunde bekommt `429 Too Many Requests` | Ratenbegrenzung greift (100/s je IP, Route 20/s). Bei berechtigtem Bedarf `rate_limit_per_ip` in der Konfiguration erhöhen und neu laden. |
 | Kunde bekommt keine Antwort mehr, `bans` listet seine IP | Gesperrt nach wiederholten Verstößen (10 min, verlängert sich bei weiteren Anfragen). Aufheben: `echo "unban IP-ADRESSE" \| sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock`. |
 | Prozess wird von systemd beendet, `status=9/KILL` oder `oom-kill` | Speichergrenze `MemoryMax=512M` der Einheit erreicht. `max_connections` senken oder Grenze anheben (Formel in [sedat docs/OPERATIONS.md](https://github.com/WPreier/sedat/blob/main/docs/OPERATIONS.md)). |
@@ -222,7 +222,7 @@ sudo -u seal test -w /var/lib/seal && echo schreibbar
 | `status=203/EXEC` | Programm fehlt oder ist nicht ausführbar: neu bauen und `sudo install -m 755 target/release/seal-api /usr/local/bin/seal-api`. |
 | `Failed to load environment files` | `/etc/seal/seal.env` fehlt oder hat falsche Rechte: `sudo chown root:seal /etc/seal/seal.env`, `sudo chmod 640 /etc/seal/seal.env`. |
 | `Permission denied` beim Schreiben | Rechte am Datenverzeichnis: `sudo chown -R seal:seal /var/lib/seal`. |
-| `Address already in use` | Port 8080 belegt: `sudo ss -tlnp \| grep 8080`. |
+| `Address already in use` | Port 8092 belegt: `sudo ss -tlnp \| grep 8092`. |
 | Fehler zur Datenbank (`connection refused`, `role "seal" does not exist`) | Siehe PostgreSQL. |
 | `start request repeated too quickly` | Dienst ist mehrmals abgestürzt. Ursache im Log suchen, dann `sudo systemctl reset-failed seal-api` und `sudo systemctl start seal-api`. |
 | Startet, stürzt aber mit `SIGSYS` ab | Ein Systemaufruf wird von `SystemCallFilter` in der Einheit blockiert. Zur Probe die Zeile auskommentieren, `sudo systemctl daemon-reload`, neu starten und den Fall melden. |

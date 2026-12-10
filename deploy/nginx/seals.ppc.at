@@ -5,14 +5,14 @@
 # Voraussetzungen (docs/installation.md, Abschnitt 9A):
 #   * Zertifikat von certbot unter /etc/letsencrypt/live/seals.ppc.at/
 #   * Erneuerung über webroot /var/www/letsencrypt, danach "systemctl reload nginx"
-#   * seal-api lauscht auf 127.0.0.1:8080 (ab D1; vorher antwortet /v1/ mit 502)
+#   * seal-api lauscht auf 127.0.0.1:8092 (ab D1; vorher antwortet /v1/ mit 502)
 
 # Ratenbegrenzung je Client-IP für die API (Zone gilt für den ganzen http-Block)
 limit_req_zone $binary_remote_addr zone=seal_api:10m rate=20r/s;
 limit_req_status 429;
 
 upstream seal_api {
-    server 127.0.0.1:8080;
+    server 127.0.0.1:8092;
     keepalive 16;
 }
 

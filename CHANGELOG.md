@@ -2,6 +2,13 @@
 
 Jede Änderung bekommt eine neue Versionsnummer (siehe [docs/versionierung.md](docs/versionierung.md)) und hier einen Eintrag mit Wer, Was und Wann.
 
+## [0.1.13] (10.12.2026)
+
+Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Vorgabe 10.12.2026, 23:03: Standardport von ppc-sealservice von 8080 auf 8092). Was: Server-Konfiguration und Doku.
+
+* `seal-api` lauscht standardmäßig auf **`127.0.0.1:8092`** statt `127.0.0.1:8080`: `deploy/seal.env` (`SEAL_ADRESSE`), `deploy/nginx/seals.ppc.at` (upstream), `deploy/apache/seals.ppc.at.conf` (alle `ProxyPass`), `deploy/sedat/sedat.toml` (upstream).
+* Doku angepasst: `docs/installation.md` (neuer Hinweis zum Port unter „Schreibweise“, Tabellen, Prüfbefehle), `docs/fehlersuche.md`, `deploy/README.md`. Im Code gibt es noch keinen Standardwert, weil `seal-api` erst mit D1 entsteht; er wird dann 8092.
+
 ## [0.1.12] (10.12.2026)
 
 Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Auftrag 10.12.2026, 22:49: für nginx, Apache und sedat je eine passende Konfiguration für den Dienst PPC-Seal). Was: Server-Konfiguration und Doku.
@@ -116,6 +123,7 @@ Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung O-102, 9.12
 * Dokumentation: Architektur, API v1 (Entwurf), Log-Format, Versionierung, Sicherheitsaudit.
 * Sicherheitsbericht nach CRA (`ci/sicherheitsbericht.sh`), wöchentlich und nach jedem Merge, online auf dem Zweig `sicherheitsberichte`; CI für Format, Clippy, Tests, cargo deny.
 
+[0.1.13]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.12...v0.1.13
 [0.1.12]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.11...v0.1.12
 [0.1.11]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.10...v0.1.11
 [0.1.10]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.9...v0.1.10
