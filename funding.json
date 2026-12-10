@@ -1,0 +1,126 @@
+{
+  "$schema": "https://fundingjson.org/schema/v1.1.0.json",
+  "version": "v1.1.0",
+  "entity": {
+    "type": "individual",
+    "role": "owner",
+    "name": "Wolfgang Preier (Penguin Power Communication, PPC)",
+    "email": "preier@ppc.at",
+    "description": "Sole proprietor IT company in Pilgersdorf, Austria. Builds memory-safe, post-quantum-ready open source infrastructure in Rust for small European businesses: a public transparency log for document seals (PPC-Seals), a tamper-evident business journal with hybrid post-quantum signatures, and open simulators for banking (EBICS/ISO 20022), parcel, timestamp (RFC 3161) and WORM storage interfaces. All code Apache-2.0, all documentation CC0.",
+    "webpageUrl": {
+      "url": "https://github.com/WPreier"
+    }
+  },
+  "projects": [
+    {
+      "guid": "ppc-sealservice",
+      "name": "PPC-Seals (ppc-sealservice)",
+      "description": "Open, free sealing service for document hashes: an append-only Merkle transparency log (RFC 9162) in the C2SP tlog-tiles and signed-note checkpoint formats, signed with Ed25519 plus ML-DSA-65 (post-quantum). Batches hashes, returns inclusion proofs and consistency proofs, and anchors checkpoints in RFC 3161 timestamps, Sigstore Rekor and OpenTimestamps. Offline verifier included. Planned public instance: seals.ppc.at.",
+      "webpageUrl": {
+        "url": "https://github.com/WPreier/ppc-sealservice"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/WPreier/ppc-sealservice",
+        "wellKnown": "https://github.com/WPreier/ppc-sealservice/blob/main/.well-known/funding-manifest-urls"
+      },
+      "licenses": [
+        "spdx:Apache-2.0",
+        "spdx:CC0-1.0"
+      ],
+      "tags": [
+        "transparency-log",
+        "timestamping",
+        "post-quantum",
+        "ml-dsa",
+        "merkle-tree",
+        "rust",
+        "cyber-resilience-act",
+        "supply-chain-security"
+      ]
+    },
+    {
+      "guid": "ppcshop-pq-journal",
+      "name": "PPCShop PQ-Journal",
+      "description": "Tamper-evident, append-only business journal for a small web shop in Rust and PostgreSQL: hash chain with published test vectors, hybrid Ed25519 + ML-DSA-65 seals from an isolated signing service, RFC 3161 timestamps, WORM archiving (S3 Object Lock), a separate verifier, TLS with X25519MLKEM768 to the database, and a weekly security report following the EU Cyber Resilience Act.",
+      "webpageUrl": {
+        "url": "https://github.com/WPreier/PPCShop"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/WPreier/PPCShop",
+        "wellKnown": "https://github.com/WPreier/PPCShop/blob/main/.well-known/funding-manifest-urls"
+      },
+      "licenses": [
+        "spdx:Apache-2.0",
+        "spdx:CC0-1.0"
+      ],
+      "tags": [
+        "audit-log",
+        "post-quantum",
+        "e-commerce",
+        "rust",
+        "postgresql",
+        "cyber-resilience-act",
+        "sbom"
+      ]
+    },
+    {
+      "guid": "shoptest-simulators",
+      "name": "ShopTest simulators",
+      "description": "Open simulators so that shop and ERP software can be tested without real partners: a virtual bank (EBICS 3.0, ISO 20022 pain/camt, returns, verification of payee), a virtual parcel service (OAuth, labels, tracking, webhooks, returns), an RFC 3161 timestamp authority, an S3-compatible WORM store with Object Lock, and a signing service. Rust, in memory, no external services.",
+      "webpageUrl": {
+        "url": "https://github.com/WPreier/ShopTest"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/WPreier/ShopTest",
+        "wellKnown": "https://github.com/WPreier/ShopTest/blob/main/.well-known/funding-manifest-urls"
+      },
+      "licenses": [
+        "spdx:Apache-2.0"
+      ],
+      "tags": [
+        "simulator",
+        "ebics",
+        "iso20022",
+        "rfc3161",
+        "testing",
+        "rust",
+        "open-banking"
+      ]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "sepa",
+        "type": "bank",
+        "description": "SEPA bank transfer to the Austrian business account of Wolfgang Preier; account details and invoice on request by e-mail."
+      }
+    ],
+    "plans": [
+      {
+        "guid": "seals-journal-dev",
+        "status": "active",
+        "name": "PPC-Seals and PQ-Journal development",
+        "description": "About 600 hours at 75 EUR: storage and API of the seal log, offline verifier, external anchors, operation of seals.ppc.at, independent security audit, documentation.",
+        "amount": 45000,
+        "currency": "EUR",
+        "frequency": "one-time",
+        "channels": [
+          "sepa"
+        ]
+      },
+      {
+        "guid": "any-amount",
+        "status": "active",
+        "name": "Support of any amount",
+        "description": "Any contribution helps maintenance, security updates and the weekly CRA security reports.",
+        "amount": 0,
+        "currency": "EUR",
+        "frequency": "one-time",
+        "channels": [
+          "sepa"
+        ]
+      }
+    ]
+  }
+}
