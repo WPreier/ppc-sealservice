@@ -2,6 +2,15 @@
 
 Jede Änderung bekommt eine neue Versionsnummer (siehe [docs/versionierung.md](docs/versionierung.md)) und hier einen Eintrag mit Wer, Was und Wann.
 
+## [0.1.6] (10.12.2026)
+
+Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Auftrag 10.12.2026, 12:27: komplettes Installationsdokument ab Debian 13, eines für den Neustart, eines für die Fehlersuche). Was: Doku.
+
+* `docs/installation.md` neu: vom frischen Debian 13 (nur Grundsystem) bis zum lauffähigen Server: Verwaltungsbenutzer und SSH-Schlüssel (Schritte am Windows-PC in PowerShell), SSH-Härtung, nftables, fail2ban, chrony, automatische Sicherheitsupdates, Rust über rustup, Bauen und Testen, Dienstbenutzer `seal`, PostgreSQL 17, Konfiguration (Entwurf), nginx mit Let's-Encrypt-Zertifikat, systemd-Einheit `seal-api` mit Härtung (aktiv ab D1), Abnahme.
+* `docs/neustart.md` neu: wann was neu starten, einzelne Dienste, ganzer Server (auch vom Windows-PC), Prüfliste danach.
+* `docs/fehlersuche.md` neu: Schnellprüfung, Logs, typische Fehler zu SSH, nginx, Zertifikat, `seal-api`, PostgreSQL, Platte, Uhr, Updates, Bauen, Serverstart; Diagnose sammeln.
+* README: Abschnitt Dokumentation verlinkt die drei Anleitungen.
+
 ## [0.1.5] (10.12.2026)
 
 Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung 10.12.2026, 03:40: Doku und Source von CC0 auf Apache 2.0). Was: Lizenz.
@@ -52,6 +61,7 @@ Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung O-102, 9.12
 * Dokumentation: Architektur, API v1 (Entwurf), Log-Format, Versionierung, Sicherheitsaudit.
 * Sicherheitsbericht nach CRA (`ci/sicherheitsbericht.sh`), wöchentlich und nach jedem Merge, online auf dem Zweig `sicherheitsberichte`; CI für Format, Clippy, Tests, cargo deny.
 
+[0.1.6]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.2...v0.1.3
