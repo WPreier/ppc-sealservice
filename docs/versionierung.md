@@ -15,10 +15,31 @@ Gilt für ppc-sealservice wie für PPCShop und ShopPlan (Vorgabe Wolfgang Preier
 
 1. Änderung machen, Doku im selben Commit anpassen.
 2. Version erhöhen: `Cargo.toml` (`workspace.package.version`), dann `cargo update -w` (zieht `Cargo.lock` nach), Kopfzeile im `README.md`, neuer Eintrag oben im `CHANGELOG.md` (`## [X.Y.Z] (TT.MM.JJJJ)`, unten den Vergleichslink `[X.Y.Z]: …/compare/vA.B.C...vX.Y.Z`, darunter Wer, Was).
-3. Prüfen: `ci/version.sh`, `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`.
+3. Prüfen: `bash ci/version.sh`, `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`.
 4. **Direkt in `main` committen und pushen** (Vorgabe Wolfgang Preier, 10.12.2026; keine Zweige für Pull Requests). Die CI und der Sicherheitsbericht laufen bei jedem Push auf `main`.
-5. **Tag** `vX.Y.Z` als annotierter Tag auf den Commit der Version setzen und pushen (`git tag -a vX.Y.Z -m "ppc-sealservice X.Y.Z" && git push origin vX.Y.Z`).
+5. **Tag** `vX.Y.Z` als annotierter Tag auf den Commit der Version setzen und pushen (PowerShell, siehe unten).
 6. **Sicherung** (siehe unten).
+
+## Befehle unter Windows (PowerShell)
+
+Wolfgang arbeitet unter Windows; alle Befehle hier sind für PowerShell geschrieben, je Befehl eine Zeile. Die Skripte unter `ci/` sind Bash-Skripte und laufen mit dem `bash` aus Git für Windows (oder in der CI).
+
+Tag setzen und pushen:
+
+```powershell
+git fetch origin
+git tag -a vX.Y.Z <commit> -m "ppc-sealservice X.Y.Z"
+git push origin vX.Y.Z
+```
+
+Prüfen vor dem Commit:
+
+```powershell
+bash ci/version.sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
 
 ## Release
 
@@ -36,9 +57,9 @@ Noch offen: signiertes Release-Manifest (Prüfliste B-07) und Eintrag in der Upd
 
 Nach jeder Änderung in `main` ein Git-Bundle mit allen Zweigen und Tags:
 
-```sh
+```powershell
 git bundle create ppc-sealservice-X.Y.Z.bundle --all
 git bundle verify ppc-sealservice-X.Y.Z.bundle
 ```
 
-Ablage im Google-Drive-Ordner **ppc-sealservice** (Datei `ppc-sealservice-X.Y.Z.bundle`, ältere bleiben liegen) und in den Projektdateien (`sicherung/`). Wiederherstellen: `git clone ppc-sealservice-X.Y.Z.bundle ppc-sealservice`.
+Ablage im Google-Drive-Ordner **ppc-sealservice** (Datei `ppc-sealservice-X.Y.Z.bundle`, ältere bleiben liegen) und in den Projektdateien (`sicherung/`). Wiederherstellen: `git clone .\ppc-sealservice-X.Y.Z.bundle ppc-sealservice`.

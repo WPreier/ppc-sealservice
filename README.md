@@ -1,6 +1,6 @@
 # PPC-Siegel (ppc-sealservice)
 
-**Version 0.1.3 · Dienst `seals.ppc.at` · Apache-2.0 (Code), CC0 1.0 (Dokumentation)**
+**Version 0.1.4 · Dienst `seals.ppc.at` · Apache-2.0 (Code), CC0 1.0 (Dokumentation)**
 
 PPC-Siegel macht Aufzeichnungen nachweisbar unverändert, ohne dass die Daten das Haus verlassen. Ein Kunde schickt nur **Hashes** (SHA-256) seiner Kassenjournale, Rechnungen, Verträge oder Protokolle. Der Dienst trägt sie in ein öffentliches **Transparenz-Log** ein, versiegelt es täglich **hybrid und quantensicher** (Ed25519 + ML-DSA-65), holt einen **qualifizierten eIDAS-Zeitstempel**, legt alles **7 Jahre unlöschbar** ab (WORM) und verankert es zusätzlich kostenlos in Sigstore Rekor und OpenTimestamps. Jeder Kunde bekommt je Hash einen **Nachweis**, den er mit dem offenen Prüfprogramm **ohne PPC** prüfen kann.
 
@@ -35,14 +35,14 @@ Wiederverwendet aus [PPCShop](https://github.com/WPreier/PPCShop) (über Git mit
 
 ## Prüfen und bauen
 
-Voraussetzung: Rust 1.88 oder neuer (Edition 2024).
+Voraussetzung: Rust 1.88 oder neuer (Edition 2024). Befehle für PowerShell unter Windows; die Skripte unter `ci/` laufen mit dem `bash` aus Git für Windows.
 
-```sh
+```powershell
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
-ci/version.sh                 # Versionsnummer überall gleich (Cargo.toml, Cargo.lock, CHANGELOG, README)
-ci/sicherheitsbericht.sh      # Sicherheitsbericht (braucht cargo-deny)
-ci/lieferkette.sh             # SBOM nach CycloneDX (braucht cargo-cyclonedx)
+bash ci/version.sh              # Versionsnummer überall gleich (Cargo.toml, Cargo.lock, CHANGELOG, README)
+bash ci/sicherheitsbericht.sh   # Sicherheitsbericht (braucht cargo-deny)
+bash ci/lieferkette.sh          # SBOM nach CycloneDX (braucht cargo-cyclonedx)
 ```
 
 ## Versionen, Releases, Sicherung
