@@ -116,7 +116,7 @@ z.append("Grundlage: Cyber Resilience Act (Verordnung (EU) 2024/2847), Anhang I 
 z.append("")
 z.append("| Prüfung | Ergebnis |")
 z.append("|---|---|")
-z.append(f"| Komponenten | {len(eigene)} eigene, {len(fremde)} fremde Rust-Pakete (vollständige SBOM als CycloneDX im CI-Lauf „Lieferkette“) |")
+z.append(f"| Komponenten | {len(eigene)} eigene, {len(fremde)} fremde Rust-Pakete (vollständige SBOM als CycloneDX im CI-Job „Lieferkette (SBOM)“ und am Release) |")
 z.append(f"| Schwachstellen (RustSec) | {sum(1 for m in meldungen if m['art']=='vulnerability')} gemeldet, davon offen {len(offen_schwach)} |")
 z.append(f"| nicht gepflegt / zurückgezogen / Hinweise | {sum(1 for m in meldungen if m['art']!='vulnerability')}, davon unbewertet {len(offen_sonst)} |")
 z.append(f"| Lizenzen und Quellen (cargo deny) | {'in Ordnung' if lizenz_rc == 0 else 'FEHLER'} |")

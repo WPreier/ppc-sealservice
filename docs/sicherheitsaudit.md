@@ -38,13 +38,13 @@ Stand 0.1.0 (9.12.2026), übernommen aus PPCShop. Grundlage: Cyber Resilience Ac
 | A-10 | Folgen von Vorfällen begrenzen (Teil I 2 k) | getrennte VMs (Signier-VM), Zwecke je Schlüssel |
 | A-11 | Protokollierung sicherheitsrelevanter Vorgänge (Teil I 2 l) | Journal, Admin-Aktionen, Signierprotokoll |
 | A-12 | Daten sicher löschen und übertragen (Teil I 2 m) | Kap. 39 |
-| B-01 | Komponenten erfassen, SBOM (Teil II 1) | CycloneDX je Crate (`ci/lieferkette.sh`), eingebettete SBOM (cargo auditable) |
+| B-01 | Komponenten erfassen, SBOM (Teil II 1) | CycloneDX je Crate (`ci/lieferkette.sh`, CI-Job „Lieferkette (SBOM)“, im Release mit Prüfsummen); eingebettete SBOM (cargo auditable) sobald es Programme gibt |
 | B-02 | Schwachstellen zeitnah beheben (Teil II 2) | Ampel-Fristen oben |
 | B-03 | regelmäßige Tests und Prüfungen (Teil II 3) | CI bei jedem Push, Sicherheitsbericht wöchentlich, Audit je Stufe |
 | B-04 | behobene Schwachstellen veröffentlichen (Teil II 4) | Sicherheitshinweise und CSAF auf `/offen/` (Kap. 29) |
 | B-05 | Regeln zur koordinierten Offenlegung (Teil II 5) | `SECURITY.md`, `security.txt` |
 | B-06 | Kontaktadresse für Meldungen (Teil II 6) | `SECURITY.md` |
-| B-07 | sichere Verteilung von Updates (Teil II 7) | signiertes Release-Manifest (offen, Woche 1), Prüfsummen |
+| B-07 | sichere Verteilung von Updates (Teil II 7) | signiertes Release-Manifest (offen, Woche 1), `SHA256SUMS` am GitHub-Release (`.github/workflows/release.yml`) |
 | B-08 | Updates kostenlos und mit Hinweis (Teil II 8) | Update-Aufzeichnung, Kundeninformation |
 
 Ergebnis je Punkt: erfüllt / teilweise / offen, mit Beleg (Commit, Test, Bericht). Offene Punkte gehen als Aufgaben in den Plan.

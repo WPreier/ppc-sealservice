@@ -1,0 +1,56 @@
+# Release nach docs/versionierung.md: Ein Tag vX.Y.Z auf main löst ihn aus.
+# Prüft Version und Tag, baut und testet, verlangt einen Sicherheitsbericht mit
+# Ampel GRÜN, erzeugt SBOM (CycloneDX), Quellarchiv und Prüfsummen und legt
+# alles als GitHub-Release mit dem passenden CHANGELOG-Eintrag ab.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny,cargo-cyclonedx
+      - name: Version und Tag
+        run: ci/version.sh --tag
+      - name: Tag liegt auf main
+        run: |
+          git fetch -q origin main
+          git merge-base --is-ancestor HEAD origin/main
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace
+      - name: Sicherheitsbericht muss GRÜN sein
+        run: |
+          ci/sicherheitsbericht.sh
+          python3 -I -c 'import json,sys; a=json.load(open(sys.argv[1]))["ampel"]; print("Ampel:", a); sys.exit(a!="GRÜN")' ziel/sicherheitsbericht/bericht.json
+      - run: ci/lieferkette.sh
+      - name: Quellarchiv, Prüfsummen, Release-Text
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          version="${tag#v}"
+          mkdir -p ziel/release
+          git archive --format=tar.gz --prefix="ppc-sealservice-$version/" -o "ziel/release/ppc-sealservice-$version.tar.gz" "$tag"
+          cp ziel/lieferkette/*.cdx.json ziel/release/
+          cp ziel/sicherheitsbericht/bericht.md "ziel/release/sicherheitsbericht-$version.md"
+          cp ziel/sicherheitsbericht/bericht.json "ziel/release/sicherheitsbericht-$version.json"
+          ( cd ziel/release && sha256sum -- * > SHA256SUMS )
+          awk -v v="$version" 'index($0, "## ["v"]")==1 {an=1; next} /^## |^\[[0-9]/ {if(an) exit} an' CHANGELOG.md > ziel/release-text.md
+      - name: GitHub-Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" ziel/release/* --title "$GITHUB_REF_NAME" --notes-file ziel/release-text.md --verify-tag

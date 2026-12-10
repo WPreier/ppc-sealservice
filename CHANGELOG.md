@@ -2,14 +2,24 @@
 
 Jede Änderung bekommt eine neue Versionsnummer (siehe [docs/versionierung.md](docs/versionierung.md)) und hier einen Eintrag mit Wer, Was und Wann.
 
-## 0.1.1 (10.12.2026)
+## [0.1.2] (10.12.2026)
+
+Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Auftrag 10.12.2026, 02:07: Projekt prüfen, Doku und Versionierung ergänzen, direkt in `main`, Sicherung auf Google Drive). Was: Versionierung, Release, SBOM, Doku.
+
+* `ci/version.sh`: prüft, dass Cargo.toml, Cargo.lock, oberster CHANGELOG-Eintrag (mit Datum) und README dieselbe Version tragen; mit `--tag` auch den Tag. Läuft in der CI bei jedem Push.
+* `ci/lieferkette.sh` und CI-Job „Lieferkette (SBOM)“: SBOM nach CycloneDX 1.5 je Crate mit Prüfsummen. Das Skript war in der Prüfliste (B-01) und im Sicherheitsbericht schon genannt, fehlte aber.
+* `.github/workflows/release.yml`: Tag `vX.Y.Z` → Prüfung, Sicherheitsbericht muss GRÜN sein, SBOM, Quellarchiv, `SHA256SUMS`, GitHub-Release mit CHANGELOG-Text.
+* `docs/versionierung.md`: Ablauf einer Änderung Schritt für Schritt, Arbeitsweise direkt in `main`, Tags je Version, Release, Sicherung als Git-Bundle (Google Drive `ppc-sealservice` und Projektdateien).
+* `CONTRIBUTING.md` neu; README um Abschnitt Versionen/Releases/Sicherung und die neuen Skripte ergänzt; Prüfliste B-01 und B-07 in `docs/sicherheitsaudit.md` nachgezogen.
+
+## [0.1.1] (10.12.2026)
 
 Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung 10.12.2026, 01:26: statt NLnet nur FLOSS/fund). Was: Förderangaben.
 
 * `funding.json` nach Schema fundingjson.org v1.1.0 für FLOSS/fund: Träger, Projekte PPC-Seals, PPCShop PQ-Journal und ShopTest-Simulatoren, Bedarf 45.000 € (600 h) und freie Beträge, Kanal SEPA (Bankdaten nur auf Anfrage).
 * `.well-known/funding-manifest-urls`: bestätigt, dass dieses Manifest für das Repository sprechen darf.
 
-## 0.1.0 (9.12.2026)
+## [0.1.0] (9.12.2026)
 
 Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung O-102, 9.12.2026, 23:31; Repository und Adresse `seals.ppc.at` 23:42). Was: Grundgerüst.
 
@@ -17,3 +27,7 @@ Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung O-102, 9.12
 * `seal-log`: Merkle-Baum nach RFC 9162 (geprüft mit den Testvektoren von Certificate Transparency), Einschluss- und Konsistenzbeweise mit Prüfung (alle Beweise bis Größe 40 getestet, Fälschungen fallen auf), Kachelpfade und -inhalte nach C2SP tlog-tiles, Checkpoint-Text nach C2SP tlog-checkpoint.
 * Dokumentation: Architektur, API v1 (Entwurf), Log-Format, Versionierung, Sicherheitsaudit.
 * Sicherheitsbericht nach CRA (`ci/sicherheitsbericht.sh`), wöchentlich und nach jedem Merge, online auf dem Zweig `sicherheitsberichte`; CI für Format, Clippy, Tests, cargo deny.
+
+[0.1.2]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/WPreier/ppc-sealservice/releases/tag/v0.1.0

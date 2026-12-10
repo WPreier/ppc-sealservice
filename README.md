@@ -1,6 +1,6 @@
 # PPC-Siegel (ppc-sealservice)
 
-**Version 0.1.1 · Dienst `seals.ppc.at` · Apache-2.0 (Code), CC0 1.0 (Dokumentation)**
+**Version 0.1.2 · Dienst `seals.ppc.at` · Apache-2.0 (Code), CC0 1.0 (Dokumentation)**
 
 PPC-Siegel macht Aufzeichnungen nachweisbar unverändert, ohne dass die Daten das Haus verlassen. Ein Kunde schickt nur **Hashes** (SHA-256) seiner Kassenjournale, Rechnungen, Verträge oder Protokolle. Der Dienst trägt sie in ein öffentliches **Transparenz-Log** ein, versiegelt es täglich **hybrid und quantensicher** (Ed25519 + ML-DSA-65), holt einen **qualifizierten eIDAS-Zeitstempel**, legt alles **7 Jahre unlöschbar** ab (WORM) und verankert es zusätzlich kostenlos in Sigstore Rekor und OpenTimestamps. Jeder Kunde bekommt je Hash einen **Nachweis**, den er mit dem offenen Prüfprogramm **ohne PPC** prüfen kann.
 
@@ -31,15 +31,23 @@ Wiederverwendet aus [PPCShop](https://github.com/WPreier/PPCShop) (über Git mit
 * [docs/log-format.md](docs/log-format.md): Log, Kacheln, Checkpoints, Siegel, Nachweis
 * [docs/versionierung.md](docs/versionierung.md): Versionen, CHANGELOG, Releases
 * [docs/sicherheitsaudit.md](docs/sicherheitsaudit.md): Sicherheitsbericht und Audit nach CRA
-* [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md)
+* [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Prüfen und bauen
+
+Voraussetzung: Rust 1.88 oder neuer (Edition 2024).
 
 ```sh
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
+ci/version.sh                 # Versionsnummer überall gleich (Cargo.toml, Cargo.lock, CHANGELOG, README)
 ci/sicherheitsbericht.sh      # Sicherheitsbericht (braucht cargo-deny)
+ci/lieferkette.sh             # SBOM nach CycloneDX (braucht cargo-cyclonedx)
 ```
+
+## Versionen, Releases, Sicherung
+
+Semantische Versionen, jede Änderung mit CHANGELOG-Eintrag, direkt in `main`, Tag `vX.Y.Z` je Version. Ein Tag startet das Release (Prüfung, Sicherheitsbericht GRÜN, SBOM, Prüfsummen) unter [Releases](https://github.com/WPreier/ppc-sealservice/releases). Nach jeder Änderung liegt ein Git-Bundle im Google-Drive-Ordner `ppc-sealservice`. Einzelheiten: [docs/versionierung.md](docs/versionierung.md).
 
 ## Lizenz
 
