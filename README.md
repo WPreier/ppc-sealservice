@@ -1,6 +1,6 @@
 # PPC-Siegel (ppc-sealservice)
 
-**Version 0.1.4 · Dienst `seals.ppc.at` · Apache-2.0 (Code), CC0 1.0 (Dokumentation)**
+**Version 0.1.5 · Dienst `seals.ppc.at` · Apache-2.0 (Code und Dokumentation)**
 
 PPC-Siegel macht Aufzeichnungen nachweisbar unverändert, ohne dass die Daten das Haus verlassen. Ein Kunde schickt nur **Hashes** (SHA-256) seiner Kassenjournale, Rechnungen, Verträge oder Protokolle. Der Dienst trägt sie in ein öffentliches **Transparenz-Log** ein, versiegelt es täglich **hybrid und quantensicher** (Ed25519 + ML-DSA-65), holt einen **qualifizierten eIDAS-Zeitstempel**, legt alles **7 Jahre unlöschbar** ab (WORM) und verankert es zusätzlich kostenlos in Sigstore Rekor und OpenTimestamps. Jeder Kunde bekommt je Hash einen **Nachweis**, den er mit dem offenen Prüfprogramm **ohne PPC** prüfen kann.
 
@@ -53,7 +53,7 @@ Semantische Versionen, jede Änderung mit CHANGELOG-Eintrag, direkt in `main`, T
 
 Copyright 2026 Wolfgang Preier, Penguin Power Communication (PPC).
 
-Code unter der **Apache License 2.0** ([LICENSE](LICENSE), Hinweise in [NOTICE](NOTICE)), Dokumentation CC0 1.0 ([LICENSES/CC0-1.0.txt](LICENSES/CC0-1.0.txt)). Wer das Projekt weitergibt, muss nach Apache-2.0 Abschnitt 4 die Datei NOTICE mitgeben.
+Code und Dokumentation unter der **Apache License 2.0** ([LICENSE](LICENSE), Hinweise in [NOTICE](NOTICE)). Wer das Projekt weitergibt, muss nach Apache-2.0 Abschnitt 4 die Datei NOTICE mitgeben.
 
 ## Förderung
 

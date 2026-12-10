@@ -7,7 +7,7 @@
     "name": "Wolfgang Preier (Penguin Power Communication, PPC)",
     "email": "preier@ppc.at",
     "phone": "+43 664 8585826",
-    "description": "Sole proprietor IT company in Pilgersdorf, Austria. Builds memory-safe, post-quantum-ready open source infrastructure in Rust for small European businesses: a public transparency log for document seals (PPC-Seals), a tamper-evident business journal with hybrid post-quantum signatures, and open simulators for banking (EBICS/ISO 20022), parcel, timestamp (RFC 3161) and WORM storage interfaces. All code Apache-2.0, all documentation CC0.",
+    "description": "Sole proprietor IT company in Pilgersdorf, Austria. Builds memory-safe, post-quantum-ready open source infrastructure in Rust for small European businesses: a public transparency log for document seals (PPC-Seals), a tamper-evident business journal with hybrid post-quantum signatures, and open simulators for banking (EBICS/ISO 20022), parcel, timestamp (RFC 3161) and WORM storage interfaces. All code Apache-2.0; documentation Apache-2.0 (PPC-Seals) or CC0.",
     "webpageUrl": {
       "url": "https://github.com/WPreier"
     }
@@ -25,8 +25,7 @@
         "wellKnown": "https://github.com/WPreier/ppc-sealservice/blob/main/.well-known/funding-manifest-urls"
       },
       "licenses": [
-        "spdx:Apache-2.0",
-        "spdx:CC0-1.0"
+        "spdx:Apache-2.0"
       ],
       "tags": [
         "transparency-log",

@@ -10,8 +10,8 @@ Hersteller:
   preier@ppc.at
   +43 664 8585826
 
-Dieses Produkt steht unter der Apache License, Version 2.0 (Datei LICENSE).
-Die Dokumentation (docs/ und die Markdown-Dateien) steht unter CC0 1.0
-(Datei LICENSES/CC0-1.0.txt).
+Dieses Produkt, Quellcode und Dokumentation, steht unter der Apache License,
+Version 2.0 (Datei LICENSE). Bis Version 0.1.4 stand die Dokumentation unter
+CC0 1.0; für die bis dahin veröffentlichten Fassungen gilt das weiter.
 
 Mitautor des Codes und der Dokumentation: Claude (Anthropic).

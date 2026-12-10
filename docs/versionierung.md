@@ -9,7 +9,7 @@ Gilt für ppc-sealservice wie für PPCShop und ShopPlan (Vorgabe Wolfgang Preier
 * **Einheitlich:** Dieselbe Nummer steht in `Cargo.toml`, `Cargo.lock`, im obersten CHANGELOG-Eintrag (mit Datum) und in der Kopfzeile des README. `ci/version.sh` prüft das in der CI bei jedem Push.
 * **Schnittstellen** tragen eine eigene Version im Pfad (`/v1/…`) und im Format (`ppc-siegel/1`, `ppc-nachweis/1`). Eine inkompatible Änderung braucht `/v2/`; `/v1/` bleibt mindestens 24 Monate.
 * **Formate auf Dauer:** Log, Kacheln, Checkpoints, Siegel und Nachweise müssen 10 Jahre prüfbar bleiben. Alte Formate werden nie entfernt, nur ergänzt.
-* **Dokumentation** liegt im Repository (`docs/`), wird mit derselben Änderung angepasst und steht unter CC0.
+* **Dokumentation** liegt im Repository (`docs/`), wird mit derselben Änderung angepasst und steht wie der Code unter Apache-2.0 (bis 0.1.4: CC0).
 
 ## Ablauf einer Änderung
 
