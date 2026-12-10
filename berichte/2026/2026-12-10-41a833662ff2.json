@@ -1,0 +1,19 @@
+{
+  "format": "ppc-sicherheitsbericht/1",
+  "produkt": "ppc-sealservice",
+  "version": "0.1.2",
+  "commit": "41a833662ff2016bf5b67fa6b41e24aeb94cd996",
+  "erstellt": "2026-12-10T01:11:58Z",
+  "ampel": "GRÜN",
+  "werkzeuge": {
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo-deny": "cargo-deny 0.22.3"
+  },
+  "komponenten": {
+    "eigene": 1,
+    "fremde": 12
+  },
+  "lizenzen_ok": true,
+  "geheimnisse_ok": true,
+  "meldungen": []
+}
