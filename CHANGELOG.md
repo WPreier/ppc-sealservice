@@ -2,6 +2,14 @@
 
 Jede Änderung bekommt eine neue Versionsnummer (siehe [docs/versionierung.md](docs/versionierung.md)) und hier einen Eintrag mit Wer, Was und Wann.
 
+## [0.1.11] (10.12.2026)
+
+Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Fehlermeldung 10.12.2026, 22:26: als `sealsadmin` in `/opt/ppc-sealservice` meldet bash `cargo: Kommando nicht gefunden`). Was: Doku.
+
+* Ursache: `rustup` installiert nur für den angemeldeten Benutzer; Rust des früheren Benutzers gilt für `sealsadmin` nicht, und ohne `source "$HOME/.cargo/env"` kennt die laufende Sitzung `cargo` nicht.
+* `docs/installation.md` Abschnitt 7: ausdrücklich als `sealsadmin` (Prüfung mit `whoami`), `.cargo/env` dauerhaft in `~/.bashrc`, Prüfung mit `command -v cargo` und `cargo clippy --version`; Abschnitt 12 (Umstieg auf `sealsadmin`): Rust neu einrichten.
+* `docs/fehlersuche.md`: neue Fälle `cargo: Kommando nicht gefunden` und „altes Rust aus Debian“, Prüfbefehle `whoami` und `command -v cargo`.
+
 ## [0.1.10] (10.12.2026)
 
 Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Vorgabe 10.12.2026, 20:55: Installationsverzeichnis beginnt immer mit `/opt`, also `/opt/ppc-sealservice`; Programme immer nach `/usr/local/bin`). Was: Doku und Server-Konfiguration.
@@ -97,6 +105,7 @@ Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung O-102, 9.12
 * Dokumentation: Architektur, API v1 (Entwurf), Log-Format, Versionierung, Sicherheitsaudit.
 * Sicherheitsbericht nach CRA (`ci/sicherheitsbericht.sh`), wöchentlich und nach jedem Merge, online auf dem Zweig `sicherheitsberichte`; CI für Format, Clippy, Tests, cargo deny.
 
+[0.1.11]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.10...v0.1.11
 [0.1.10]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.9...v0.1.10
 [0.1.9]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.8...v0.1.9
 [0.1.8]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.7...v0.1.8

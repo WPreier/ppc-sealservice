@@ -1,6 +1,6 @@
 # Fehlersuche
 
-Stand 0.1.10 (10.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Neu starten: [neustart.md](neustart.md).
+Stand 0.1.11 (10.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Neu starten: [neustart.md](neustart.md).
 
 Befehle auf dem Server sind Bash (als `sealsadmin`, mit `sudo`); Befehle auf dem Windows-PC sind PowerShell. **Bis D1** gibt es den Dienst `seal-api` noch nicht; Zeilen mit `seal-api` dann weglassen.
 
@@ -284,6 +284,8 @@ systemctl list-timers apt-daily-upgrade.timer --no-pager
 ### Bauen oder Tests scheitern
 
 ```bash
+whoami
+command -v cargo
 cd /opt/ppc-sealservice
 git status
 git log --oneline -3
@@ -295,6 +297,8 @@ cargo test --locked --workspace
 
 | Befund | Lösung |
 |---|---|
+| `cargo: Kommando nicht gefunden` (`command not found`) | Rust ist für diesen Benutzer nicht installiert oder in dieser Sitzung nicht geladen. Erst `whoami` (muss `sealsadmin` sein, nicht root, kein `sudo cargo …`), dann `ls ~/.cargo/bin/cargo`. Gibt es die Datei: `source "$HOME/.cargo/env"` und dauerhaft `echo '. "$HOME/.cargo/env"' >> ~/.bashrc`. Gibt es sie nicht: Rust als `sealsadmin` installieren wie in [installation.md](installation.md), Abschnitt 7. Rust eines anderen Benutzers (z. B. vor dem Umstieg auf `sealsadmin`) gilt nicht. |
+| `cargo` gefunden, aber Version unter 1.88, Pfad `/usr/bin/cargo` | Das ältere Rust aus Debian (`apt install cargo`) wird benutzt. Entfernen mit `sudo apt purge cargo rustc` oder `~/.cargo/bin` vor `/usr/bin` laden (`source "$HOME/.cargo/env"`). |
 | `requires rustc 1.88` oder neuer | `rustup update stable`. |
 | `the lock file needs to be updated but --locked was passed` | Lokale Änderungen an `Cargo.toml`: `git status`, mit `git checkout -- .` verwerfen. |
 | `linker cc not found` | `sudo apt install -y build-essential`. |

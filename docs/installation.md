@@ -1,6 +1,6 @@
 # Installation ab Debian 13
 
-Stand 0.1.10 (10.12.2026). Ziel: ein Server für `seals.ppc.at`, ausgehend von einem frisch installierten **Debian 13 „trixie“** (nur Grundsystem und SSH-Server, sonst nichts). Verwandte Anleitungen: [neustart.md](neustart.md), [fehlersuche.md](fehlersuche.md).
+Stand 0.1.11 (10.12.2026). Ziel: ein Server für `seals.ppc.at`, ausgehend von einem frisch installierten **Debian 13 „trixie“** (nur Grundsystem und SSH-Server, sonst nichts). Verwandte Anleitungen: [neustart.md](neustart.md), [fehlersuche.md](fehlersuche.md).
 
 ## Wichtig vorab: Was heute lauffähig ist
 
@@ -188,16 +188,24 @@ Es werden nur Sicherheitsupdates von Debian eingespielt, ohne automatischen Neus
 
 ## 7. Rust, Quellcode, Bauen und Testen
 
-Debian 13 liefert ein älteres Rust als die verlangte Version 1.88; deshalb kommt Rust über `rustup` (nur für den Benutzer `sealsadmin`, nicht systemweit).
+Debian 13 liefert ein älteres Rust als die verlangte Version 1.88; deshalb kommt Rust über `rustup`. `rustup` installiert **nur für den angemeldeten Benutzer** (nach `~/.cargo` und `~/.rustup`), nicht systemweit. Deshalb alles in diesem Abschnitt **als `sealsadmin`** ausführen, nicht als root und nicht mit `sudo`. Wer Rust unter einem anderen Benutzer installiert hat, hat es für `sealsadmin` nicht.
 
 ```bash
-sudo apt install -y build-essential pkg-config
+whoami
+sudo apt install -y build-essential pkg-config curl
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --component clippy,rustfmt
 source "$HOME/.cargo/env"
+grep -q '.cargo/env' ~/.bashrc || echo '. "$HOME/.cargo/env"' >> ~/.bashrc
+command -v cargo
 rustc --version
+cargo clippy --version
 ```
 
-`rustc --version` muss 1.88 oder neuer zeigen.
+* `whoami` muss `sealsadmin` zeigen.
+* `source "$HOME/.cargo/env"` macht `cargo` in **dieser** Sitzung bekannt; die Zeile in `~/.bashrc` sorgt dafür, dass es in jeder neuen Sitzung bekannt ist.
+* `command -v cargo` muss `/home/sealsadmin/.cargo/bin/cargo` zeigen, `rustc --version` 1.88 oder neuer.
+
+Meldet ein späterer Befehl `cargo: Kommando nicht gefunden`, siehe [fehlersuche.md](fehlersuche.md), „Bauen oder Tests scheitern“.
 
 Quellcode holen (das Repository ist öffentlich, keine Anmeldung nötig) und auf die gewünschte Version stellen. **Installationsverzeichnis ist immer `/opt/ppc-sealservice`**; es gehört `sealsadmin`, damit ohne `sudo` gebaut werden kann. Fertige Programme kommen immer nach `/usr/local/bin`.
 
@@ -521,7 +529,7 @@ ssh sealsadmin@SERVER-IP
 sudo -v
 ```
 
-Klappt beides, als `sealsadmin` Rust einrichten (Abschnitt 7, `rustup`), den Quellcode nach `/opt` bringen (siehe „Umzug nach /opt“ unten) und erst danach den alten Benutzer aus der SSH-Freigabe nehmen:
+Klappt beides, als `sealsadmin` Rust neu einrichten (Abschnitt 7, `rustup` mit `source` und Eintrag in `~/.bashrc`; das Rust des alten Benutzers gilt für `sealsadmin` nicht), den Quellcode nach `/opt` bringen (siehe „Umzug nach /opt“ unten) und erst danach den alten Benutzer aus der SSH-Freigabe nehmen:
 
 ```bash
 sudo install -m 644 /opt/ppc-sealservice/deploy/ssh/10-ppc.conf /etc/ssh/sshd_config.d/10-ppc.conf
