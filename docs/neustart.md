@@ -1,6 +1,6 @@
 # Neustart
 
-Stand 0.1.10 (10.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Bei Problemen: [fehlersuche.md](fehlersuche.md).
+Stand 0.1.12 (10.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Bei Problemen: [fehlersuche.md](fehlersuche.md).
 
 Befehle auf dem Server sind Bash (als `sealsadmin`, mit `sudo`); Befehle auf dem Windows-PC sind PowerShell. `sealsadmin` ist der Verwaltungsbenutzer aus [installation.md](installation.md).
 
@@ -28,7 +28,7 @@ ssh sealsadmin@seals.ppc.at
 |---|---|
 | Neue Version von `seal-api` eingespielt, `/etc/seal/seal.env` geändert | nur `seal-api` (Abschnitt 1) |
 | Konfiguration des Eingangs geändert (nginx, Apache, sedat) | Eingang neu laden (Abschnitt 1) |
-| Neues Zertifikat | nichts: certbot lädt den Eingang selbst neu (bei sedat kurzer Stopp und Start) |
+| Neues Zertifikat | nichts: certbot lädt nginx bzw. Apache selbst neu (`reload`, ohne Unterbrechung); bei sedat kurzer Stopp und Start |
 | Neue sedat-Version | sedat neu starten (Abschnitt 1, „sedat aktualisieren“) |
 | Dienst hängt oder antwortet nicht | den betroffenen Dienst (Abschnitt 1), erst danach den Server |
 | Kernel-, systemd- oder glibc-Update, Datei `/run/reboot-required` vorhanden | ganzer Server (Abschnitt 2) |

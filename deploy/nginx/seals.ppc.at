@@ -1,24 +1,102 @@
-# nginx für seals.ppc.at (Eingang Variante A). Ziel: /etc/nginx/sites-available/seals.ppc.at
-# HTTPS und die Umleitung von HTTP trägt certbot (--nginx --redirect) selbst ein.
+# nginx für den Dienst PPC-Seal auf seals.ppc.at (Eingang Variante A).
+# Ziel: /etc/nginx/sites-available/seals.ppc.at, verlinkt nach /etc/nginx/sites-enabled/
+# Passt zu nginx 1.26 (Debian 13). Prüfen: sudo nginx -t
+#
+# Voraussetzungen (docs/installation.md, Abschnitt 9A):
+#   * Zertifikat von certbot unter /etc/letsencrypt/live/seals.ppc.at/
+#   * Erneuerung über webroot /var/www/letsencrypt, danach "systemctl reload nginx"
+#   * seal-api lauscht auf 127.0.0.1:8080 (ab D1; vorher antwortet /v1/ mit 502)
+
+# Ratenbegrenzung je Client-IP für die API (Zone gilt für den ganzen http-Block)
+limit_req_zone $binary_remote_addr zone=seal_api:10m rate=20r/s;
+limit_req_status 429;
+
+upstream seal_api {
+    server 127.0.0.1:8080;
+    keepalive 16;
+}
+
+# HTTP: nur Let's-Encrypt-Prüfung und Umleitung auf HTTPS
 server {
     listen 80;
     listen [::]:80;
     server_name seals.ppc.at;
-
-    root /var/www/seals;
     server_tokens off;
-    client_max_body_size 1m;
 
-    add_header X-Content-Type-Options nosniff always;
-    add_header Referrer-Policy strict-origin-when-cross-origin always;
-
-    # Ab D1: Anfragen an seal-api weiterreichen ("#" am Zeilenanfang entfernen)
-    # location /v1/         { proxy_pass http://127.0.0.1:8080; proxy_set_header Host $host; proxy_set_header X-Forwarded-For $remote_addr; proxy_set_header X-Forwarded-Proto $scheme; }
-    # location /log/        { proxy_pass http://127.0.0.1:8080; proxy_set_header Host $host; }
-    # location /siegel/     { proxy_pass http://127.0.0.1:8080; proxy_set_header Host $host; }
-    # location /schluessel/ { proxy_pass http://127.0.0.1:8080; proxy_set_header Host $host; }
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/letsencrypt;
+        default_type text/plain;
+    }
 
     location / {
-        try_files $uri $uri/ =404;
+        return 308 https://$host$request_uri;
+    }
+}
+
+# HTTPS: PPC-Seal
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name seals.ppc.at;
+    server_tokens off;
+
+    ssl_certificate     /etc/letsencrypt/live/seals.ppc.at/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/seals.ppc.at/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:seal_tls:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    # Grenzen: POST /v1/hashes ist klein (nur Hashes)
+    client_max_body_size 1m;
+    client_body_timeout 15s;
+    client_header_timeout 15s;
+    keepalive_timeout 60s;
+
+    # Sicherheitsköpfe (Antworten sind JSON bzw. Kacheln, keine Webseiten)
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header Content-Security-Policy "default-src 'none'; frame-ancestors 'none'" always;
+
+    access_log /var/log/nginx/seals-access.log;
+    error_log  /var/log/nginx/seals-error.log warn;
+
+    # Weitergabe an seal-api: Client-Adresse setzen (nicht anhängen), damit sie nicht gefälscht werden kann
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_connect_timeout 5s;
+    proxy_send_timeout 30s;
+    proxy_read_timeout 30s;
+
+    # API v1: Hashes einreichen, Nachweise abholen, Gesundheit
+    location /v1/ {
+        limit_req zone=seal_api burst=40 nodelay;
+        proxy_pass http://seal_api;
+    }
+
+    # Öffentliches Log (Checkpoint, Kacheln), Tagessiegel, öffentliche Schlüssel
+    location ~ ^/(log|siegel|schluessel)/ {
+        proxy_pass http://seal_api;
+    }
+
+    # Startseite (Platzhalter bis D1)
+    location = / {
+        root /var/www/seals;
+        try_files /index.html =404;
+        add_header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'" always;
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        add_header X-Content-Type-Options "nosniff" always;
+    }
+
+    # Alles andere gibt es nicht
+    location / {
+        return 404;
     }
 }

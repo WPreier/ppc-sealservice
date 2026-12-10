@@ -2,6 +2,17 @@
 
 Jede Änderung bekommt eine neue Versionsnummer (siehe [docs/versionierung.md](docs/versionierung.md)) und hier einen Eintrag mit Wer, Was und Wann.
 
+## [0.1.12] (10.12.2026)
+
+Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Auftrag 10.12.2026, 22:49: für nginx, Apache und sedat je eine passende Konfiguration für den Dienst PPC-Seal). Was: Server-Konfiguration und Doku.
+
+* `deploy/nginx/seals.ppc.at` vollständig: Port 80 nur ACME (webroot `/var/www/letsencrypt`) und `308` auf HTTPS; Port 443 mit TLS 1.2/1.3, HTTP/2, Let's-Encrypt-Zertifikat; `/v1/` an `seal-api` mit Keepalive und Ratenbegrenzung (20/s je IP, Spitze 40, `429`); `/log/`, `/siegel/`, `/schluessel/` an `seal-api`; Platzhalter auf `/`, sonst `404`; 1 MiB, Zeitgrenzen; HSTS, `nosniff`, `no-referrer`, CSP; `X-Real-IP`/`X-Forwarded-For` gesetzt statt angehängt; eigene Logdateien.
+* `deploy/apache/seals.ppc.at.conf` vollständig mit demselben Aufbau (HTTP/2 über `mod_http2`; ohne Ratenbegrenzung je IP, Hinweis in Datei und Doku).
+* `deploy/sedat/sedat.toml` geprüft, unverändert (schon vollständig seit 0.1.7).
+* nginx und Apache getestet (Ubuntu 24.04 mit nginx 1.24 bzw. Apache 2.4.58, Testzertifikat, Attrappe für `seal-api`): Umleitung, ACME-Pfad, API und Log über HTTP/2, `404` für Unbekanntes, `429` bei nginx.
+* `docs/installation.md` 9A/9B: Zertifikat zuerst mit `certbot certonly --standalone`, dann vollständige Konfiguration, dann `certbot reconfigure` auf webroot mit `reload` (Erneuerung ohne Unterbrechung); `certbot --nginx`/`--apache` und `python3-certbot-*` entfallen. Abschnitt 10: Weiterleitung muss nicht mehr eingeschaltet werden. Abschnitt 12: Umstellung bestehender Server.
+* `docs/fehlersuche.md`: neue Fälle (Zertifikat fehlt beim Start, `http2`-Direktive, `429` bei nginx, HTTP/2 bei Apache, Erneuerung über webroot prüfen); `docs/neustart.md`, `deploy/README.md` nachgezogen.
+
 ## [0.1.11] (10.12.2026)
 
 Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Fehlermeldung 10.12.2026, 22:26: als `sealsadmin` in `/opt/ppc-sealservice` meldet bash `cargo: Kommando nicht gefunden`). Was: Doku.
@@ -105,6 +116,7 @@ Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung O-102, 9.12
 * Dokumentation: Architektur, API v1 (Entwurf), Log-Format, Versionierung, Sicherheitsaudit.
 * Sicherheitsbericht nach CRA (`ci/sicherheitsbericht.sh`), wöchentlich und nach jedem Merge, online auf dem Zweig `sicherheitsberichte`; CI für Format, Clippy, Tests, cargo deny.
 
+[0.1.12]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.11...v0.1.12
 [0.1.11]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.10...v0.1.11
 [0.1.10]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.9...v0.1.10
 [0.1.9]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.8...v0.1.9

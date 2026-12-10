@@ -1,6 +1,6 @@
 # PPC-Seal (ppc-sealservice)
 
-**Version 0.1.11 · Dienst `seals.ppc.at` · Apache-2.0 (Code und Dokumentation)**
+**Version 0.1.12 · Dienst `seals.ppc.at` · Apache-2.0 (Code und Dokumentation)**
 
 **Server einrichten:** [Installation](docs/installation.md) · [Neustart](docs/neustart.md) · [Fehlersuche](docs/fehlersuche.md) · [Konfigurationsdateien](deploy/README.md)
 

@@ -1,6 +1,6 @@
 # Fehlersuche
 
-Stand 0.1.11 (10.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Neu starten: [neustart.md](neustart.md).
+Stand 0.1.12 (10.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Neu starten: [neustart.md](neustart.md).
 
 Befehle auf dem Server sind Bash (als `sealsadmin`, mit `sudo`); Befehle auf dem Windows-PC sind PowerShell. **Bis D1** gibt es den Dienst `seal-api` noch nicht; Zeilen mit `seal-api` dann weglassen.
 
@@ -123,7 +123,10 @@ sudo tail -n 50 /var/log/nginx/error.log
 | `nginx -t` meldet Fehler | Zeile laut Meldung in `/etc/nginx/sites-available/seals.ppc.at` korrigieren, dann `sudo systemctl reload nginx`. Zum Vergleich: [`deploy/nginx/seals.ppc.at`](../deploy/nginx/seals.ppc.at). |
 | `bind() to 0.0.0.0:80 failed (98: Address already in use)` | Anderer Eingang läuft noch (siehe oben). |
 | `403 Forbidden` auf `/` | `/var/www/seals/index.html` fehlt: `sudo install -m 644 /opt/ppc-sealservice/deploy/www/index.html /var/www/seals/index.html`. |
-| `connect() failed (111: Connection refused) while connecting to upstream` | `seal-api` läuft nicht oder lauscht nicht auf `127.0.0.1:8080`. |
+| `connect() failed (111: Connection refused) while connecting to upstream` | `seal-api` läuft nicht oder lauscht nicht auf `127.0.0.1:8080`. Bis D1 erwartet. |
+| `cannot load certificate "/etc/letsencrypt/live/seals.ppc.at/fullchain.pem"` | Zertifikat fehlt; nginx startet erst danach. Zertifikat holen wie in [installation.md](installation.md), Abschnitt 9A (nginx vorher stoppen). |
+| `unknown directive "http2"` | nginx älter als 1.25.1 (nicht Debian 13). Zeile `http2 on;` löschen und `listen 443 ssl http2;` schreiben. |
+| Kunde bekommt `429 Too Many Requests` | Ratenbegrenzung (20/s je IP, Spitze 40). Bei berechtigtem Bedarf `rate=` in `limit_req_zone` erhöhen, `sudo nginx -t`, `sudo systemctl reload nginx`. |
 
 ### Apache
 
@@ -136,17 +139,18 @@ sudo tail -n 50 /var/log/apache2/error.log
 sudo tail -n 50 /var/log/apache2/seals-error.log
 ```
 
-`apache2ctl -S` zeigt, welche Datei für welchen Namen und Port zuständig ist; für `seals.ppc.at` müssen `seals.ppc.at.conf` (Port 80) und `seals.ppc.at-le-ssl.conf` (Port 443) erscheinen.
+`apache2ctl -S` zeigt, welche Datei für welchen Namen und Port zuständig ist; für `seals.ppc.at` muss `seals.ppc.at.conf` bei Port 80 **und** 443 erscheinen. Taucht zusätzlich `seals.ppc.at-le-ssl.conf` auf (Rest einer Einrichtung vor 0.1.12), siehe [installation.md](installation.md), Abschnitt 12, „Umstellung auf die vollständigen Konfigurationen“.
 
 | Befund | Lösung |
 |---|---|
-| `Invalid command 'ProxyPass'` oder `'Header'` | Modul fehlt: `sudo a2enmod proxy proxy_http headers ssl rewrite`, dann `sudo systemctl restart apache2`. |
+| `Invalid command 'ProxyPass'` oder `'Header'` | Modul fehlt: `sudo a2enmod proxy proxy_http headers ssl rewrite http2`, dann `sudo systemctl restart apache2`. |
 | `Invalid command 'SSLEngine'` | `sudo a2enmod ssl`, `sudo systemctl restart apache2`. |
 | Statt der Platzhalterseite erscheint „Apache2 Debian Default Page“ | Standardseite noch aktiv: `sudo a2dissite 000-default`, `sudo a2ensite seals.ppc.at`, `sudo systemctl reload apache2`. |
 | `AH00072: make_sock: could not bind to address [::]:80` | Anderer Eingang läuft noch (siehe oben). |
 | `AH00558: Could not reliably determine the server's fully qualified domain name` | Nur ein Hinweis. Abstellen mit `echo "ServerName seals.ppc.at" \| sudo tee /etc/apache2/conf-available/servername.conf`, `sudo a2enconf servername`, `sudo systemctl reload apache2`. |
 | `503 Service Unavailable` mit `AH01114: failed to make connection to backend` | `seal-api` läuft nicht (ab D1). |
-| Weiterleitung an `seal-api` geht nur über HTTP, nicht über HTTPS | Die `ProxyPass`-Zeilen auch in `seals.ppc.at-le-ssl.conf` aktivieren. |
+| `SSLCertificateFile: file '/etc/letsencrypt/live/seals.ppc.at/fullchain.pem' does not exist` | Zertifikat fehlt; Apache startet erst danach. `sudo systemctl stop apache2`, Zertifikat holen wie in [installation.md](installation.md), Abschnitt 9B, dann `sudo systemctl start apache2`. |
+| `Protocols h2` ohne Wirkung, nur HTTP/1.1 | `sudo a2enmod http2`; mit `mpm_prefork` (z. B. nach Installation von PHP) gibt es kein HTTP/2: `sudo a2dismod mpm_prefork`, `sudo a2enmod mpm_event`. |
 
 ### sedat
 
@@ -199,7 +203,7 @@ echo | openssl s_client -connect seals.ppc.at:443 -servername seals.ppc.at 2>/de
 Häufige Ursachen und Lösungen:
 
 * **Alle:** Port 80 von außen gesperrt (Let's Encrypt prüft über HTTP), oder DNS zeigt nicht auf den Server.
-* **nginx, Apache:** Datei von Hand so geändert, dass `/.well-known/acme-challenge/` nicht mehr ausgeliefert wird. Nach der Korrektur `sudo certbot renew`.
+* **nginx, Apache:** Erneuert wird über `webroot`. In `/etc/letsencrypt/renewal/seals.ppc.at.conf` müssen `authenticator = webroot`, `webroot_path = /var/www/letsencrypt` und `renew_hook = systemctl reload nginx` (bzw. `apache2`) stehen; fehlen sie, den `certbot reconfigure`-Befehl aus [installation.md](installation.md), Abschnitt 9A/9B, wiederholen. Prüfen, ob der ACME-Pfad erreichbar ist: `echo test | sudo tee /var/www/letsencrypt/.well-known/acme-challenge/probe`, dann von außen `http://seals.ppc.at/.well-known/acme-challenge/probe` aufrufen (muss `test` zeigen), Datei wieder löschen.
 * **sedat:** certbot muss sedat für die Erneuerung stoppen. In `/etc/letsencrypt/renewal/seals.ppc.at.conf` müssen `authenticator = standalone`, `pre_hook = systemctl stop sedat`, `post_hook = systemctl start sedat` und `renew_hook = /usr/local/bin/sedat-zertifikat` stehen. Fehlen sie, den `certbot certonly`-Befehl aus [installation.md](installation.md), Abschnitt 9C, wiederholen.
 * **sedat liefert nach der Erneuerung noch das alte Zertifikat:** Hook von Hand ausführen und neu laden: `sudo /usr/local/bin/sedat-zertifikat`, dann `echo reload | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock`. Die Antwort enthält `tls=swapped`.
 * **sedat startet nach einer Erneuerung nicht mehr:** certbot hat sedat gestoppt, aber der Start scheiterte. `sudo systemctl start sedat` und das Journal lesen.

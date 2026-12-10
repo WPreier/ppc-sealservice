@@ -1,6 +1,6 @@
 # Installation ab Debian 13
 
-Stand 0.1.11 (10.12.2026). Ziel: ein Server für `seals.ppc.at`, ausgehend von einem frisch installierten **Debian 13 „trixie“** (nur Grundsystem und SSH-Server, sonst nichts). Verwandte Anleitungen: [neustart.md](neustart.md), [fehlersuche.md](fehlersuche.md).
+Stand 0.1.12 (10.12.2026). Ziel: ein Server für `seals.ppc.at`, ausgehend von einem frisch installierten **Debian 13 „trixie“** (nur Grundsystem und SSH-Server, sonst nichts). Verwandte Anleitungen: [neustart.md](neustart.md), [fehlersuche.md](fehlersuche.md).
 
 ## Wichtig vorab: Was heute lauffähig ist
 
@@ -268,59 +268,76 @@ Von außen erreichbar (Port 80 und 443) ist genau **ein** Programm, der Eingang.
 
 | Variante | Wann | Bis D1 (ohne `seal-api`) | Zertifikat |
 |---|---|---|---|
-| **9A nginx** | einfachste Einrichtung | Platzhalterseite, `200` | certbot, automatisch, ohne Unterbrechung |
-| **9B Apache** | wenn Apache bevorzugt wird | Platzhalterseite, `200` | certbot, automatisch, ohne Unterbrechung |
+| **9A nginx** | einfachste Einrichtung, mit Ratenbegrenzung | Platzhalterseite `200`, API `502` | certbot (webroot), automatisch, ohne Unterbrechung |
+| **9B Apache** | wenn Apache bevorzugt wird (keine Ratenbegrenzung je IP) | Platzhalterseite `200`, API `503` | certbot (webroot), automatisch, ohne Unterbrechung |
 | **9C sedat** | PPCs eigener Reverse-Proxy ([WPreier/sedat](https://github.com/WPreier/sedat)) mit Ratenbegrenzung, Sperren, Sandbox (Landlock, seccomp) und Audit-Log; geplant als gemeinsamer Eingang aller PPC-Dienste (ShopPlan Kap. 28) | reiner Proxy, antwortet `503` („all upstreams down“) | certbot mit einigen Sekunden Unterbrechung je Erneuerung (alle 60 Tage) oder sedats eigenes ACME DNS-01 |
 
 Wechsel später: den alten Eingang abschalten (`sudo systemctl disable --now nginx`, `apache2` oder `sedat`), bevor der neue startet; sonst ist Port 80/443 belegt. Ein vorhandenes Zertifikat von certbot bleibt gültig und kann weiterverwendet werden.
 
 ### 9A. nginx
 
-Konfiguration: [`deploy/nginx/seals.ppc.at`](../deploy/nginx/seals.ppc.at) (statische Platzhalterseite aus `/var/www/seals`, Grenze 1 MiB je Anfrage, auskommentierte Weiterleitung an `seal-api`).
+Konfiguration: [`deploy/nginx/seals.ppc.at`](../deploy/nginx/seals.ppc.at), vollständig für den Dienst PPC-Seal:
+
+| Teil | Inhalt |
+|---|---|
+| Port 80 | nur `/.well-known/acme-challenge/` (Let's Encrypt) aus `/var/www/letsencrypt`, alles andere mit `308` auf HTTPS |
+| Port 443 | TLS 1.2/1.3, HTTP/2, Zertifikat aus `/etc/letsencrypt/live/seals.ppc.at/` |
+| `/v1/` | an `seal-api` (`127.0.0.1:8080`, Keepalive), Ratenbegrenzung 20 Anfragen/s je IP (Spitze 40), sonst `429` |
+| `/log/`, `/siegel/`, `/schluessel/` | an `seal-api` |
+| `/` | Platzhalterseite aus `/var/www/seals`; jeder andere Pfad `404` |
+| Grenzen | 1 MiB je Anfrage, 15 s für Kopf und Körper, 30 s Wartezeit auf `seal-api` |
+| Köpfe | HSTS ein Jahr, `nosniff`, `no-referrer`, CSP `default-src 'none'`; `X-Real-IP` und `X-Forwarded-For` werden gesetzt, nicht angehängt (nicht fälschbar) |
+| Logs | `/var/log/nginx/seals-access.log`, `seals-error.log` |
+
+Getestet am 10.12.2026 mit Testzertifikat und einer Attrappe für `seal-api`: Umleitung `308`, ACME-Pfad `200`, API und Log über HTTP/2 `200`, unbekannte Pfade `404`, ab der 51. Anfrage in Folge `429`.
+
+Weil die Konfiguration das Zertifikat schon nennt, wird es **vor** dem Start von nginx geholt (certbot öffnet dafür kurz selbst Port 80), danach stellt `certbot reconfigure` die Erneuerung auf `webroot` um: ohne Unterbrechung, mit `reload` von nginx danach.
 
 ```bash
-sudo apt install -y nginx certbot python3-certbot-nginx
+sudo apt install -y nginx certbot
+sudo systemctl stop nginx
+sudo install -d -m 755 /var/www/letsencrypt
+sudo certbot certonly --standalone -d seals.ppc.at --agree-tos -m preier@ppc.at --no-eff-email
 sudo install -m 644 /opt/ppc-sealservice/deploy/www/index.html /var/www/seals/index.html
 sudo install -m 644 /opt/ppc-sealservice/deploy/nginx/seals.ppc.at /etc/nginx/sites-available/seals.ppc.at
 sudo ln -sf /etc/nginx/sites-available/seals.ppc.at /etc/nginx/sites-enabled/seals.ppc.at
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t
-sudo systemctl reload nginx
-```
-
-`nginx -t` muss „syntax is ok“ und „test is successful“ melden. Zertifikat von Let's Encrypt holen; certbot trägt HTTPS und die Umleitung von HTTP selbst in die nginx-Datei ein und erneuert das Zertifikat automatisch (systemd-Timer `certbot.timer`):
-
-```bash
-sudo certbot --nginx -d seals.ppc.at --redirect --agree-tos -m preier@ppc.at --no-eff-email
+sudo systemctl start nginx
+sudo certbot reconfigure --cert-name seals.ppc.at --webroot -w /var/www/letsencrypt --deploy-hook "systemctl reload nginx"
 sudo certbot renew --dry-run
 systemctl list-timers certbot.timer --no-pager
 ```
 
+`nginx -t` muss „syntax is ok“ und „test is successful“ melden, `certbot renew --dry-run` „Congratulations, all simulated renewals succeeded“. Bis D1 antwortet `/v1/` mit `502`, weil `seal-api` noch fehlt; `/` zeigt die Platzhalterseite.
+
 ### 9B. Apache
 
-Konfiguration: [`deploy/apache/seals.ppc.at.conf`](../deploy/apache/seals.ppc.at.conf) (gleicher Inhalt wie bei nginx). Debian 13 liefert Apache 2.4 als Paket `apache2`.
+Konfiguration: [`deploy/apache/seals.ppc.at.conf`](../deploy/apache/seals.ppc.at.conf), vollständig für den Dienst PPC-Seal, gleich aufgebaut wie bei nginx (Port 80 nur ACME und Umleitung, Port 443 mit TLS 1.2/1.3 und HTTP/2, `/v1/`, `/log/`, `/siegel/`, `/schluessel/` an `seal-api`, Platzhalter auf `/`, sonst `404`, 1 MiB, 30 s, dieselben Sicherheitsköpfe, `X-Real-IP` und `X-Forwarded-For` gesetzt statt angehängt, Logs `/var/log/apache2/seals-access.log` und `seals-error.log`). **Unterschied:** Apache hat keine Ratenbegrenzung je Client-IP an Bord; wer sie braucht, nimmt nginx oder sedat.
+
+Getestet am 10.12.2026 wie nginx (Umleitung `308`, ACME `200`, API und Log über HTTP/2 `200`, unbekannte Pfade `404`). Debian 13 liefert Apache 2.4 als Paket `apache2`.
 
 ```bash
-sudo apt install -y apache2 certbot python3-certbot-apache
-sudo a2enmod headers proxy proxy_http ssl rewrite
+sudo apt install -y apache2 certbot
+sudo systemctl stop apache2
+sudo install -d -m 755 /var/www/letsencrypt
+sudo certbot certonly --standalone -d seals.ppc.at --agree-tos -m preier@ppc.at --no-eff-email
+sudo a2enmod ssl headers proxy proxy_http rewrite http2
 sudo sed -i 's/^ServerTokens .*/ServerTokens Prod/; s/^ServerSignature .*/ServerSignature Off/' /etc/apache2/conf-available/security.conf
+echo "ServerName seals.ppc.at" | sudo tee /etc/apache2/conf-available/servername.conf
+sudo a2enconf servername
 sudo install -m 644 /opt/ppc-sealservice/deploy/www/index.html /var/www/seals/index.html
 sudo install -m 644 /opt/ppc-sealservice/deploy/apache/seals.ppc.at.conf /etc/apache2/sites-available/seals.ppc.at.conf
 sudo a2dissite 000-default
 sudo a2ensite seals.ppc.at
 sudo apache2ctl configtest
-sudo systemctl reload apache2
-```
-
-`apache2ctl configtest` muss `Syntax OK` melden. Zertifikat holen; certbot legt dabei eine zweite Datei `/etc/apache2/sites-available/seals.ppc.at-le-ssl.conf` für Port 443 an (eine Kopie des VirtualHost mit TLS) und richtet die Umleitung von HTTP auf HTTPS ein:
-
-```bash
-sudo certbot --apache -d seals.ppc.at --redirect --agree-tos -m preier@ppc.at --no-eff-email
+sudo systemctl start apache2
+sudo certbot reconfigure --cert-name seals.ppc.at --webroot -w /var/www/letsencrypt --deploy-hook "systemctl reload apache2"
 sudo certbot renew --dry-run
 systemctl list-timers certbot.timer --no-pager
 ```
 
-Ab D1 die `ProxyPass`-Zeilen in **beiden** Dateien aktivieren (`seals.ppc.at.conf` und `seals.ppc.at-le-ssl.conf`).
+`apache2ctl configtest` muss `Syntax OK` melden. Bis D1 antwortet `/v1/` mit `503`, weil `seal-api` noch fehlt.
 
 ### 9C. sedat
 
@@ -432,10 +449,9 @@ sudo systemctl enable --now seal-api
 curl -fsS http://127.0.0.1:8080/v1/gesund
 ```
 
-Danach im Eingang die Weiterleitung einschalten:
+Im Eingang ist nichts mehr einzuschalten: Die Konfigurationen aus `deploy/` leiten `/v1/`, `/log/`, `/siegel/` und `/schluessel/` schon an `seal-api` weiter.
 
-* **nginx:** in `/etc/nginx/sites-available/seals.ppc.at` die `location`-Zeilen für `/v1/`, `/log/`, `/siegel/`, `/schluessel/` aktivieren (certbot hat sie in den HTTPS-Block übernommen), `sudo nginx -t`, `sudo systemctl reload nginx`.
-* **Apache:** die `ProxyPass`-Zeilen in `seals.ppc.at.conf` und `seals.ppc.at-le-ssl.conf` aktivieren, `sudo apache2ctl configtest`, `sudo systemctl reload apache2`.
+* **nginx, Apache:** sofort nach dem Start von `seal-api`.
 * **sedat:** nichts zu tun; sedat erkennt `seal-api` über die Gesundheitsprüfung binnen 10 s von selbst.
 
 ## 11. Abnahme
@@ -482,7 +498,7 @@ cargo test --locked --workspace
 cargo build --locked --release --workspace
 ```
 
-Konfigurationsdateien vergleichen. **Nicht blind überschreiben:** certbot hat die nginx- und Apache-Dateien auf dem Server um HTTPS ergänzt. Geänderte Zeilen dort von Hand übernehmen; die übrigen Dateien können kopiert werden.
+Konfigurationsdateien vergleichen. Ab 0.1.12 sind die nginx- und Apache-Dateien vollständig und werden von certbot nicht mehr verändert; sie können wie die übrigen kopiert werden. Wurde der Server vor 0.1.12 mit `certbot --nginx` oder `certbot --apache` eingerichtet, gilt zuerst „Umstellung auf die vollständigen Konfigurationen“ unten.
 
 ```bash
 sudo diff -u /etc/ssh/sshd_config.d/10-ppc.conf deploy/ssh/10-ppc.conf
@@ -570,3 +586,32 @@ sudo certbot renew --dry-run
 ```
 
 Läuft alles aus `/opt`, kann der alte Ordner im Home-Verzeichnis weg: `rm -rf ~/ppc-sealservice ~/sedat`.
+
+### Umstellung auf die vollständigen Konfigurationen (Server vor 0.1.12)
+
+Bis 0.1.11 hat certbot (`--nginx`, `--apache`) HTTPS selbst in die Dateien geschrieben. Ab 0.1.12 kommen vollständige Dateien aus `deploy/`; das vorhandene Zertifikat bleibt gültig (gleicher Pfad).
+
+nginx:
+
+```bash
+sudo install -d -m 755 /var/www/letsencrypt
+sudo install -m 644 /opt/ppc-sealservice/deploy/nginx/seals.ppc.at /etc/nginx/sites-available/seals.ppc.at
+sudo nginx -t
+sudo systemctl reload nginx
+sudo certbot reconfigure --cert-name seals.ppc.at --webroot -w /var/www/letsencrypt --deploy-hook "systemctl reload nginx"
+```
+
+Apache (die von certbot angelegte Datei `seals.ppc.at-le-ssl.conf` wird nicht mehr gebraucht):
+
+```bash
+sudo install -d -m 755 /var/www/letsencrypt
+sudo a2enmod ssl headers proxy proxy_http rewrite http2
+sudo a2dissite seals.ppc.at-le-ssl
+sudo rm -f /etc/apache2/sites-available/seals.ppc.at-le-ssl.conf
+sudo install -m 644 /opt/ppc-sealservice/deploy/apache/seals.ppc.at.conf /etc/apache2/sites-available/seals.ppc.at.conf
+sudo apache2ctl configtest
+sudo systemctl reload apache2
+sudo certbot reconfigure --cert-name seals.ppc.at --webroot -w /var/www/letsencrypt --deploy-hook "systemctl reload apache2"
+```
+
+Danach `sudo certbot renew --dry-run` und die Abnahme aus Abschnitt 11.

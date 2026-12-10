@@ -5,9 +5,9 @@ Vorlagen für den Server `seals.ppc.at`. Eingerichtet werden sie nach [docs/inst
 | Datei | Ziel auf dem Server | Zweck |
 |---|---|---|
 | `ssh/10-ppc.conf` | `/etc/ssh/sshd_config.d/10-ppc.conf` | SSH-Härtung, Anmeldung nur als `sealsadmin` mit Schlüssel |
-| `nginx/seals.ppc.at` | `/etc/nginx/sites-available/seals.ppc.at` | Eingang Variante A (nginx) |
-| `apache/seals.ppc.at.conf` | `/etc/apache2/sites-available/seals.ppc.at.conf` | Eingang Variante B (Apache 2.4) |
-| `sedat/sedat.toml` | `/etc/sedat/sedat.toml` | Eingang Variante C ([sedat](https://github.com/WPreier/sedat), Stand 0.2.17) |
+| `nginx/seals.ppc.at` | `/etc/nginx/sites-available/seals.ppc.at` | Eingang Variante A (nginx): vollständig mit HTTPS, Weiterleitung an `seal-api`, Ratenbegrenzung |
+| `apache/seals.ppc.at.conf` | `/etc/apache2/sites-available/seals.ppc.at.conf` | Eingang Variante B (Apache 2.4): vollständig mit HTTPS, Weiterleitung an `seal-api` |
+| `sedat/sedat.toml` | `/etc/sedat/sedat.toml` | Eingang Variante C ([sedat](https://github.com/WPreier/sedat), Stand 0.2.17): vollständig mit HTTPS, Weiterleitung an `seal-api`, Ratenbegrenzung, Sperren |
 | `sedat/override.conf` | `/etc/systemd/system/sedat.service.d/override.conf` | Ergänzung zur sedat-Einheit: `/var/lib/sedat` bleibt `sedat:sedat` |
 | `sedat/sedat-zertifikat` | `/usr/local/bin/sedat-zertifikat` | certbot-Hook: Zertifikat für sedat bereitstellen |
 | `systemd/seal-api.service` | `/etc/systemd/system/seal-api.service` | Dienst `seal-api` (ab D1) |
