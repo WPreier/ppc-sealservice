@@ -6,6 +6,7 @@
     "role": "owner",
     "name": "Wolfgang Preier (Penguin Power Communication, PPC)",
     "email": "preier@ppc.at",
+    "phone": "+43 664 8585826",
     "description": "Sole proprietor IT company in Pilgersdorf, Austria. Builds memory-safe, post-quantum-ready open source infrastructure in Rust for small European businesses: a public transparency log for document seals (PPC-Seals), a tamper-evident business journal with hybrid post-quantum signatures, and open simulators for banking (EBICS/ISO 20022), parcel, timestamp (RFC 3161) and WORM storage interfaces. All code Apache-2.0, all documentation CC0.",
     "webpageUrl": {
       "url": "https://github.com/WPreier"

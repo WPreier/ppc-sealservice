@@ -3,12 +3,26 @@ resolver = "3"
 members = ["crates/seal-log"]
 
 [workspace.package]
-version = "0.1.2"
+version = "0.1.3"
 edition = "2024"
 license = "Apache-2.0"
 repository = "https://github.com/WPreier/ppc-sealservice"
 rust-version = "1.88"
-authors = ["Ing. Wolfgang Preier (Penguin Power Communication)", "Claude (Anthropic)"]
+homepage = "https://www.ppc.at"
+authors = ["Wolfgang Preier, Penguin Power Communication <preier@ppc.at>", "Claude (Anthropic)"]
+
+# Hersteller im Sinne des CRA (Verordnung (EU) 2024/2847 Art. 13 Abs. 16).
+# Einzige Quelle für NOTICE, README, SECURITY.md und die SBOM (ci/lieferkette.sh).
+[workspace.metadata.hersteller]
+name = "Wolfgang Preier"
+firma = "Penguin Power Communication (PPC)"
+strasse = "Sportplatzgasse 3"
+plz = "7441"
+ort = "Pilgersdorf"
+land = "AT"
+web = "https://www.ppc.at"
+email = "preier@ppc.at"
+telefon = "+43 664 8585826"
 
 [workspace.dependencies]
 sha2 = "0.10"

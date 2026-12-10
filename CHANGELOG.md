@@ -2,6 +2,15 @@
 
 Jede Änderung bekommt eine neue Versionsnummer (siehe [docs/versionierung.md](docs/versionierung.md)) und hier einen Eintrag mit Wer, Was und Wann.
 
+## [0.1.3] (10.12.2026)
+
+Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Angaben 10.12.2026, 03:35: Lizenz Apache 2.0, Hersteller mit Anschrift und Kontakt). Was: Lizenz- und Herstellerangaben.
+
+* `NOTICE` neu (Apache-2.0 Abschnitt 4): Copyright, Hersteller mit Anschrift, Web, E-Mail, Telefon, Lizenzen.
+* `Cargo.toml`: Hersteller als `[workspace.metadata.hersteller]` (eine Quelle für alles Weitere), `authors` mit E-Mail, `homepage` https://www.ppc.at.
+* SBOM: `ci/sbom_hersteller.py` trägt den Hersteller in jede CycloneDX-Datei ein (`metadata.manufacture`, `supplier`, `component.supplier`/`publisher`).
+* README (Hersteller, Copyright, Lizenzabschnitt), `SECURITY.md` (Hersteller nach CRA Art. 13, Meldungen bis zum Start von security@ppc.at an preier@ppc.at), `funding.json` (Telefon).
+
 ## [0.1.2] (10.12.2026)
 
 Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Auftrag 10.12.2026, 02:07: Projekt prüfen, Doku und Versionierung ergänzen, direkt in `main`, Sicherung auf Google Drive). Was: Versionierung, Release, SBOM, Doku.
@@ -28,6 +37,7 @@ Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung O-102, 9.12
 * Dokumentation: Architektur, API v1 (Entwurf), Log-Format, Versionierung, Sicherheitsaudit.
 * Sicherheitsbericht nach CRA (`ci/sicherheitsbericht.sh`), wöchentlich und nach jedem Merge, online auf dem Zweig `sicherheitsberichte`; CI für Format, Clippy, Tests, cargo deny.
 
+[0.1.3]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/WPreier/ppc-sealservice/releases/tag/v0.1.0
