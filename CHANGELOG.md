@@ -2,6 +2,14 @@
 
 Jede Änderung bekommt eine neue Versionsnummer (siehe [docs/versionierung.md](docs/versionierung.md)) und hier einen Eintrag mit Wer, Was und Wann.
 
+## [0.1.10] (10.12.2026)
+
+Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Vorgabe 10.12.2026, 20:55: Installationsverzeichnis beginnt immer mit `/opt`, also `/opt/ppc-sealservice`; Programme immer nach `/usr/local/bin`). Was: Doku und Server-Konfiguration.
+
+* Quellcode und Build auf dem Server in **`/opt/ppc-sealservice`** statt `~/ppc-sealservice`, sedat in **`/opt/sedat`** statt `~/sedat` (Besitzer `sealsadmin`, damit ohne `sudo` gebaut wird); alle Befehle in `docs/installation.md`, `docs/neustart.md`, `docs/fehlersuche.md` angepasst.
+* Programme ausnahmslos in **`/usr/local/bin`**: auch der certbot-Hook `sedat-zertifikat` (bisher `/usr/local/sbin`); `deploy/README.md` und Kopf von `deploy/sedat/sedat-zertifikat` angepasst.
+* `docs/installation.md` Abschnitt 12: neuer Teil „Umzug nach /opt“ für Server, die vor 0.1.10 eingerichtet wurden (inkl. Umstellung des certbot-Hooks).
+
 ## [0.1.9] (10.12.2026)
 
 Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Auftrag 10.12.2026, 20:50: Benutzer für die Verwaltung in Doku und Standardkonfiguration auf `sealsadmin` ändern). Was: Doku und Server-Konfiguration.
@@ -89,6 +97,7 @@ Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung O-102, 9.12
 * Dokumentation: Architektur, API v1 (Entwurf), Log-Format, Versionierung, Sicherheitsaudit.
 * Sicherheitsbericht nach CRA (`ci/sicherheitsbericht.sh`), wöchentlich und nach jedem Merge, online auf dem Zweig `sicherheitsberichte`; CI für Format, Clippy, Tests, cargo deny.
 
+[0.1.10]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.9...v0.1.10
 [0.1.9]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.8...v0.1.9
 [0.1.8]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.6...v0.1.7

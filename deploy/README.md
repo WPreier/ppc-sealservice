@@ -9,7 +9,7 @@ Vorlagen für den Server `seals.ppc.at`. Eingerichtet werden sie nach [docs/inst
 | `apache/seals.ppc.at.conf` | `/etc/apache2/sites-available/seals.ppc.at.conf` | Eingang Variante B (Apache 2.4) |
 | `sedat/sedat.toml` | `/etc/sedat/sedat.toml` | Eingang Variante C ([sedat](https://github.com/WPreier/sedat), Stand 0.2.17) |
 | `sedat/override.conf` | `/etc/systemd/system/sedat.service.d/override.conf` | Ergänzung zur sedat-Einheit: `/var/lib/sedat` bleibt `sedat:sedat` |
-| `sedat/sedat-zertifikat` | `/usr/local/sbin/sedat-zertifikat` | certbot-Hook: Zertifikat für sedat bereitstellen |
+| `sedat/sedat-zertifikat` | `/usr/local/bin/sedat-zertifikat` | certbot-Hook: Zertifikat für sedat bereitstellen |
 | `systemd/seal-api.service` | `/etc/systemd/system/seal-api.service` | Dienst `seal-api` (ab D1) |
 | `seal.env` | `/etc/seal/seal.env` | Einstellungen für `seal-api` (Entwurf) |
 | `www/index.html` | `/var/www/seals/index.html` | Platzhalterseite bis D1 (nginx, Apache) |

@@ -1,6 +1,6 @@
 # Fehlersuche
 
-Stand 0.1.7 (10.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Neu starten: [neustart.md](neustart.md).
+Stand 0.1.10 (10.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Neu starten: [neustart.md](neustart.md).
 
 Befehle auf dem Server sind Bash (als `sealsadmin`, mit `sudo`); Befehle auf dem Windows-PC sind PowerShell. **Bis D1** gibt es den Dienst `seal-api` noch nicht; Zeilen mit `seal-api` dann weglassen.
 
@@ -122,7 +122,7 @@ sudo tail -n 50 /var/log/nginx/error.log
 |---|---|
 | `nginx -t` meldet Fehler | Zeile laut Meldung in `/etc/nginx/sites-available/seals.ppc.at` korrigieren, dann `sudo systemctl reload nginx`. Zum Vergleich: [`deploy/nginx/seals.ppc.at`](../deploy/nginx/seals.ppc.at). |
 | `bind() to 0.0.0.0:80 failed (98: Address already in use)` | Anderer Eingang läuft noch (siehe oben). |
-| `403 Forbidden` auf `/` | `/var/www/seals/index.html` fehlt: `sudo install -m 644 ~/ppc-sealservice/deploy/www/index.html /var/www/seals/index.html`. |
+| `403 Forbidden` auf `/` | `/var/www/seals/index.html` fehlt: `sudo install -m 644 /opt/ppc-sealservice/deploy/www/index.html /var/www/seals/index.html`. |
 | `connect() failed (111: Connection refused) while connecting to upstream` | `seal-api` läuft nicht oder lauscht nicht auf `127.0.0.1:8080`. |
 
 ### Apache
@@ -200,8 +200,8 @@ Häufige Ursachen und Lösungen:
 
 * **Alle:** Port 80 von außen gesperrt (Let's Encrypt prüft über HTTP), oder DNS zeigt nicht auf den Server.
 * **nginx, Apache:** Datei von Hand so geändert, dass `/.well-known/acme-challenge/` nicht mehr ausgeliefert wird. Nach der Korrektur `sudo certbot renew`.
-* **sedat:** certbot muss sedat für die Erneuerung stoppen. In `/etc/letsencrypt/renewal/seals.ppc.at.conf` müssen `authenticator = standalone`, `pre_hook = systemctl stop sedat`, `post_hook = systemctl start sedat` und `renew_hook = /usr/local/sbin/sedat-zertifikat` stehen. Fehlen sie, den `certbot certonly`-Befehl aus [installation.md](installation.md), Abschnitt 9C, wiederholen.
-* **sedat liefert nach der Erneuerung noch das alte Zertifikat:** Hook von Hand ausführen und neu laden: `sudo /usr/local/sbin/sedat-zertifikat`, dann `echo reload | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock`. Die Antwort enthält `tls=swapped`.
+* **sedat:** certbot muss sedat für die Erneuerung stoppen. In `/etc/letsencrypt/renewal/seals.ppc.at.conf` müssen `authenticator = standalone`, `pre_hook = systemctl stop sedat`, `post_hook = systemctl start sedat` und `renew_hook = /usr/local/bin/sedat-zertifikat` stehen. Fehlen sie, den `certbot certonly`-Befehl aus [installation.md](installation.md), Abschnitt 9C, wiederholen.
+* **sedat liefert nach der Erneuerung noch das alte Zertifikat:** Hook von Hand ausführen und neu laden: `sudo /usr/local/bin/sedat-zertifikat`, dann `echo reload | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock`. Die Antwort enthält `tls=swapped`.
 * **sedat startet nach einer Erneuerung nicht mehr:** certbot hat sedat gestoppt, aber der Start scheiterte. `sudo systemctl start sedat` und das Journal lesen.
 
 ### `seal-api` startet nicht (ab D1)
@@ -248,10 +248,10 @@ sudo du -xh --max-depth=1 / 2>/dev/null | sort -h | tail -n 15
 sudo journalctl --disk-usage
 sudo journalctl --vacuum-size=500M
 sudo apt clean
-du -sh ~/ppc-sealservice/target
+du -sh /opt/ppc-sealservice/target
 ```
 
-Das Bauverzeichnis `~/ppc-sealservice/target` kann mehrere GB groß werden; löschen mit `cargo clean` im Projektordner ist gefahrlos. **Nie** etwas unter `/var/lib/seal` oder `/var/lib/postgresql` von Hand löschen: Dort liegen das Log und die Kacheln, die unveränderlich und 7 Jahre aufzubewahren sind.
+Das Bauverzeichnis `/opt/ppc-sealservice/target` kann mehrere GB groß werden; löschen mit `cargo clean` im Projektordner ist gefahrlos. **Nie** etwas unter `/var/lib/seal` oder `/var/lib/postgresql` von Hand löschen: Dort liegen das Log und die Kacheln, die unveränderlich und 7 Jahre aufzubewahren sind.
 
 ### Uhr geht falsch
 
@@ -284,7 +284,7 @@ systemctl list-timers apt-daily-upgrade.timer --no-pager
 ### Bauen oder Tests scheitern
 
 ```bash
-cd ~/ppc-sealservice
+cd /opt/ppc-sealservice
 git status
 git log --oneline -3
 rustc --version

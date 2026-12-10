@@ -1,6 +1,6 @@
 # Neustart
 
-Stand 0.1.7 (10.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Bei Problemen: [fehlersuche.md](fehlersuche.md).
+Stand 0.1.10 (10.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Bei Problemen: [fehlersuche.md](fehlersuche.md).
 
 Befehle auf dem Server sind Bash (als `sealsadmin`, mit `sudo`); Befehle auf dem Windows-PC sind PowerShell. `sealsadmin` ist der Verwaltungsbenutzer aus [installation.md](installation.md).
 
@@ -114,7 +114,7 @@ echo ready | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock
 Kurzform von [sedat docs/UPDATE.md](https://github.com/WPreier/sedat/blob/main/docs/UPDATE.md); vorher den CHANGELOG von sedat lesen.
 
 ```bash
-cd ~/sedat
+cd /opt/sedat
 git fetch --tags
 git checkout v0.2.18
 cargo test --locked

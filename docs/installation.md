@@ -1,6 +1,6 @@
 # Installation ab Debian 13
 
-Stand 0.1.9 (10.12.2026). Ziel: ein Server für `seals.ppc.at`, ausgehend von einem frisch installierten **Debian 13 „trixie“** (nur Grundsystem und SSH-Server, sonst nichts). Verwandte Anleitungen: [neustart.md](neustart.md), [fehlersuche.md](fehlersuche.md).
+Stand 0.1.10 (10.12.2026). Ziel: ein Server für `seals.ppc.at`, ausgehend von einem frisch installierten **Debian 13 „trixie“** (nur Grundsystem und SSH-Server, sonst nichts). Verwandte Anleitungen: [neustart.md](neustart.md), [fehlersuche.md](fehlersuche.md).
 
 ## Wichtig vorab: Was heute lauffähig ist
 
@@ -199,11 +199,12 @@ rustc --version
 
 `rustc --version` muss 1.88 oder neuer zeigen.
 
-Quellcode holen (das Repository ist öffentlich, keine Anmeldung nötig) und auf die gewünschte Version stellen:
+Quellcode holen (das Repository ist öffentlich, keine Anmeldung nötig) und auf die gewünschte Version stellen. **Installationsverzeichnis ist immer `/opt/ppc-sealservice`**; es gehört `sealsadmin`, damit ohne `sudo` gebaut werden kann. Fertige Programme kommen immer nach `/usr/local/bin`.
 
 ```bash
-git clone https://github.com/WPreier/ppc-sealservice.git ~/ppc-sealservice
-cd ~/ppc-sealservice
+sudo install -d -m 755 -o sealsadmin -g sealsadmin /opt/ppc-sealservice
+git clone https://github.com/WPreier/ppc-sealservice.git /opt/ppc-sealservice
+cd /opt/ppc-sealservice
 git tag --list 'v*'
 git checkout main
 ```
@@ -248,14 +249,14 @@ Die letzte Zeile muss die PostgreSQL-Version ausgeben. Die Tabellen legt `seal-s
 Konfiguration [`deploy/seal.env`](../deploy/seal.env) (**Entwurf**, siehe oben):
 
 ```bash
-sudo install -m 640 -o root -g seal ~/ppc-sealservice/deploy/seal.env /etc/seal/seal.env
+sudo install -m 640 -o root -g seal /opt/ppc-sealservice/deploy/seal.env /etc/seal/seal.env
 ```
 
 Geheimnisse (HMAC-Schlüssel der Mandanten, Zugang zur Signier-VM, S3-Zugang für WORM) kommen **nicht** in diese Datei, sondern werden mit D1 als systemd-Credentials abgelegt; die Signaturschlüssel selbst liegen nie auf diesem Server (siehe [architektur.md](architektur.md)).
 
 ## 9. Eingang: nginx, Apache oder sedat
 
-Von außen erreichbar (Port 80 und 443) ist genau **ein** Programm, der Eingang. Er hält das TLS-Zertifikat für `seals.ppc.at` und reicht Anfragen an `seal-api` weiter (ab D1, `127.0.0.1:8080`). Drei Varianten sind beschrieben; **nur eine davon einrichten**. Die Konfigurationsdateien liegen im Repository unter [`deploy/`](../deploy/README.md) und werden von dort kopiert (der Quellcode liegt seit Abschnitt 7 in `~/ppc-sealservice`).
+Von außen erreichbar (Port 80 und 443) ist genau **ein** Programm, der Eingang. Er hält das TLS-Zertifikat für `seals.ppc.at` und reicht Anfragen an `seal-api` weiter (ab D1, `127.0.0.1:8080`). Drei Varianten sind beschrieben; **nur eine davon einrichten**. Die Konfigurationsdateien liegen im Repository unter [`deploy/`](../deploy/README.md) und werden von dort kopiert (der Quellcode liegt seit Abschnitt 7 in `/opt/ppc-sealservice`).
 
 | Variante | Wann | Bis D1 (ohne `seal-api`) | Zertifikat |
 |---|---|---|---|
@@ -271,8 +272,8 @@ Konfiguration: [`deploy/nginx/seals.ppc.at`](../deploy/nginx/seals.ppc.at) (stat
 
 ```bash
 sudo apt install -y nginx certbot python3-certbot-nginx
-sudo install -m 644 ~/ppc-sealservice/deploy/www/index.html /var/www/seals/index.html
-sudo install -m 644 ~/ppc-sealservice/deploy/nginx/seals.ppc.at /etc/nginx/sites-available/seals.ppc.at
+sudo install -m 644 /opt/ppc-sealservice/deploy/www/index.html /var/www/seals/index.html
+sudo install -m 644 /opt/ppc-sealservice/deploy/nginx/seals.ppc.at /etc/nginx/sites-available/seals.ppc.at
 sudo ln -sf /etc/nginx/sites-available/seals.ppc.at /etc/nginx/sites-enabled/seals.ppc.at
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t
@@ -295,8 +296,8 @@ Konfiguration: [`deploy/apache/seals.ppc.at.conf`](../deploy/apache/seals.ppc.at
 sudo apt install -y apache2 certbot python3-certbot-apache
 sudo a2enmod headers proxy proxy_http ssl rewrite
 sudo sed -i 's/^ServerTokens .*/ServerTokens Prod/; s/^ServerSignature .*/ServerSignature Off/' /etc/apache2/conf-available/security.conf
-sudo install -m 644 ~/ppc-sealservice/deploy/www/index.html /var/www/seals/index.html
-sudo install -m 644 ~/ppc-sealservice/deploy/apache/seals.ppc.at.conf /etc/apache2/sites-available/seals.ppc.at.conf
+sudo install -m 644 /opt/ppc-sealservice/deploy/www/index.html /var/www/seals/index.html
+sudo install -m 644 /opt/ppc-sealservice/deploy/apache/seals.ppc.at.conf /etc/apache2/sites-available/seals.ppc.at.conf
 sudo a2dissite 000-default
 sudo a2ensite seals.ppc.at
 sudo apache2ctl configtest
@@ -340,8 +341,9 @@ Getestet mit sedat 0.2.17 (10.12.2026): `--validate` ohne Fehler; mit Testzertif
 
 ```bash
 sudo apt install -y socat
-git clone https://github.com/WPreier/sedat.git ~/sedat
-cd ~/sedat
+sudo install -d -m 755 -o sealsadmin -g sealsadmin /opt/sedat
+git clone https://github.com/WPreier/sedat.git /opt/sedat
+cd /opt/sedat
 git tag --list 'v*'
 cargo test --locked
 cargo build --locked --release
@@ -357,15 +359,15 @@ Für einen festen Stand vor dem Bauen den Tag auschecken, z. B. `git checkout v0
 sudo adduser --system --group --home /var/lib/sedat --shell /usr/sbin/nologin sedat
 sudo install -d -m 750 -o root -g sedat /etc/sedat /etc/sedat/tls
 sudo install -d -m 750 -o sedat -g sedat /var/lib/sedat
-sudo install -m 640 -o root -g sedat ~/ppc-sealservice/deploy/sedat/sedat.toml /etc/sedat/sedat.toml
-sudo install -m 755 ~/ppc-sealservice/deploy/sedat/sedat-zertifikat /usr/local/sbin/sedat-zertifikat
+sudo install -m 640 -o root -g sedat /opt/ppc-sealservice/deploy/sedat/sedat.toml /etc/sedat/sedat.toml
+sudo install -m 755 /opt/ppc-sealservice/deploy/sedat/sedat-zertifikat /usr/local/bin/sedat-zertifikat
 ```
 
 **Zertifikat** mit certbot im Modus `standalone`: certbot öffnet dafür kurz selbst Port 80. Deshalb hält certbot sedat bei jeder Erneuerung für einige Sekunden an (`--pre-hook`, `--post-hook`), und der Hook [`sedat-zertifikat`](../deploy/sedat/sedat-zertifikat) kopiert das neue Zertifikat nach `/etc/sedat/tls/`. Er schreibt mit `cat` in die bestehende Datei, weil sedats Landlock-Sandbox den Zugriff an genau diese Datei bindet; eine ersetzte Datei könnte sedat nach einem Reload nicht mehr lesen.
 
 ```bash
 sudo apt install -y certbot
-sudo certbot certonly --standalone -d seals.ppc.at --agree-tos -m preier@ppc.at --no-eff-email --pre-hook "systemctl stop sedat" --post-hook "systemctl start sedat" --deploy-hook /usr/local/sbin/sedat-zertifikat
+sudo certbot certonly --standalone -d seals.ppc.at --agree-tos -m preier@ppc.at --no-eff-email --pre-hook "systemctl stop sedat" --post-hook "systemctl start sedat" --deploy-hook /usr/local/bin/sedat-zertifikat
 sudo ls -l /etc/sedat/tls
 sudo certbot renew --dry-run
 ```
@@ -378,8 +380,8 @@ Ohne Unterbrechung bei der Erneuerung geht es mit sedats eigenem ACME DNS-01 (Ab
 
 ```bash
 sudo /usr/local/bin/sedat --config /etc/sedat/sedat.toml --validate
-sudo install -m 644 ~/sedat/deploy/sedat.service /etc/systemd/system/sedat.service
-sudo install -D -m 644 ~/ppc-sealservice/deploy/sedat/override.conf /etc/systemd/system/sedat.service.d/override.conf
+sudo install -m 644 /opt/sedat/deploy/sedat.service /etc/systemd/system/sedat.service
+sudo install -D -m 644 /opt/ppc-sealservice/deploy/sedat/override.conf /etc/systemd/system/sedat.service.d/override.conf
 sudo systemctl daemon-reload
 systemd-analyze verify /etc/systemd/system/sedat.service
 sudo systemctl enable --now sedat
@@ -407,14 +409,14 @@ Erwartet bei nginx und Apache: `200`. Bei sedat bis D1 eine Fehlermeldung mit `5
 Die Einheit [`deploy/systemd/seal-api.service`](../deploy/systemd/seal-api.service) (eigener Benutzer `seal`, nur Lesezugriff aufs System außer `/var/lib/seal`, Systemaufruf-Filter) kann schon jetzt angelegt werden. **Aktivieren erst, wenn es das Programm `seal-api` gibt**; vorher scheitert der Start.
 
 ```bash
-sudo install -m 644 ~/ppc-sealservice/deploy/systemd/seal-api.service /etc/systemd/system/seal-api.service
+sudo install -m 644 /opt/ppc-sealservice/deploy/systemd/seal-api.service /etc/systemd/system/seal-api.service
 sudo systemctl daemon-reload
 ```
 
 Sobald `seal-api` existiert (neue Version in `main`):
 
 ```bash
-cd ~/ppc-sealservice
+cd /opt/ppc-sealservice
 git pull
 cargo build --locked --release --workspace
 sudo install -m 755 target/release/seal-api /usr/local/bin/seal-api
@@ -455,16 +457,16 @@ Was bei einem Fehler zu tun ist, steht in [fehlersuche.md](fehlersuche.md).
 Für einen Server, der schon nach dieser Anleitung läuft. Welche Version gerade ausgecheckt ist und was sich geändert hat:
 
 ```bash
-cd ~/ppc-sealservice
+cd /opt/ppc-sealservice
 git describe --tags
 git fetch --tags
 git log --oneline HEAD..origin/main
 ```
 
-Was neu ist, steht im [CHANGELOG](../CHANGELOG.md). Dann holen, prüfen, bauen (`v0.1.9` durch die gewünschte Version ersetzen; für den neuesten Stand `git checkout main` und `git pull`):
+Was neu ist, steht im [CHANGELOG](../CHANGELOG.md). Dann holen, prüfen, bauen (`v0.1.10` durch die gewünschte Version ersetzen; für den neuesten Stand `git checkout main` und `git pull`):
 
 ```bash
-git checkout v0.1.9
+git checkout v0.1.10
 source "$HOME/.cargo/env"
 rustup update stable
 bash ci/version.sh
@@ -519,12 +521,44 @@ ssh sealsadmin@SERVER-IP
 sudo -v
 ```
 
-Klappt beides, als `sealsadmin` Rust und den Quellcode einrichten (Abschnitt 7: `rustup`, `git clone`, bauen; sedat-Quellcode bei Variante 9C ebenso) und erst danach den alten Benutzer aus der SSH-Freigabe nehmen:
+Klappt beides, als `sealsadmin` Rust einrichten (Abschnitt 7, `rustup`), den Quellcode nach `/opt` bringen (siehe „Umzug nach /opt“ unten) und erst danach den alten Benutzer aus der SSH-Freigabe nehmen:
 
 ```bash
-sudo install -m 644 ~/ppc-sealservice/deploy/ssh/10-ppc.conf /etc/ssh/sshd_config.d/10-ppc.conf
+sudo install -m 644 /opt/ppc-sealservice/deploy/ssh/10-ppc.conf /etc/ssh/sshd_config.d/10-ppc.conf
 sudo sshd -t
 sudo systemctl reload ssh
 ```
 
 Den alten Benutzer erst löschen, wenn nichts mehr in seinem Home-Verzeichnis gebraucht wird: `sudo deluser --remove-home ALTER-BENUTZER`.
+
+### Umzug nach `/opt` (Server vor Version 0.1.10)
+
+Bis 0.1.9 lag der Quellcode im Home-Verzeichnis (`~/ppc-sealservice`, `~/sedat`). Ab 0.1.10 ist das Installationsverzeichnis immer `/opt/ppc-sealservice` (bei Variante 9C zusätzlich `/opt/sedat`). Als `sealsadmin`:
+
+```bash
+sudo install -d -m 755 -o sealsadmin -g sealsadmin /opt/ppc-sealservice
+git clone https://github.com/WPreier/ppc-sealservice.git /opt/ppc-sealservice
+cd /opt/ppc-sealservice
+git checkout v0.1.10
+source "$HOME/.cargo/env"
+cargo test --locked --workspace
+cargo build --locked --release --workspace
+```
+
+Bei sedat ebenso:
+
+```bash
+sudo install -d -m 755 -o sealsadmin -g sealsadmin /opt/sedat
+git clone https://github.com/WPreier/sedat.git /opt/sedat
+```
+
+Programme bleiben in `/usr/local/bin`; dort ändert sich nichts. Der certbot-Hook für sedat liegt ab 0.1.10 ebenfalls in `/usr/local/bin` statt in `/usr/local/sbin`:
+
+```bash
+sudo install -m 755 /opt/ppc-sealservice/deploy/sedat/sedat-zertifikat /usr/local/bin/sedat-zertifikat
+sudo sed -i 's#/usr/local/sbin/sedat-zertifikat#/usr/local/bin/sedat-zertifikat#' /etc/letsencrypt/renewal/seals.ppc.at.conf
+sudo rm -f /usr/local/sbin/sedat-zertifikat
+sudo certbot renew --dry-run
+```
+
+Läuft alles aus `/opt`, kann der alte Ordner im Home-Verzeichnis weg: `rm -rf ~/ppc-sealservice ~/sedat`.
