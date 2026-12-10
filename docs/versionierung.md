@@ -7,7 +7,7 @@ Gilt für ppc-sealservice wie für PPCShop und ShopPlan (Vorgabe Wolfgang Preier
 * **Semantische Versionen** `MAJOR.MINOR.PATCH` im Workspace (`Cargo.toml`, `workspace.package.version`; alle Crates erben sie). Vor 1.0.0: MINOR für neue Funktionen oder geänderte Schnittstellen, PATCH für Korrekturen, Doku und CI.
 * **Jede Änderung**, die in `main` kommt, bekommt eine neue Version und einen Eintrag im [CHANGELOG](../CHANGELOG.md) mit Wer, Was, Wann (und dem Auftrag, aus dem sie kommt).
 * **Einheitlich:** Dieselbe Nummer steht in `Cargo.toml`, `Cargo.lock`, im obersten CHANGELOG-Eintrag (mit Datum) und in der Kopfzeile des README. `ci/version.sh` prüft das in der CI bei jedem Push.
-* **Schnittstellen** tragen eine eigene Version im Pfad (`/v1/…`) und im Format (`ppc-siegel/1`, `ppc-nachweis/1`). Eine inkompatible Änderung braucht `/v2/`; `/v1/` bleibt mindestens 24 Monate.
+* **Schnittstellen** tragen eine eigene Version im Pfad (`/v1/…`) und im Format (`ppc-seal/1`, `ppc-nachweis/1`). Eine inkompatible Änderung braucht `/v2/`; `/v1/` bleibt mindestens 24 Monate.
 * **Formate auf Dauer:** Log, Kacheln, Checkpoints, Siegel und Nachweise müssen 10 Jahre prüfbar bleiben. Alte Formate werden nie entfernt, nur ergänzt.
 * **Dokumentation** liegt im Repository (`docs/`), wird mit derselben Änderung angepasst und steht wie der Code unter Apache-2.0 (bis 0.1.4: CC0).
 

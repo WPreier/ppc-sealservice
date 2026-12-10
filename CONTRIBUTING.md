@@ -1,6 +1,6 @@
 # Mitwirken
 
-Danke fürs Interesse an PPC-Siegel. Kurz die Regeln; Einzelheiten in [docs/versionierung.md](docs/versionierung.md).
+Danke fürs Interesse an PPC-Seal. Kurz die Regeln; Einzelheiten in [docs/versionierung.md](docs/versionierung.md).
 
 * **Sprache:** Code-Bezeichner, Kommentare und Doku auf Deutsch (wie im übrigen Repository).
 * **Qualität:** `cargo fmt`, Clippy ohne Warnungen (`-D warnings`), kein `unsafe`, kein `unwrap`/`expect`/`panic` außerhalb der Tests, Doku für alles Öffentliche. Neue Funktionen kommen mit Tests; Formate mit Testvektoren.

@@ -126,12 +126,12 @@ fn checkpoint_hin_und_zurueck() {
         herkunft: "seals.ppc.at/log/test".into(),
         groesse: 8,
         wurzel: wurzel(&ct_blaetter()),
-        erweiterungen: vec!["ppc-siegel 1".into()],
+        erweiterungen: vec!["ppc-seal 1".into()],
     };
     let t = c.text();
     assert_eq!(
         t,
-        "seals.ppc.at/log/test\n8\nXcnaeacGWamtVZy3Ad7ZoqudgjqtL0lgz+Nw7/RgQyg=\nppc-siegel 1\n"
+        "seals.ppc.at/log/test\n8\nXcnaeacGWamtVZy3Ad7ZoqudgjqtL0lgz+Nw7/RgQyg=\nppc-seal 1\n"
     );
     assert_eq!(Checkpoint::lesen(&t).unwrap(), c);
     assert!(Checkpoint::lesen("x\n08\nAA==\n").is_err());

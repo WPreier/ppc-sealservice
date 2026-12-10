@@ -1,4 +1,4 @@
-//! Transparenz-Log für den Dienst PPC-Siegel (`seals.ppc.at`).
+//! Transparenz-Log für den Dienst PPC-Seal (`seals.ppc.at`).
 //!
 //! * [`merkle`]: Merkle-Baum nach RFC 9162 (Blatt `0x00`, Knoten `0x01`, SHA-256),
 //!   Einschluss- und Konsistenzbeweise mit Prüfung.

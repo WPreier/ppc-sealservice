@@ -1,8 +1,10 @@
-# PPC-Siegel (ppc-sealservice)
+# PPC-Seal (ppc-sealservice)
 
-**Version 0.1.7 · Dienst `seals.ppc.at` · Apache-2.0 (Code und Dokumentation)**
+**Version 0.1.8 · Dienst `seals.ppc.at` · Apache-2.0 (Code und Dokumentation)**
 
-PPC-Siegel macht Aufzeichnungen nachweisbar unverändert, ohne dass die Daten das Haus verlassen. Ein Kunde schickt nur **Hashes** (SHA-256) seiner Kassenjournale, Rechnungen, Verträge oder Protokolle. Der Dienst trägt sie in ein öffentliches **Transparenz-Log** ein, versiegelt es täglich **hybrid und quantensicher** (Ed25519 + ML-DSA-65), holt einen **qualifizierten eIDAS-Zeitstempel**, legt alles **7 Jahre unlöschbar** ab (WORM) und verankert es zusätzlich kostenlos in Sigstore Rekor und OpenTimestamps. Jeder Kunde bekommt je Hash einen **Nachweis**, den er mit dem offenen Prüfprogramm **ohne PPC** prüfen kann.
+**Server einrichten:** [Installation](docs/installation.md) · [Neustart](docs/neustart.md) · [Fehlersuche](docs/fehlersuche.md) · [Konfigurationsdateien](deploy/README.md)
+
+PPC-Seal macht Aufzeichnungen nachweisbar unverändert, ohne dass die Daten das Haus verlassen. Ein Kunde schickt nur **Hashes** (SHA-256) seiner Kassenjournale, Rechnungen, Verträge oder Protokolle. Der Dienst trägt sie in ein öffentliches **Transparenz-Log** ein, versiegelt es täglich **hybrid und quantensicher** (Ed25519 + ML-DSA-65), holt einen **qualifizierten eIDAS-Zeitstempel**, legt alles **7 Jahre unlöschbar** ab (WORM) und verankert es zusätzlich kostenlos in Sigstore Rekor und OpenTimestamps. Jeder Kunde bekommt je Hash einen **Nachweis**, den er mit dem offenen Prüfprogramm **ohne PPC** prüfen kann.
 
 Hersteller: **Wolfgang Preier**, Penguin Power Communication (PPC), Sportplatzgasse 3, 7441 Pilgersdorf, Österreich · <https://www.ppc.at> · [preier@ppc.at](mailto:preier@ppc.at) · +43 664 8585826 (siehe [NOTICE](NOTICE)). Plan: ShopPlan Kap. 49 Abschnitt 6 (O-102). Mitautor: Claude (Anthropic).
 
@@ -26,21 +28,47 @@ Wiederverwendet aus [PPCShop](https://github.com/WPreier/PPCShop) (über Git mit
 
 ## Dokumentation
 
-Betrieb des Servers (Debian 13):
+### Server installieren und betreiben (Debian 13)
 
-* [docs/installation.md](docs/installation.md): Installation ab frischem Debian 13 bis lauffähig, Eingang wahlweise nginx, Apache oder sedat
-* [docs/neustart.md](docs/neustart.md): Dienste und Server neu starten, Prüfung danach
-* [docs/fehlersuche.md](docs/fehlersuche.md): Logs, typische Fehler, Prüfbefehle
-* [deploy/](deploy/README.md): Konfigurationsdateien für den Server (nginx, Apache, sedat, systemd)
+Wer einen Server für `seals.ppc.at` aufsetzt, liest in dieser Reihenfolge:
 
-Entwicklung und Aufbau:
+| Schritt | Dokument | Inhalt |
+|---|---|---|
+| 1 | [docs/installation.md](docs/installation.md) | **Installation** ab frischem Debian 13 (nur Grundsystem) bis lauffähig: Benutzer, SSH, Firewall, Zeit, Updates, Rust, Bauen, PostgreSQL, Eingang wahlweise nginx, Apache oder sedat, Dienst `seal-api`, Abnahme |
+| 2 | [deploy/README.md](deploy/README.md) | **Konfigurationsdateien** für den Server und wohin sie gehören |
+| 3 | [docs/neustart.md](docs/neustart.md) | **Neustart** von Diensten und Server, sedat aktualisieren, Prüfung danach |
+| 4 | [docs/fehlersuche.md](docs/fehlersuche.md) | **Fehlersuche**: Schnellprüfung, Logs, typische Fehler je Dienst, Diagnose sammeln |
+
+Konfigurationsdateien im Einzelnen:
+
+* [deploy/nginx/seals.ppc.at](deploy/nginx/seals.ppc.at): nginx (Eingang Variante A)
+* [deploy/apache/seals.ppc.at.conf](deploy/apache/seals.ppc.at.conf): Apache (Eingang Variante B)
+* [deploy/sedat/sedat.toml](deploy/sedat/sedat.toml), [deploy/sedat/sedat-zertifikat](deploy/sedat/sedat-zertifikat), [deploy/sedat/override.conf](deploy/sedat/override.conf): [sedat](https://github.com/WPreier/sedat) (Eingang Variante C)
+* [deploy/systemd/seal-api.service](deploy/systemd/seal-api.service), [deploy/seal.env](deploy/seal.env): Dienst `seal-api` (ab D1)
+* [deploy/www/index.html](deploy/www/index.html): Platzhalterseite
+
+### Aufbau und Schnittstellen
 
 * [docs/architektur.md](docs/architektur.md): Aufbau, Datenfluss, Vertrauensmodell
 * [docs/api.md](docs/api.md): Schnittstelle v1 (Entwurf)
 * [docs/log-format.md](docs/log-format.md): Log, Kacheln, Checkpoints, Siegel, Nachweis
-* [docs/versionierung.md](docs/versionierung.md): Versionen, CHANGELOG, Releases
+
+### Entwicklung, Versionen, Sicherheit
+
+* [docs/versionierung.md](docs/versionierung.md): Versionen, CHANGELOG, Tags, Releases, Sicherung
+* [CHANGELOG.md](CHANGELOG.md): alle Änderungen mit Wer, Was, Wann
+* [CONTRIBUTING.md](CONTRIBUTING.md): Regeln für Beiträge
+* [SECURITY.md](SECURITY.md): Sicherheitslücken melden, Hersteller nach CRA
 * [docs/sicherheitsaudit.md](docs/sicherheitsaudit.md): Sicherheitsbericht und Audit nach CRA
-* [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md)
+* [sicherheit/audits/README.md](sicherheit/audits/README.md): Ablage der Audits
+* [sicherheit/bewertungen.toml](sicherheit/bewertungen.toml): Bewertung gemeldeter Schwachstellen (Grundlage für VEX)
+* [Sicherheitsbericht aktuell](https://github.com/WPreier/ppc-sealservice/blob/sicherheitsberichte/aktuell.md) (automatisch, Zweig `sicherheitsberichte`)
+
+### Recht
+
+* [LICENSE](LICENSE): Apache License 2.0
+* [NOTICE](NOTICE): Copyright, Hersteller, Lizenzhinweise
+* [funding.json](funding.json): Förderangaben
 
 ## Prüfen und bauen
 
@@ -66,4 +94,4 @@ Code und Dokumentation unter der **Apache License 2.0** ([LICENSE](LICENSE), Hin
 
 ## Förderung
 
-PPC-Seals wird selbst finanziert. Wer die Entwicklung unterstützen will: [`funding.json`](funding.json) (Format von [fundingjson.org](https://fundingjson.org), gelesen z. B. von FLOSS/fund).
+PPC-Seal wird selbst finanziert. Wer die Entwicklung unterstützen will: [`funding.json`](funding.json) (Format von [fundingjson.org](https://fundingjson.org), gelesen z. B. von FLOSS/fund).

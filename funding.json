@@ -7,7 +7,7 @@
     "name": "Wolfgang Preier (Penguin Power Communication, PPC)",
     "email": "preier@ppc.at",
     "phone": "+43 664 8585826",
-    "description": "Sole proprietor IT company in Pilgersdorf, Austria. Builds memory-safe, post-quantum-ready open source infrastructure in Rust for small European businesses: a public transparency log for document seals (PPC-Seals), a tamper-evident business journal with hybrid post-quantum signatures, and open simulators for banking (EBICS/ISO 20022), parcel, timestamp (RFC 3161) and WORM storage interfaces. All code Apache-2.0; documentation Apache-2.0 (PPC-Seals) or CC0.",
+    "description": "Sole proprietor IT company in Pilgersdorf, Austria. Builds memory-safe, post-quantum-ready open source infrastructure in Rust for small European businesses: a public transparency log for document seals (PPC-Seal), a tamper-evident business journal with hybrid post-quantum signatures, and open simulators for banking (EBICS/ISO 20022), parcel, timestamp (RFC 3161) and WORM storage interfaces. All code Apache-2.0; documentation Apache-2.0 (PPC-Seal) or CC0.",
     "webpageUrl": {
       "url": "https://github.com/WPreier"
     }
@@ -15,7 +15,7 @@
   "projects": [
     {
       "guid": "ppc-sealservice",
-      "name": "PPC-Seals (ppc-sealservice)",
+      "name": "PPC-Seal (ppc-sealservice)",
       "description": "Open, free sealing service for document hashes: an append-only Merkle transparency log (RFC 9162) in the C2SP tlog-tiles and signed-note checkpoint formats, signed with Ed25519 plus ML-DSA-65 (post-quantum). Batches hashes, returns inclusion proofs and consistency proofs, and anchors checkpoints in RFC 3161 timestamps, Sigstore Rekor and OpenTimestamps. Offline verifier included. Planned public instance: seals.ppc.at.",
       "webpageUrl": {
         "url": "https://github.com/WPreier/ppc-sealservice"
@@ -100,7 +100,7 @@
       {
         "guid": "seals-journal-dev",
         "status": "active",
-        "name": "PPC-Seals and PQ-Journal development",
+        "name": "PPC-Seal and PQ-Journal development",
         "description": "About 600 hours at 75 EUR: storage and API of the seal log, offline verifier, external anchors, operation of seals.ppc.at, independent security audit, documentation.",
         "amount": 45000,
         "currency": "EUR",

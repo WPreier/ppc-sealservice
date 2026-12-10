@@ -2,6 +2,15 @@
 
 Jede Änderung bekommt eine neue Versionsnummer (siehe [docs/versionierung.md](docs/versionierung.md)) und hier einen Eintrag mit Wer, Was und Wann.
 
+## [0.1.8] (10.12.2026)
+
+Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Auftrag 10.12.2026, 18:33: überall PPC-Siegel in PPC-Seal bzw. ppc-seal ändern, README um alle Dokumente erweitern, besonders die Installationsdokumente). Was: Name und Doku.
+
+* Produktname **PPC-Seal** statt PPC-Siegel (und statt der Schreibweise PPC-Seals) in README, NOTICE, CONTRIBUTING, `funding.json`, `docs/architektur.md`, `seal-log` (Crate-Beschreibung, Modul-Doku), `deploy/` (Platzhalterseite, `seal.env`, `seal-api.service`).
+* Technische Kennungen dieses Dienstes klein als **ppc-seal**: Formatkennung `ppc-seal/1` (`docs/versionierung.md`), Checkpoint-Erweiterung `ppc-seal 1` im Test. Noch nichts davon ist im Betrieb, daher keine Übergangsregel nötig.
+* Unverändert: das Crate `ppc-siegel` aus PPCShop (fremder Name), das deutsche Wort „Siegel“ für das Tagessiegel samt Pfad `/siegel/`, und frühere CHANGELOG-Einträge.
+* README: Kurzlinks „Server einrichten“ ganz oben; Abschnitt Dokumentation neu gegliedert (Server installieren und betreiben mit Reihenfolge, jede Konfigurationsdatei unter `deploy/`, Aufbau, Entwicklung/Sicherheit, Recht); jetzt ist jedes Dokument im Repository verlinkt, auch `sicherheit/`, LICENSE, NOTICE und der aktuelle Sicherheitsbericht.
+
 ## [0.1.7] (10.12.2026)
 
 Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Auftrag 10.12.2026, 12:35: Dokumente um Anleitungen für Apache und sedat ergänzen; 12:37: sedat-Repository lesen, passende Config für den Server erstellen und genau wie nginx und Apache dokumentieren). Was: Server-Konfiguration und Doku.
@@ -72,6 +81,7 @@ Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung O-102, 9.12
 * Dokumentation: Architektur, API v1 (Entwurf), Log-Format, Versionierung, Sicherheitsaudit.
 * Sicherheitsbericht nach CRA (`ci/sicherheitsbericht.sh`), wöchentlich und nach jedem Merge, online auf dem Zweig `sicherheitsberichte`; CI für Format, Clippy, Tests, cargo deny.
 
+[0.1.8]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.4...v0.1.5

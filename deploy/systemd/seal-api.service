@@ -1,6 +1,6 @@
 # Dienst seal-api (ab D1). Ziel: /etc/systemd/system/seal-api.service
 [Unit]
-Description=PPC-Siegel API (seals.ppc.at)
+Description=PPC-Seal API (seals.ppc.at)
 Documentation=https://github.com/WPreier/ppc-sealservice
 After=network-online.target postgresql.service
 Wants=network-online.target

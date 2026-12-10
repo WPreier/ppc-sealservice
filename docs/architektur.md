@@ -1,4 +1,4 @@
-# Architektur PPC-Siegel
+# Architektur PPC-Seal
 
 Stand 0.1.0 (9.12.2026). Plan: ShopPlan Kap. 49 Abschnitt 6.
 
