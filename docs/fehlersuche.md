@@ -1,6 +1,6 @@
 # Fehlersuche
 
-Stand 0.1.13 (10.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Neu starten: [neustart.md](neustart.md).
+Stand 0.1.14 (11.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Neu starten: [neustart.md](neustart.md).
 
 Befehle auf dem Server sind Bash (als `sealsadmin`, mit `sudo`); Befehle auf dem Windows-PC sind PowerShell. **Bis D1** gibt es den Dienst `seal-api` noch nicht; Zeilen mit `seal-api` dann weglassen.
 
@@ -208,7 +208,9 @@ Häufige Ursachen und Lösungen:
 * **sedat liefert nach der Erneuerung noch das alte Zertifikat:** Hook von Hand ausführen und neu laden: `sudo /usr/local/bin/sedat-zertifikat`, dann `echo reload | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock`. Die Antwort enthält `tls=swapped`.
 * **sedat startet nach einer Erneuerung nicht mehr:** certbot hat sedat gestoppt, aber der Start scheiterte. `sudo systemctl start sedat` und das Journal lesen.
 
-### `seal-api` startet nicht (ab D1)
+### `seal-api` startet nicht (erst ab D1)
+
+Bis D1 gibt es `seal-api` nicht; `Unit seal-api.service could not be found`, ein fehlendes `target/release/seal-api` oder `cannot stat 'target/release/seal-api'` sind dann normal und kein Fehler.
 
 ```bash
 systemctl status seal-api --no-pager -l
@@ -304,6 +306,8 @@ cargo test --locked --workspace
 | `cargo: Kommando nicht gefunden` (`command not found`) | Rust ist für diesen Benutzer nicht installiert oder in dieser Sitzung nicht geladen. Erst `whoami` (muss `sealsadmin` sein, nicht root, kein `sudo cargo …`), dann `ls ~/.cargo/bin/cargo`. Gibt es die Datei: `source "$HOME/.cargo/env"` und dauerhaft `echo '. "$HOME/.cargo/env"' >> ~/.bashrc`. Gibt es sie nicht: Rust als `sealsadmin` installieren wie in [installation.md](installation.md), Abschnitt 7. Rust eines anderen Benutzers (z. B. vor dem Umstieg auf `sealsadmin`) gilt nicht. |
 | `cargo` gefunden, aber Version unter 1.88, Pfad `/usr/bin/cargo` | Das ältere Rust aus Debian (`apt install cargo`) wird benutzt. Entfernen mit `sudo apt purge cargo rustc` oder `~/.cargo/bin` vor `/usr/bin` laden (`source "$HOME/.cargo/env"`). |
 | `requires rustc 1.88` oder neuer | `rustup update stable`. |
+| `Permission denied` in `target/` (z. B. `libseal_log.rlib`) | Es wurde einmal als root oder mit `sudo cargo …` gebaut; die Dateien gehören jetzt root. Besitz zurückgeben: `sudo chown -R sealsadmin:sealsadmin /opt/ppc-sealservice`, dann als `sealsadmin` ohne `sudo` neu bauen. |
+| `cannot stat 'target/release/seal-api'` | Bis D1 richtig: es gibt noch kein Programm `seal-api`, nur die Bibliothek. Schritt überspringen. |
 | `the lock file needs to be updated but --locked was passed` | Lokale Änderungen an `Cargo.toml`: `git status`, mit `git checkout -- .` verwerfen. |
 | `linker cc not found` | `sudo apt install -y build-essential`. |
 | `ci/version.sh` meldet `FEHLER` | Versionsnummern in Cargo.toml, Cargo.lock, CHANGELOG und README stimmen nicht überein; siehe [versionierung.md](versionierung.md). Auf dem Server nichts ändern, sondern einen sauberen Stand holen (`git checkout main`, `git pull`). |

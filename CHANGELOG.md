@@ -2,6 +2,14 @@
 
 Jede Änderung bekommt eine neue Versionsnummer (siehe [docs/versionierung.md](docs/versionierung.md)) und hier einen Eintrag mit Wer, Was und Wann.
 
+## [0.1.14] (11.12.2026)
+
+Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Rückmeldung 11.12.2026, 00:45: `cargo build` erzeugt kein `seal-api`, `sudo install target/release/seal-api …` scheitert; gebaut wurde als root). Was: Doku.
+
+* `docs/installation.md`: Abschnitt 10 heißt „erst ab D1, jetzt überspringen“ und beginnt mit einem Warnhinweis; nach dem Bauen in Abschnitt 7 ausdrücklich, dass bis D1 nur `libseal_log.rlib` entsteht und kein `seal-api`; Bauen ausdrücklich als `sealsadmin` ohne `sudo` (mit `whoami`), auch in Abschnitt 10 und 12.
+* `docs/neustart.md`: `seal-api`-Abschnitt als „erst ab D1“ gekennzeichnet.
+* `docs/fehlersuche.md`: fehlendes `seal-api` bis D1 als normal erklärt; neue Fälle `Permission denied` in `target/` nach einem Build als root (Lösung `chown -R sealsadmin:sealsadmin /opt/ppc-sealservice`) und `cannot stat 'target/release/seal-api'`.
+
 ## [0.1.13] (10.12.2026)
 
 Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Vorgabe 10.12.2026, 23:03: Standardport von ppc-sealservice von 8080 auf 8092). Was: Server-Konfiguration und Doku.
@@ -123,6 +131,7 @@ Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung O-102, 9.12
 * Dokumentation: Architektur, API v1 (Entwurf), Log-Format, Versionierung, Sicherheitsaudit.
 * Sicherheitsbericht nach CRA (`ci/sicherheitsbericht.sh`), wöchentlich und nach jedem Merge, online auf dem Zweig `sicherheitsberichte`; CI für Format, Clippy, Tests, cargo deny.
 
+[0.1.14]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.13...v0.1.14
 [0.1.13]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.12...v0.1.13
 [0.1.12]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.11...v0.1.12
 [0.1.11]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.10...v0.1.11

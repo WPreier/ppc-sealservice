@@ -1,6 +1,6 @@
 # Installation ab Debian 13
 
-Stand 0.1.13 (10.12.2026). Ziel: ein Server für `seals.ppc.at`, ausgehend von einem frisch installierten **Debian 13 „trixie“** (nur Grundsystem und SSH-Server, sonst nichts). Verwandte Anleitungen: [neustart.md](neustart.md), [fehlersuche.md](fehlersuche.md).
+Stand 0.1.14 (11.12.2026). Ziel: ein Server für `seals.ppc.at`, ausgehend von einem frisch installierten **Debian 13 „trixie“** (nur Grundsystem und SSH-Server, sonst nichts). Verwandte Anleitungen: [neustart.md](neustart.md), [fehlersuche.md](fehlersuche.md).
 
 ## Wichtig vorab: Was heute lauffähig ist
 
@@ -220,9 +220,10 @@ git checkout main
 
 Für einen festen Stand statt `main` den Tag auschecken, z. B. `git checkout v0.1.6`.
 
-Prüfen und bauen:
+Prüfen und bauen, **als `sealsadmin` und ohne `sudo`** (nicht als root: sonst gehören Dateien in `target/` root, und spätere Builds als `sealsadmin` scheitern mit `Permission denied`):
 
 ```bash
+whoami
 bash ci/version.sh
 cargo fmt --all -- --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
@@ -230,7 +231,9 @@ cargo test --locked --workspace
 cargo build --locked --release --workspace
 ```
 
-Alle fünf Befehle müssen ohne Fehler durchlaufen; `cargo test` meldet am Ende `test result: ok`. Heute entsteht dabei nur die Bibliothek `seal-log`, noch kein Programm.
+`whoami` muss `sealsadmin` zeigen; alle weiteren Befehle müssen ohne Fehler durchlaufen, `cargo test` meldet am Ende `test result: ok`.
+
+> **Bis D1 entsteht dabei kein Programm**, nur die Bibliothek `seal-log` (`target/release/libseal_log.rlib`). Ein `target/release/seal-api` gibt es noch nicht; das ist richtig so. Alles, was `seal-api` installiert oder startet (Abschnitt 10), jetzt überspringen.
 
 ## 8. Dienstbenutzer, Verzeichnisse, PostgreSQL, Konfiguration
 
@@ -430,7 +433,9 @@ Invoke-WebRequest https://seals.ppc.at/ -UseBasicParsing | Select-Object StatusC
 
 Erwartet bei nginx und Apache: `200`. Bei sedat bis D1 eine Fehlermeldung mit `503`; wichtig ist dann nur, dass es **kein** Zertifikatsfehler ist.
 
-## 10. Dienst `seal-api` unter systemd (ab D1)
+## 10. Dienst `seal-api` unter systemd (erst ab D1, jetzt überspringen)
+
+> **⚠ Erst ab D1 – jetzt überspringen.** Das Programm `seal-api` gibt es noch nicht (Stand 0.1.14: nur die Bibliothek `seal-log`). `cargo build` erzeugt deshalb noch kein `target/release/seal-api`, und `systemctl start seal-api` scheitert. Diese Schritte erst ausführen, wenn eine Version im [CHANGELOG](../CHANGELOG.md) ausdrücklich „seal-api“ als Programm meldet.
 
 Die Einheit [`deploy/systemd/seal-api.service`](../deploy/systemd/seal-api.service) (eigener Benutzer `seal`, nur Lesezugriff aufs System außer `/var/lib/seal`, Systemaufruf-Filter) kann schon jetzt angelegt werden. **Aktivieren erst, wenn es das Programm `seal-api` gibt**; vorher scheitert der Start.
 
@@ -439,9 +444,10 @@ sudo install -m 644 /opt/ppc-sealservice/deploy/systemd/seal-api.service /etc/sy
 sudo systemctl daemon-reload
 ```
 
-Sobald `seal-api` existiert (neue Version in `main`):
+Sobald `seal-api` existiert (neue Version in `main`). Bauen **als `sealsadmin` ohne `sudo`**, nur das Kopieren nach `/usr/local/bin` braucht `sudo`:
 
 ```bash
+whoami
 cd /opt/ppc-sealservice
 git pull
 cargo build --locked --release --workspace
@@ -520,7 +526,7 @@ sudo systemctl daemon-reload
 sudo install -m 644 deploy/www/index.html /var/www/seals/index.html
 ```
 
-Bei sedat: `sudo install -m 640 -o root -g sedat deploy/sedat/sedat.toml /etc/sedat/sedat.toml`, dann neu laden wie in [neustart.md](neustart.md). Ab D1 zusätzlich das neue Programm einspielen und den Dienst neu starten (Abschnitt 10). Zum Schluss die Abnahme aus Abschnitt 11.
+Bei sedat: `sudo install -m 640 -o root -g sedat deploy/sedat/sedat.toml /etc/sedat/sedat.toml`, dann neu laden wie in [neustart.md](neustart.md). Erst ab D1 (wenn es `seal-api` gibt): das neue Programm einspielen und den Dienst neu starten (Abschnitt 10); bis dahin überspringen. Zum Schluss die Abnahme aus Abschnitt 11.
 
 ### Umstieg auf den Verwaltungsbenutzer `sealsadmin`
 

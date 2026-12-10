@@ -47,7 +47,9 @@ Gibt es `/run/reboot-required` nicht und meldet `needrestart` keine veralteten K
 
 ## 1. Einzelne Dienste neu starten
 
-### seal-api (ab D1)
+### seal-api (erst ab D1, jetzt überspringen)
+
+Gibt es erst, wenn `seal-api` installiert ist (siehe [installation.md](installation.md), Abschnitt 10).
 
 ```bash
 sudo systemctl restart seal-api
