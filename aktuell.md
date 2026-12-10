@@ -1,6 +1,6 @@
-# Sicherheitsbericht ppc-sealservice 0.1.0
+# Sicherheitsbericht ppc-sealservice 0.1.1
 
-Erstellt 2026-12-09T22:57:51Z aus Commit `4e983734bb9a`. Ampel: **GRÜN**.
+Erstellt 2026-12-10T00:30:58Z aus Commit `bdfa1a6e23ca`. Ampel: **GRÜN**.
 
 Grundlage: Cyber Resilience Act (Verordnung (EU) 2024/2847), Anhang I Teil II: Komponenten erfassen (SBOM), Schwachstellen erkennen, bewerten, zeitnah beheben und dokumentieren. Der Bericht entsteht automatisch; die Bewertungen stammen aus `sicherheit/bewertungen.toml`.
 
