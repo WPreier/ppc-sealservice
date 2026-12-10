@@ -1,6 +1,6 @@
 # PPC-Siegel (ppc-sealservice)
 
-**Version 0.1.6 · Dienst `seals.ppc.at` · Apache-2.0 (Code und Dokumentation)**
+**Version 0.1.7 · Dienst `seals.ppc.at` · Apache-2.0 (Code und Dokumentation)**
 
 PPC-Siegel macht Aufzeichnungen nachweisbar unverändert, ohne dass die Daten das Haus verlassen. Ein Kunde schickt nur **Hashes** (SHA-256) seiner Kassenjournale, Rechnungen, Verträge oder Protokolle. Der Dienst trägt sie in ein öffentliches **Transparenz-Log** ein, versiegelt es täglich **hybrid und quantensicher** (Ed25519 + ML-DSA-65), holt einen **qualifizierten eIDAS-Zeitstempel**, legt alles **7 Jahre unlöschbar** ab (WORM) und verankert es zusätzlich kostenlos in Sigstore Rekor und OpenTimestamps. Jeder Kunde bekommt je Hash einen **Nachweis**, den er mit dem offenen Prüfprogramm **ohne PPC** prüfen kann.
 
@@ -28,9 +28,10 @@ Wiederverwendet aus [PPCShop](https://github.com/WPreier/PPCShop) (über Git mit
 
 Betrieb des Servers (Debian 13):
 
-* [docs/installation.md](docs/installation.md): Installation ab frischem Debian 13 bis lauffähig
+* [docs/installation.md](docs/installation.md): Installation ab frischem Debian 13 bis lauffähig, Eingang wahlweise nginx, Apache oder sedat
 * [docs/neustart.md](docs/neustart.md): Dienste und Server neu starten, Prüfung danach
 * [docs/fehlersuche.md](docs/fehlersuche.md): Logs, typische Fehler, Prüfbefehle
+* [deploy/](deploy/README.md): Konfigurationsdateien für den Server (nginx, Apache, sedat, systemd)
 
 Entwicklung und Aufbau:
 

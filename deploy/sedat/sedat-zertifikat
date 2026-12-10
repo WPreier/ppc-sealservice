@@ -1,0 +1,12 @@
+#!/bin/sh
+# certbot-Hook (--deploy-hook): neues Let's-Encrypt-Zertifikat für sedat bereitstellen.
+# Ziel: /usr/local/sbin/sedat-zertifikat (root, 0755).
+# Kopiert mit "cat" in die bestehende Datei: sedats Landlock-Sandbox bindet den Lesezugriff
+# an genau diese Datei (Inode); eine ersetzte Datei könnte sedat nach einem Reload nicht lesen.
+set -eu
+quelle=/etc/letsencrypt/live/seals.ppc.at
+ziel=/etc/sedat/tls
+for f in fullchain.pem privkey.pem; do
+  [ -e "$ziel/$f" ] || install -m 640 -o root -g sedat /dev/null "$ziel/$f"
+  cat "$quelle/$f" > "$ziel/$f"
+done

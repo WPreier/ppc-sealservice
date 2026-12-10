@@ -1,0 +1,92 @@
+# sedat für seals.ppc.at (Eingang Variante C).
+# Ziel: /etc/sedat/sedat.toml (root:sedat, 0640). Passt zu sedat 0.2.17 und zur Einheit
+# deploy/sedat.service aus dem sedat-Repository. Prüfen: sedat --config /etc/sedat/sedat.toml --validate
+# Alle Felder: https://github.com/WPreier/sedat/blob/main/docs/CONFIG.md
+schema_version = 1
+
+[server]
+listen = "127.0.0.1:8088"              # unverschlüsseltes HTTP, nur lokal (Prüfung mit curl)
+listen_tls = "0.0.0.0:443"             # HTTPS von außen (h1/h2)
+http_redirect_listen = "0.0.0.0:80"    # HTTP von außen → Umleitung auf HTTPS
+user = "sedat"                          # nach dem Binden der Ports Rechte abgeben
+group = "sedat"
+state_dir = "/var/lib/sedat"
+admin_socket = "/var/lib/sedat/admin.sock"  # unter state_dir, passt zur Landlock-Sandbox
+admin_token = ""                        # leer: Zugriff nur über Dateirechte (root)
+admin_token_file = ""
+admin_token_overlap_secs = 300
+metrics_listen = "127.0.0.1:9090"      # Prometheus-Werte, nur lokal
+
+[tls]
+enabled = true                          # Zertifikat von certbot, bereitgestellt durch sedat-zertifikat
+cert_path = "/etc/sedat/tls/fullchain.pem"
+key_path = "/etc/sedat/tls/privkey.pem"
+
+[acme]
+enabled = false                         # Alternative zu certbot: ACME DNS-01, siehe docs/ACME_DNS01.md (sedat)
+directory = "production"
+email = "preier@ppc.at"
+domains = ["seals.ppc.at"]
+dns_provider = "file"
+dns_file = "/var/lib/sedat/acme-dns-challenge.txt"
+
+# Alles für seals.ppc.at geht an seal-api (ab D1). Bis dahin antwortet sedat mit 502.
+[[routes.hosts]]
+host = "seals.ppc.at"
+[[routes.hosts.paths]]
+prefix = "/"
+upstream = "http://127.0.0.1:8080"
+upstream_allowlist = ["127.0.0.1"]
+upstream_health_interval_secs = 10
+upstream_health_method = "get"
+upstream_health_path = "/v1/gesund"
+upstream_health_timeout_secs = 2
+retry_max = 1
+retry_methods = ["GET", "HEAD"]
+rate_limit_per_ip = 20                  # zusätzlich zum globalen Limit unten
+rate_limit_burst = 40
+
+[proxy_protocol]
+outbound = "off"                        # seal-api versteht (noch) kein PROXY-Protokoll
+inbound_enabled = false
+inbound_allowlist = []
+inbound_placement = "before_tls"
+
+[hardening]
+landlock = "auto"
+seccomp = "auto"
+
+[limits]
+max_connections = 1024                  # passt zu MemoryMax/LimitNOFILE in sedat.service
+max_header_bytes = 16384
+max_headers = 100
+max_body_bytes = 1048576                # POST /v1/hashes: höchstens 1 MiB
+request_timeout_secs = 30
+idle_timeout_secs = 60
+rate_limit_per_ip = 100
+rate_limit_burst = 20
+ban_after_rate_limit_strikes = 20
+ban_duration_secs = 600
+ban_extend_while_banned = true
+ban_extend_min_interval_secs = 1
+
+[embedded_docs]
+enabled = false                         # keine sedat-Doku unter seals.ppc.at ausliefern
+
+[experimental]
+h3 = false
+
+[security_headers]
+enabled = true
+content_security_policy = "default-src 'none'; frame-ancestors 'none'"
+strict_transport_security = "max-age=31536000"
+permissions_policy = "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
+referrer_policy = "strict-origin-when-cross-origin"
+
+[logging]
+level = "info"
+request_id = true
+request_id_header = "x-request-id"
+audit_jsonl = "/var/lib/sedat/audit.jsonl"   # Sicherheitsereignisse (Sperren, Reloads) als JSON-Zeilen
+audit_jsonl_max_bytes = 10485760
+audit_jsonl_max_age_secs = 0

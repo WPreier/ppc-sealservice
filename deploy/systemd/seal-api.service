@@ -1,0 +1,36 @@
+# Dienst seal-api (ab D1). Ziel: /etc/systemd/system/seal-api.service
+[Unit]
+Description=PPC-Siegel API (seals.ppc.at)
+Documentation=https://github.com/WPreier/ppc-sealservice
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=seal
+Group=seal
+EnvironmentFile=/etc/seal/seal.env
+ExecStart=/usr/local/bin/seal-api
+Restart=on-failure
+RestartSec=5s
+
+# Härtung
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallFilter=@system-service
+CapabilityBoundingSet=
+ReadWritePaths=/var/lib/seal
+
+[Install]
+WantedBy=multi-user.target

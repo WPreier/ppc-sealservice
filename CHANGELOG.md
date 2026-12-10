@@ -2,6 +2,17 @@
 
 Jede Änderung bekommt eine neue Versionsnummer (siehe [docs/versionierung.md](docs/versionierung.md)) und hier einen Eintrag mit Wer, Was und Wann.
 
+## [0.1.7] (10.12.2026)
+
+Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Auftrag 10.12.2026, 12:35: Dokumente um Anleitungen für Apache und sedat ergänzen; 12:37: sedat-Repository lesen, passende Config für den Server erstellen und genau wie nginx und Apache dokumentieren). Was: Server-Konfiguration und Doku.
+
+* `deploy/` neu: Konfigurationsdateien für den Server statt Textblöcken in der Doku: `nginx/seals.ppc.at`, `apache/seals.ppc.at.conf`, `sedat/sedat.toml`, `sedat/sedat-zertifikat` (certbot-Hook), `sedat/override.conf` (systemd-Ergänzung), `systemd/seal-api.service`, `seal.env`, `www/index.html`, Übersicht in `deploy/README.md`.
+* sedat-Konfiguration für sedat 0.2.17 (WPreier/sedat): TLS 443 mit Umleitung von 80, Rechteabgabe an `sedat`, Verwaltungs-Socket unter `/var/lib/sedat`, Route `seals.ppc.at` an `seal-api` mit Gesundheitsprüfung `/v1/gesund`, PROXY-Protokoll aus, Grenzen und Sperren, Sicherheitsköpfe, Audit-Log. Geprüft mit `sedat --validate` und einem Probelauf (HTTPS über HTTP/2, Umleitung, `health`/`ready`/`selftest` OK, Landlock und seccomp aktiv, Zertifikatswechsel per Reload).
+* `docs/installation.md`: Abschnitt 9 „Eingang“ mit drei Varianten (9A nginx, 9B Apache, 9C sedat) und Vergleich; Abschnitte 8, 10 und 11 nutzen die Dateien aus `deploy/` und decken alle drei Eingänge ab.
+* `docs/neustart.md`: Neu laden und Neustart für nginx, Apache und sedat (inkl. `restart_required`), sedat aktualisieren mit Rückweg, Prüfung je Eingang.
+* `docs/fehlersuche.md`: Logs von Apache und sedat (Journal, `audit.jsonl`, `x-request-id`), eigene Abschnitte mit typischen Fehlern für nginx, Apache und sedat (Verwaltungs-Socket, Sperren, Ratenbegrenzung, Speichergrenze, seccomp), Zertifikat je Eingang.
+* README verlinkt `deploy/`.
+
 ## [0.1.6] (10.12.2026)
 
 Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Auftrag 10.12.2026, 12:27: komplettes Installationsdokument ab Debian 13, eines für den Neustart, eines für die Fehlersuche). Was: Doku.
@@ -61,6 +72,7 @@ Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung O-102, 9.12
 * Dokumentation: Architektur, API v1 (Entwurf), Log-Format, Versionierung, Sicherheitsaudit.
 * Sicherheitsbericht nach CRA (`ci/sicherheitsbericht.sh`), wöchentlich und nach jedem Merge, online auf dem Zweig `sicherheitsberichte`; CI für Format, Clippy, Tests, cargo deny.
 
+[0.1.7]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.3...v0.1.4

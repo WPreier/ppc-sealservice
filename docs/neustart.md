@@ -1,10 +1,18 @@
 # Neustart
 
-Stand 0.1.6 (10.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Bei Problemen: [fehlersuche.md](fehlersuche.md).
+Stand 0.1.7 (10.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Bei Problemen: [fehlersuche.md](fehlersuche.md).
 
 Befehle auf dem Server sind Bash (als `admin`, mit `sudo`); Befehle auf dem Windows-PC sind PowerShell. `admin` steht für den Verwaltungsbenutzer.
 
 **Bis D1:** Den Dienst `seal-api` gibt es noch nicht. Alle Zeilen mit `seal-api` gelten erst, wenn er installiert ist; vorher weglassen.
+
+**Eingang:** Auf dem Server läuft genau einer von `nginx`, `apache2` oder `sedat` (siehe [installation.md](installation.md), Abschnitt 9). Welcher es ist, zeigt:
+
+```bash
+systemctl is-active nginx apache2 sedat
+```
+
+Nur der Dienst mit `active` ist gemeint; die Befehle für die anderen beiden weglassen.
 
 ## Anmelden
 
@@ -19,7 +27,9 @@ ssh admin@seals.ppc.at
 | Anlass | Was neu starten |
 |---|---|
 | Neue Version von `seal-api` eingespielt, `/etc/seal/seal.env` geändert | nur `seal-api` (Abschnitt 1) |
-| nginx-Konfiguration geändert, neues Zertifikat | nginx neu laden (Abschnitt 1) |
+| Konfiguration des Eingangs geändert (nginx, Apache, sedat) | Eingang neu laden (Abschnitt 1) |
+| Neues Zertifikat | nichts: certbot lädt den Eingang selbst neu (bei sedat kurzer Stopp und Start) |
+| Neue sedat-Version | sedat neu starten (Abschnitt 1, „sedat aktualisieren“) |
 | Dienst hängt oder antwortet nicht | den betroffenen Dienst (Abschnitt 1), erst danach den Server |
 | Kernel-, systemd- oder glibc-Update, Datei `/run/reboot-required` vorhanden | ganzer Server (Abschnitt 2) |
 
@@ -37,18 +47,95 @@ Gibt es `/run/reboot-required` nicht und meldet `needrestart` keine veralteten K
 
 ## 1. Einzelne Dienste neu starten
 
+### seal-api (ab D1)
+
 ```bash
 sudo systemctl restart seal-api
-sudo systemctl reload nginx
+systemctl is-active seal-api
 ```
 
-`reload` lädt bei nginx nur die Konfiguration neu, ohne offene Verbindungen zu trennen. Vorher immer prüfen:
+### Eingang: nginx
+
+Konfiguration erst prüfen, dann neu laden. `reload` übernimmt die Konfiguration, ohne offene Verbindungen zu trennen; `restart` nur, wenn nginx hängt.
 
 ```bash
 sudo nginx -t
+sudo systemctl reload nginx
 ```
 
-Weitere Dienste, nur bei Bedarf:
+Nur wenn nginx hängt:
+
+```bash
+sudo systemctl restart nginx
+```
+
+### Eingang: Apache
+
+```bash
+sudo apache2ctl configtest
+sudo systemctl reload apache2
+```
+
+Nur wenn Apache hängt:
+
+```bash
+sudo systemctl restart apache2
+```
+
+`reload` entspricht bei Apache einem „graceful restart“: laufende Anfragen werden fertig bedient.
+
+### Eingang: sedat
+
+Konfiguration prüfen, dann neu laden. Ein Reload (Signal `SIGHUP` oder Befehl `reload` am Verwaltungs-Socket) übernimmt Routen, Grenzen, Sperrlisten, Audit-Einstellungen und das Zertifikat ohne Unterbrechung; schlägt er fehl, läuft die alte Konfiguration weiter.
+
+```bash
+sudo /usr/local/bin/sedat --config /etc/sedat/sedat.toml --validate
+echo reload | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock
+```
+
+Gleichwertig, falls der Socket nicht antwortet:
+
+```bash
+sudo systemctl kill -s HUP sedat
+```
+
+**Neu starten statt neu laden** muss man nach Änderungen an `listen`, `listen_tls`, `http_redirect_listen`, `metrics_listen`, `[hardening]` oder wenn `[acme]` neu eingeschaltet wird. sedat zeigt das selbst an: `status` und `reload` melden dann `restart_required=…`, und `selftest` meldet `FAIL restart_required`.
+
+```bash
+echo status | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock
+sudo systemctl restart sedat
+echo ready | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock
+```
+
+`ready` muss `OK ready` melden. Ein Neustart trennt alle Verbindungen für ein bis zwei Sekunden.
+
+### sedat aktualisieren
+
+Kurzform von [sedat docs/UPDATE.md](https://github.com/WPreier/sedat/blob/main/docs/UPDATE.md); vorher den CHANGELOG von sedat lesen.
+
+```bash
+cd ~/sedat
+git fetch --tags
+git checkout v0.2.18
+cargo test --locked
+cargo build --locked --release
+sudo ./target/release/sedat --config /etc/sedat/sedat.toml --validate
+sudo cp /usr/local/bin/sedat /usr/local/bin/sedat.alt
+sudo install -m 755 target/release/sedat /usr/local/bin/sedat
+sudo systemctl restart sedat
+echo selftest | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock
+```
+
+`v0.2.18` durch die gewünschte Version ersetzen. Läuft die neue Version nicht, zurück zur alten:
+
+```bash
+sudo install -m 755 /usr/local/bin/sedat.alt /usr/local/bin/sedat
+sudo systemctl restart sedat
+```
+
+Hat sich die systemd-Einheit im sedat-Repository geändert (`git diff v0.2.17 v0.2.18 -- deploy/sedat.service`), sie neu kopieren und `sudo systemctl daemon-reload` vor dem Neustart ausführen.
+
+### Weitere Dienste, nur bei Bedarf
 
 ```bash
 sudo systemctl restart postgresql
@@ -103,12 +190,13 @@ Auf dem Server, der Reihe nach:
 ```bash
 uptime
 systemctl --failed --no-pager
-systemctl is-active ssh nftables fail2ban chrony postgresql nginx
+systemctl is-active ssh nftables fail2ban chrony postgresql
+systemctl is-active nginx apache2 sedat
 systemctl is-active seal-api
 chronyc tracking | grep -E 'Leap status|System time'
 sudo nft list ruleset | head -5
 sudo -u seal psql -d seal -c 'select 1;'
-curl -fsSI https://seals.ppc.at/ | head -1
+curl -sSI https://seals.ppc.at/ | head -1
 curl -fsS https://seals.ppc.at/v1/gesund
 df -h / /var/lib/seal
 journalctl -b -p err --no-pager
@@ -120,14 +208,25 @@ Erwartet:
 |---|---|
 | `uptime` | wenige Minuten (beim Server-Neustart) |
 | `systemctl --failed` | „0 loaded units listed“ |
-| `systemctl is-active` | jede Zeile `active` |
+| `systemctl is-active` (erste Zeile) | jede Zeile `active` |
+| `systemctl is-active nginx apache2 sedat` | genau einer `active`, die anderen `inactive` |
 | `chronyc tracking` | „Leap status: Normal“, „System time“ im Millisekundenbereich |
 | `nft list ruleset` | beginnt mit `table inet filter` |
 | `psql` | eine Zeile mit `1` |
-| `curl … /` | `HTTP/2 200` |
+| `curl … /` | nginx und Apache: `HTTP/2 200`; sedat bis D1: `HTTP/2 503` |
 | `curl … /v1/gesund` (ab D1) | Antwort ohne Fehler |
 | `df -h` | unter 80 % belegt |
 | `journalctl -b -p err` | keine neuen Fehler seit dem Start (einzelne Meldungen von Hardware-Treibern einer VM sind meist harmlos) |
+
+Zusätzlich für den Eingang, der läuft:
+
+```bash
+sudo nginx -t
+sudo apache2ctl configtest
+echo selftest | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock
+```
+
+nginx: „test is successful“; Apache: `Syntax OK`; sedat: erste Zeile `OK selftest`, alle Prüfungen `PASS`.
 
 Vom Windows-PC (PowerShell), um zu sehen, was Kunden sehen:
 
@@ -135,6 +234,6 @@ Vom Windows-PC (PowerShell), um zu sehen, was Kunden sehen:
 Invoke-WebRequest https://seals.ppc.at/ -UseBasicParsing | Select-Object StatusCode
 ```
 
-Erwartet: `200`. Ab D1 zusätzlich `https://seals.ppc.at/v1/gesund`.
+Erwartet: `200` (bei sedat bis D1 eine Fehlermeldung mit `503`, aber kein Zertifikatsfehler). Ab D1 zusätzlich `https://seals.ppc.at/v1/gesund`.
 
 Weicht etwas ab: [fehlersuche.md](fehlersuche.md).

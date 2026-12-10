@@ -1,0 +1,16 @@
+# Server-Konfiguration (Debian 13)
+
+Vorlagen für den Server `seals.ppc.at`. Eingerichtet werden sie nach [docs/installation.md](../docs/installation.md); Neustart in [docs/neustart.md](../docs/neustart.md), Fehlersuche in [docs/fehlersuche.md](../docs/fehlersuche.md).
+
+| Datei | Ziel auf dem Server | Zweck |
+|---|---|---|
+| `nginx/seals.ppc.at` | `/etc/nginx/sites-available/seals.ppc.at` | Eingang Variante A (nginx) |
+| `apache/seals.ppc.at.conf` | `/etc/apache2/sites-available/seals.ppc.at.conf` | Eingang Variante B (Apache 2.4) |
+| `sedat/sedat.toml` | `/etc/sedat/sedat.toml` | Eingang Variante C ([sedat](https://github.com/WPreier/sedat), Stand 0.2.17) |
+| `sedat/override.conf` | `/etc/systemd/system/sedat.service.d/override.conf` | Ergänzung zur sedat-Einheit: `/var/lib/sedat` bleibt `sedat:sedat` |
+| `sedat/sedat-zertifikat` | `/usr/local/sbin/sedat-zertifikat` | certbot-Hook: Zertifikat für sedat bereitstellen |
+| `systemd/seal-api.service` | `/etc/systemd/system/seal-api.service` | Dienst `seal-api` (ab D1) |
+| `seal.env` | `/etc/seal/seal.env` | Einstellungen für `seal-api` (Entwurf) |
+| `www/index.html` | `/var/www/seals/index.html` | Platzhalterseite bis D1 (nginx, Apache) |
+
+Von den drei Eingängen läuft immer **genau einer** auf Port 80 und 443. Die systemd-Einheit für sedat kommt unverändert aus dem sedat-Repository (`deploy/sedat.service`).

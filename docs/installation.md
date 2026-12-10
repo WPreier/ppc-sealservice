@@ -1,6 +1,6 @@
 # Installation ab Debian 13
 
-Stand 0.1.6 (10.12.2026). Ziel: ein Server für `seals.ppc.at`, ausgehend von einem frisch installierten **Debian 13 „trixie“** (nur Grundsystem und SSH-Server, sonst nichts). Verwandte Anleitungen: [neustart.md](neustart.md), [fehlersuche.md](fehlersuche.md).
+Stand 0.1.7 (10.12.2026). Ziel: ein Server für `seals.ppc.at`, ausgehend von einem frisch installierten **Debian 13 „trixie“** (nur Grundsystem und SSH-Server, sonst nichts). Verwandte Anleitungen: [neustart.md](neustart.md), [fehlersuche.md](fehlersuche.md).
 
 ## Wichtig vorab: Was heute lauffähig ist
 
@@ -11,10 +11,10 @@ Im Repository gibt es derzeit nur die Bibliothek `seal-log` (Teil D1 Kern, begon
 | Grundsystem, Benutzer, SSH, Firewall, Zeit, Updates | 1 bis 6 | **vollständig** |
 | Rust, Quellcode holen, bauen, Tests | 7 | **vollständig**, Tests müssen grün sein |
 | PostgreSQL, Datenverzeichnis, Konfiguration | 8 | vorbereitet (Datenbank leer) |
-| nginx mit TLS-Zertifikat für `seals.ppc.at` | 9 | **vollständig**, liefert bis D1 eine Platzhalterseite |
+| Eingang mit TLS-Zertifikat für `seals.ppc.at`: nginx, Apache oder sedat | 9 | **vollständig**; nginx und Apache liefern bis D1 eine Platzhalterseite, sedat antwortet bis D1 mit `503` |
 | Dienst `seal-api` unter systemd | 10 | **ab D1**: Einheit liegt bereit, wird erst aktiviert, wenn es das Programm gibt |
 
-Die Namen der Einstellungen in `/etc/seal/seal.env` (Abschnitt 8) sind ein **Entwurf** und werden mit `seal-api` endgültig festgelegt; diese Datei wird dann mit angepasst.
+Alle Konfigurationsdateien liegen im Repository unter [`deploy/`](../deploy/README.md). Die Namen der Einstellungen in `/etc/seal/seal.env` (Abschnitt 8) sind ein **Entwurf** und werden mit `seal-api` endgültig festgelegt; diese Datei wird dann mit angepasst.
 
 ## Schreibweise
 
@@ -244,56 +244,41 @@ sudo -u seal psql -d seal -c 'select version();'
 
 Die letzte Zeile muss die PostgreSQL-Version ausgeben. Die Tabellen legt `seal-store` später selbst an.
 
-Konfiguration (**Entwurf**, siehe oben):
+Konfiguration [`deploy/seal.env`](../deploy/seal.env) (**Entwurf**, siehe oben):
 
 ```bash
-sudo tee /etc/seal/seal.env >/dev/null <<'EOF'
-# PPC-Siegel – Einstellungen für seal-api (Entwurf, wird mit D1 festgelegt)
-SEAL_ADRESSE=127.0.0.1:8080
-SEAL_DATENBANK=postgresql:///seal?host=/run/postgresql
-SEAL_DATEN=/var/lib/seal
-SEAL_LOG_NAME=seals.ppc.at/log
-RUST_LOG=info
-EOF
-sudo chown root:seal /etc/seal/seal.env
-sudo chmod 640 /etc/seal/seal.env
+sudo install -m 640 -o root -g seal ~/ppc-sealservice/deploy/seal.env /etc/seal/seal.env
 ```
 
 Geheimnisse (HMAC-Schlüssel der Mandanten, Zugang zur Signier-VM, S3-Zugang für WORM) kommen **nicht** in diese Datei, sondern werden mit D1 als systemd-Credentials abgelegt; die Signaturschlüssel selbst liegen nie auf diesem Server (siehe [architektur.md](architektur.md)).
 
-## 9. nginx und TLS-Zertifikat
+## 9. Eingang: nginx, Apache oder sedat
+
+Von außen erreichbar (Port 80 und 443) ist genau **ein** Programm, der Eingang. Er hält das TLS-Zertifikat für `seals.ppc.at` und reicht Anfragen an `seal-api` weiter (ab D1, `127.0.0.1:8080`). Drei Varianten sind beschrieben; **nur eine davon einrichten**. Die Konfigurationsdateien liegen im Repository unter [`deploy/`](../deploy/README.md) und werden von dort kopiert (der Quellcode liegt seit Abschnitt 7 in `~/ppc-sealservice`).
+
+| Variante | Wann | Bis D1 (ohne `seal-api`) | Zertifikat |
+|---|---|---|---|
+| **9A nginx** | einfachste Einrichtung | Platzhalterseite, `200` | certbot, automatisch, ohne Unterbrechung |
+| **9B Apache** | wenn Apache bevorzugt wird | Platzhalterseite, `200` | certbot, automatisch, ohne Unterbrechung |
+| **9C sedat** | PPCs eigener Reverse-Proxy ([WPreier/sedat](https://github.com/WPreier/sedat)) mit Ratenbegrenzung, Sperren, Sandbox (Landlock, seccomp) und Audit-Log; geplant als gemeinsamer Eingang aller PPC-Dienste (ShopPlan Kap. 28) | reiner Proxy, antwortet `503` („all upstreams down“) | certbot mit einigen Sekunden Unterbrechung je Erneuerung (alle 60 Tage) oder sedats eigenes ACME DNS-01 |
+
+Wechsel später: den alten Eingang abschalten (`sudo systemctl disable --now nginx`, `apache2` oder `sedat`), bevor der neue startet; sonst ist Port 80/443 belegt. Ein vorhandenes Zertifikat von certbot bleibt gültig und kann weiterverwendet werden.
+
+### 9A. nginx
+
+Konfiguration: [`deploy/nginx/seals.ppc.at`](../deploy/nginx/seals.ppc.at) (statische Platzhalterseite aus `/var/www/seals`, Grenze 1 MiB je Anfrage, auskommentierte Weiterleitung an `seal-api`).
 
 ```bash
 sudo apt install -y nginx certbot python3-certbot-nginx
-sudo tee /var/www/seals/index.html >/dev/null <<'EOF'
-<!doctype html><meta charset="utf-8"><title>PPC-Siegel</title><h1>PPC-Siegel</h1><p>Dienst in Vorbereitung.</p>
-EOF
-sudo tee /etc/nginx/sites-available/seals.ppc.at >/dev/null <<'EOF'
-server {
-    listen 80;
-    listen [::]:80;
-    server_name seals.ppc.at;
-
-    root /var/www/seals;
-    server_tokens off;
-    client_max_body_size 1m;
-
-    # Ab D1: Anfragen an seal-api weiterreichen (die Zeilen mit "#" dann aktivieren)
-    # location /v1/     { proxy_pass http://127.0.0.1:8080; proxy_set_header Host $host; proxy_set_header X-Forwarded-For $remote_addr; proxy_set_header X-Forwarded-Proto $scheme; }
-    # location /log/    { proxy_pass http://127.0.0.1:8080; }
-    # location /siegel/ { proxy_pass http://127.0.0.1:8080; }
-    # location /schluessel/ { proxy_pass http://127.0.0.1:8080; }
-
-    location / { try_files $uri $uri/ =404; }
-}
-EOF
+sudo install -m 644 ~/ppc-sealservice/deploy/www/index.html /var/www/seals/index.html
+sudo install -m 644 ~/ppc-sealservice/deploy/nginx/seals.ppc.at /etc/nginx/sites-available/seals.ppc.at
 sudo ln -sf /etc/nginx/sites-available/seals.ppc.at /etc/nginx/sites-enabled/seals.ppc.at
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t
 sudo systemctl reload nginx
 ```
 
-Zertifikat von Let's Encrypt holen; certbot trägt HTTPS und die Umleitung von HTTP selbst in die nginx-Datei ein und erneuert das Zertifikat automatisch (systemd-Timer `certbot.timer`):
+`nginx -t` muss „syntax is ok“ und „test is successful“ melden. Zertifikat von Let's Encrypt holen; certbot trägt HTTPS und die Umleitung von HTTP selbst in die nginx-Datei ein und erneuert das Zertifikat automatisch (systemd-Timer `certbot.timer`):
 
 ```bash
 sudo certbot --nginx -d seals.ppc.at --redirect --agree-tos -m preier@ppc.at --no-eff-email
@@ -301,56 +286,127 @@ sudo certbot renew --dry-run
 systemctl list-timers certbot.timer --no-pager
 ```
 
-Prüfen vom **Windows-PC** (PowerShell):
+### 9B. Apache
+
+Konfiguration: [`deploy/apache/seals.ppc.at.conf`](../deploy/apache/seals.ppc.at.conf) (gleicher Inhalt wie bei nginx). Debian 13 liefert Apache 2.4 als Paket `apache2`.
+
+```bash
+sudo apt install -y apache2 certbot python3-certbot-apache
+sudo a2enmod headers proxy proxy_http ssl rewrite
+sudo sed -i 's/^ServerTokens .*/ServerTokens Prod/; s/^ServerSignature .*/ServerSignature Off/' /etc/apache2/conf-available/security.conf
+sudo install -m 644 ~/ppc-sealservice/deploy/www/index.html /var/www/seals/index.html
+sudo install -m 644 ~/ppc-sealservice/deploy/apache/seals.ppc.at.conf /etc/apache2/sites-available/seals.ppc.at.conf
+sudo a2dissite 000-default
+sudo a2ensite seals.ppc.at
+sudo apache2ctl configtest
+sudo systemctl reload apache2
+```
+
+`apache2ctl configtest` muss `Syntax OK` melden. Zertifikat holen; certbot legt dabei eine zweite Datei `/etc/apache2/sites-available/seals.ppc.at-le-ssl.conf` für Port 443 an (eine Kopie des VirtualHost mit TLS) und richtet die Umleitung von HTTP auf HTTPS ein:
+
+```bash
+sudo certbot --apache -d seals.ppc.at --redirect --agree-tos -m preier@ppc.at --no-eff-email
+sudo certbot renew --dry-run
+systemctl list-timers certbot.timer --no-pager
+```
+
+Ab D1 die `ProxyPass`-Zeilen in **beiden** Dateien aktivieren (`seals.ppc.at.conf` und `seals.ppc.at-le-ssl.conf`).
+
+### 9C. sedat
+
+sedat ist ein Rust-Programm von PPC und wird wie ppc-sealservice aus dem Quellcode gebaut. Grundlage: [sedat docs/INSTALL.md](https://github.com/WPreier/sedat/blob/main/docs/INSTALL.md), [docs/CONFIG.md](https://github.com/WPreier/sedat/blob/main/docs/CONFIG.md) und [docs/OPERATIONS.md](https://github.com/WPreier/sedat/blob/main/docs/OPERATIONS.md), Stand sedat 0.2.17.
+
+**Konfiguration** [`deploy/sedat/sedat.toml`](../deploy/sedat/sedat.toml), die wichtigsten Punkte:
+
+| Einstellung | Wert | Warum |
+|---|---|---|
+| `listen_tls`, `http_redirect_listen` | `0.0.0.0:443`, `0.0.0.0:80` | HTTPS von außen; HTTP leitet mit `308` auf HTTPS um |
+| `listen` | `127.0.0.1:8088` | unverschlüsseltes HTTP nur lokal, zum Prüfen mit `curl` |
+| `user`, `group` | `sedat` | sedat startet als root (für die Ports), gibt die Rechte danach ab |
+| `state_dir`, `admin_socket` | `/var/lib/sedat`, `/var/lib/sedat/admin.sock` | Zustand, Audit-Log und Verwaltungs-Socket; Socket unter `state_dir`, damit die Landlock-Sandbox ihn erlaubt |
+| `metrics_listen` | `127.0.0.1:9090` | Prometheus-Werte, nur lokal |
+| `[tls]` | `/etc/sedat/tls/fullchain.pem`, `privkey.pem` | Zertifikat von certbot, bei jeder Erneuerung neu geladen |
+| Route `seals.ppc.at` → | `http://127.0.0.1:8080` | `seal-api`; Gesundheitsprüfung alle 10 s auf `/v1/gesund`, Wiederholung nur für GET/HEAD |
+| `[proxy_protocol] outbound` | `off` | sedat würde sonst das PROXY-Protokoll v2 an `seal-api` senden, das `seal-api` (noch) nicht versteht |
+| `[limits]` | 1024 Verbindungen, 1 MiB je Anfrage, 100 Anfragen/s je IP (Route: 20/s), Sperre 10 min nach 20 Verstößen | passt zu `MemoryMax=512M` und `LimitNOFILE` in der systemd-Einheit von sedat |
+| `[security_headers]` | HSTS ein Jahr, CSP `default-src 'none'` | die Antworten sind JSON, keine Webseiten |
+| `[embedded_docs]` | aus | sedats eingebaute Doku nicht unter `seals.ppc.at` zeigen |
+| `[logging] audit_jsonl` | `/var/lib/sedat/audit.jsonl` | Sperren, Reloads, Anmeldefehler als JSON-Zeilen |
+
+Getestet mit sedat 0.2.17 (10.12.2026): `--validate` ohne Fehler; mit Testzertifikat und einer Attrappe für `seal-api` liefert sedat über HTTPS (HTTP/2) die Antwort mit allen Sicherheitsköpfen, HTTP leitet um, `health`, `ready` und `selftest` melden `OK`, Landlock und seccomp sind aktiv, und ein neues Zertifikat wird per Reload ohne Neustart übernommen.
+
+**Bauen und installieren:**
+
+```bash
+sudo apt install -y socat
+git clone https://github.com/WPreier/sedat.git ~/sedat
+cd ~/sedat
+git tag --list 'v*'
+cargo test --locked
+cargo build --locked --release
+sudo install -m 755 target/release/sedat /usr/local/bin/sedat
+/usr/local/bin/sedat --version
+```
+
+Für einen festen Stand vor dem Bauen den Tag auschecken, z. B. `git checkout v0.2.17`.
+
+**Benutzer, Verzeichnisse, Konfiguration:**
+
+```bash
+sudo adduser --system --group --home /var/lib/sedat --shell /usr/sbin/nologin sedat
+sudo install -d -m 750 -o root -g sedat /etc/sedat /etc/sedat/tls
+sudo install -d -m 750 -o sedat -g sedat /var/lib/sedat
+sudo install -m 640 -o root -g sedat ~/ppc-sealservice/deploy/sedat/sedat.toml /etc/sedat/sedat.toml
+sudo install -m 755 ~/ppc-sealservice/deploy/sedat/sedat-zertifikat /usr/local/sbin/sedat-zertifikat
+```
+
+**Zertifikat** mit certbot im Modus `standalone`: certbot öffnet dafür kurz selbst Port 80. Deshalb hält certbot sedat bei jeder Erneuerung für einige Sekunden an (`--pre-hook`, `--post-hook`), und der Hook [`sedat-zertifikat`](../deploy/sedat/sedat-zertifikat) kopiert das neue Zertifikat nach `/etc/sedat/tls/`. Er schreibt mit `cat` in die bestehende Datei, weil sedats Landlock-Sandbox den Zugriff an genau diese Datei bindet; eine ersetzte Datei könnte sedat nach einem Reload nicht mehr lesen.
+
+```bash
+sudo apt install -y certbot
+sudo certbot certonly --standalone -d seals.ppc.at --agree-tos -m preier@ppc.at --no-eff-email --pre-hook "systemctl stop sedat" --post-hook "systemctl start sedat" --deploy-hook /usr/local/sbin/sedat-zertifikat
+sudo ls -l /etc/sedat/tls
+sudo certbot renew --dry-run
+```
+
+Beim ersten Mal melden die Hooks, dass es `sedat.service` noch nicht gibt; das ist harmlos. `ls` muss `fullchain.pem` und `privkey.pem` mit `root sedat` und `-rw-r-----` zeigen. certbot merkt sich die Hooks für die automatische Erneuerung (`certbot.timer`).
+
+Ohne Unterbrechung bei der Erneuerung geht es mit sedats eigenem ACME DNS-01 (Abschnitt `[acme]` in der Konfiguration, TXT-Eintrag `_acme-challenge.seals.ppc.at` beim DNS-Anbieter, automatisch über Cloudflare oder einen Webhook): [sedat docs/ACME_DNS01.md](https://github.com/WPreier/sedat/blob/main/docs/ACME_DNS01.md). Dann `[tls]` auf `enabled = false` und den certbot-Teil weglassen.
+
+**Konfiguration prüfen und Dienst einrichten** (die systemd-Einheit kommt unverändert aus dem sedat-Repository und startet mit `Type=notify` und Watchdog; die kleine Ergänzung [`override.conf`](../deploy/sedat/override.conf) verhindert, dass systemd `/var/lib/sedat` bei jedem Start root zuordnet, denn sedat schreibt dort nach dem Abgeben der Rechte als Benutzer `sedat`):
+
+```bash
+sudo /usr/local/bin/sedat --config /etc/sedat/sedat.toml --validate
+sudo install -m 644 ~/sedat/deploy/sedat.service /etc/systemd/system/sedat.service
+sudo install -D -m 644 ~/ppc-sealservice/deploy/sedat/override.conf /etc/systemd/system/sedat.service.d/override.conf
+sudo systemctl daemon-reload
+systemd-analyze verify /etc/systemd/system/sedat.service
+sudo systemctl enable --now sedat
+systemctl status sedat --no-pager
+echo health | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock
+echo selftest | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock
+```
+
+`--validate` meldet `Config OK (schema_version=1)`, `health` meldet `OK healthy`, `selftest` beginnt mit `OK selftest` und listet jede Prüfung mit `PASS`. Bis D1 meldet das Journal alle 10 s `upstream health: down` und `https://seals.ppc.at/` antwortet mit `503`; beides ist erwartet, solange `seal-api` fehlt.
+
+Neue sedat-Version einspielen: [sedat docs/UPDATE.md](https://github.com/WPreier/sedat/blob/main/docs/UPDATE.md); Kurzform in [neustart.md](neustart.md).
+
+### Prüfen vom Windows-PC
+
+PowerShell:
 
 ```powershell
 Invoke-WebRequest https://seals.ppc.at/ -UseBasicParsing | Select-Object StatusCode
 ```
 
-Erwartet: `200`.
+Erwartet bei nginx und Apache: `200`. Bei sedat bis D1 eine Fehlermeldung mit `503`; wichtig ist dann nur, dass es **kein** Zertifikatsfehler ist.
 
 ## 10. Dienst `seal-api` unter systemd (ab D1)
 
-Diese Einheit kann schon jetzt angelegt werden. **Aktivieren erst, wenn es das Programm `seal-api` gibt**; vorher scheitert der Start.
+Die Einheit [`deploy/systemd/seal-api.service`](../deploy/systemd/seal-api.service) (eigener Benutzer `seal`, nur Lesezugriff aufs System außer `/var/lib/seal`, Systemaufruf-Filter) kann schon jetzt angelegt werden. **Aktivieren erst, wenn es das Programm `seal-api` gibt**; vorher scheitert der Start.
 
 ```bash
-sudo tee /etc/systemd/system/seal-api.service >/dev/null <<'EOF'
-[Unit]
-Description=PPC-Siegel API (seals.ppc.at)
-Documentation=https://github.com/WPreier/ppc-sealservice
-After=network-online.target postgresql.service
-Wants=network-online.target
-Requires=postgresql.service
-
-[Service]
-Type=simple
-User=seal
-Group=seal
-EnvironmentFile=/etc/seal/seal.env
-ExecStart=/usr/local/bin/seal-api
-Restart=on-failure
-RestartSec=5s
-
-# Härtung
-NoNewPrivileges=yes
-ProtectSystem=strict
-ProtectHome=yes
-PrivateTmp=yes
-PrivateDevices=yes
-ProtectKernelTunables=yes
-ProtectKernelModules=yes
-ProtectControlGroups=yes
-RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
-RestrictNamespaces=yes
-LockPersonality=yes
-MemoryDenyWriteExecute=yes
-SystemCallFilter=@system-service
-CapabilityBoundingSet=
-ReadWritePaths=/var/lib/seal
-
-[Install]
-WantedBy=multi-user.target
-EOF
+sudo install -m 644 ~/ppc-sealservice/deploy/systemd/seal-api.service /etc/systemd/system/seal-api.service
 sudo systemctl daemon-reload
 ```
 
@@ -365,24 +421,30 @@ sudo systemctl enable --now seal-api
 curl -fsS http://127.0.0.1:8080/v1/gesund
 ```
 
-Danach in der nginx-Datei die `location`-Zeilen für `/v1/`, `/log/`, `/siegel/` und `/schluessel/` aktivieren und `sudo nginx -t` sowie `sudo systemctl reload nginx` ausführen.
+Danach im Eingang die Weiterleitung einschalten:
+
+* **nginx:** in `/etc/nginx/sites-available/seals.ppc.at` die `location`-Zeilen für `/v1/`, `/log/`, `/siegel/`, `/schluessel/` aktivieren (certbot hat sie in den HTTPS-Block übernommen), `sudo nginx -t`, `sudo systemctl reload nginx`.
+* **Apache:** die `ProxyPass`-Zeilen in `seals.ppc.at.conf` und `seals.ppc.at-le-ssl.conf` aktivieren, `sudo apache2ctl configtest`, `sudo systemctl reload apache2`.
+* **sedat:** nichts zu tun; sedat erkennt `seal-api` über die Gesundheitsprüfung binnen 10 s von selbst.
 
 ## 11. Abnahme
 
-Alles grün, wenn diese Befehle das Erwartete zeigen:
+Alles grün, wenn diese Befehle das Erwartete zeigen (`EINGANG` durch `nginx`, `apache2` oder `sedat` ersetzen):
 
 ```bash
 systemctl --failed --no-pager
-systemctl is-active ssh nftables fail2ban chrony postgresql nginx unattended-upgrades
+systemctl is-active ssh nftables fail2ban chrony postgresql EINGANG
 chronyc tracking | grep -E 'Leap status|System time'
 sudo -u seal psql -d seal -c 'select 1;'
-sudo nginx -t
-curl -fsSI https://seals.ppc.at/ | head -1
+sudo certbot certificates
+curl -sSI https://seals.ppc.at/ | head -1
 ```
 
 * `systemctl --failed`: „0 loaded units listed“.
 * `systemctl is-active`: jede Zeile `active`.
-* `curl`: `HTTP/2 200` (oder `HTTP/1.1 200`).
+* `certbot certificates`: `seals.ppc.at`, „VALID: … days“.
+* `curl`: `HTTP/2 200` (nginx, Apache) bzw. `HTTP/2 503` (sedat bis D1).
+* Zusätzlich je Eingang: nginx `sudo nginx -t`; Apache `sudo apache2ctl configtest`; sedat `echo selftest | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock`.
 * Ab D1 zusätzlich `systemctl is-active seal-api` = `active` und `curl -fsS https://seals.ppc.at/v1/gesund` ohne Fehler.
 
 Was bei einem Fehler zu tun ist, steht in [fehlersuche.md](fehlersuche.md).
