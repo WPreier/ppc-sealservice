@@ -2,6 +2,24 @@
 
 Jede Änderung bekommt eine neue Versionsnummer (siehe [docs/versionierung.md](docs/versionierung.md)) und hier einen Eintrag mit Wer, Was und Wann.
 
+## [0.2.0] (11.12.2026)
+
+Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Auftrag 11.12.2026, 00:47: „Bitte mach weiter mit der Entwicklung“, nächster Schritt Meilenstein D1). Was: neues Programm `seal-api`, Doku, Server-Konfiguration, CI.
+
+* **Neues Programm `seal-api`** (`crates/seal-api`, D1 erster Teil), lauscht standardmäßig auf `127.0.0.1:8092`:
+  * `POST /v1/hashes` (1 bis 1000 SHA-256-Hashes, idempotent je Mandant), `GET /v1/nachweis/{hash}` (`ppc-nachweis/1` mit Einschlussbeweis und signiertem Checkpoint, `425` bis zum nächsten Checkpoint), `GET /v1/gesund`.
+  * Anmeldung je Mandant mit HMAC-SHA256 (`PPC-Client`, `PPC-Zeit` ±120 s, `PPC-Nonce` einmalig, `PPC-Signatur`), Ratenbegrenzung je Mandant (10/s, Spitze 50).
+  * Öffentlich: `/log/`, `/log/checkpoint`, `/log/{jahr}/checkpoint`, `/log/{jahr}/tile/…` (C2SP tlog-tiles, Hash- und Eintragskacheln), `/schluessel/`, `/siegel/` (noch leer), `/` (Startseite, auch für sedat).
+  * Je Kalenderjahr (UTC) ein Log `seals.ppc.at/log/<jahr>`; Blatt = `SHA-256(0x00 ‖ mandant ‖ hash)` (offene Frage aus 0.1.0 damit entschieden).
+  * Checkpoints alle `SEAL_TAKT` Sekunden (Standard 60), signiert als Notiz nach C2SP signed-note mit **Ed25519 und ML-DSA-65**. Übergangslösung bis zur Signier-VM: Schlüssel in `/etc/seal/signatur.key` (nur root), an den Dienst über systemd `LoadCredential`.
+  * Speicher in PostgreSQL (Tabellen legt `seal-api` selbst an; Einträge und Checkpoints per Trigger unveränderlich). Beim Start Prüfung aller Einträge gegen den letzten Checkpoint.
+  * Verwaltungsbefehle: `seal-api schluessel erzeugen|zeigen`, `seal-api mandant anlegen|liste|sperren|entsperren`, `seal-api kopf` (Anmeldeköpfe für Tests), `seal-api hilfe`.
+* `seal-log`: neues Modul `baum` (wachsender Baum, Beweise in `O(log² n)`, Kacheln als Ausschnitt; bitgleich zu `merkle` geprüft in `tests/baum.rs`), `kacheln::pfad_lesen`.
+* Abhängigkeiten neu u. a. axum, tokio, tokio-postgres, deadpool-postgres, ed25519-dalek 3 (curve25519-dalek 5.1, nicht betroffen von RUSTSEC-2026-0620), ml-dsa 0.1; `cargo deny check` grün.
+* CI: PostgreSQL 17 als Dienst, Ablauftest von der Einreichung bis zum geprüften Nachweis (`SEAL_TEST_DATENBANK`).
+* `deploy/`: `seal.env` festgelegt (neu `SEAL_TAKT`), `seal-api.service` mit `LoadCredential=signatur:/etc/seal/signatur.key`, Startseite mit Links, Hinweise „bis D1“ in nginx, Apache und sedat entfernt.
+* Doku: `docs/api.md` neu (Anmeldung, Beispiele für PowerShell und Bash, alle Pfade), `docs/installation.md` Abschnitt 10 vollständig (Programm, Signaturschlüssel, Dienst, erster Mandant, Probelauf) und 11/12 ergänzt, `docs/neustart.md` und `docs/fehlersuche.md` ohne D1-Vorbehalte, neue Fälle für `seal-api` und API-Fehler; `docs/architektur.md`, `docs/log-format.md`, README nachgezogen.
+
 ## [0.1.14] (11.12.2026)
 
 Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Rückmeldung 11.12.2026, 00:45: `cargo build` erzeugt kein `seal-api`, `sudo install target/release/seal-api …` scheitert; gebaut wurde als root). Was: Doku.
@@ -131,6 +149,7 @@ Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung O-102, 9.12
 * Dokumentation: Architektur, API v1 (Entwurf), Log-Format, Versionierung, Sicherheitsaudit.
 * Sicherheitsbericht nach CRA (`ci/sicherheitsbericht.sh`), wöchentlich und nach jedem Merge, online auf dem Zweig `sicherheitsberichte`; CI für Format, Clippy, Tests, cargo deny.
 
+[0.2.0]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.14...v0.2.0
 [0.1.14]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.13...v0.1.14
 [0.1.13]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.12...v0.1.13
 [0.1.12]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.11...v0.1.12

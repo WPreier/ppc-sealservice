@@ -10,9 +10,9 @@ Vorlagen für den Server `seals.ppc.at`. Eingerichtet werden sie nach [docs/inst
 | `sedat/sedat.toml` | `/etc/sedat/sedat.toml` | Eingang Variante C ([sedat](https://github.com/WPreier/sedat), Stand 0.2.17): vollständig mit HTTPS, Weiterleitung an `seal-api`, Ratenbegrenzung, Sperren |
 | `sedat/override.conf` | `/etc/systemd/system/sedat.service.d/override.conf` | Ergänzung zur sedat-Einheit: `/var/lib/sedat` bleibt `sedat:sedat` |
 | `sedat/sedat-zertifikat` | `/usr/local/bin/sedat-zertifikat` | certbot-Hook: Zertifikat für sedat bereitstellen |
-| `systemd/seal-api.service` | `/etc/systemd/system/seal-api.service` | Dienst `seal-api` (ab D1) |
-| `seal.env` | `/etc/seal/seal.env` | Einstellungen für `seal-api` (Entwurf) |
-| `www/index.html` | `/var/www/seals/index.html` | Platzhalterseite bis D1 (nginx, Apache) |
+| `systemd/seal-api.service` | `/etc/systemd/system/seal-api.service` | Dienst `seal-api` (ab 0.2.0), Signaturschlüssel über `LoadCredential` |
+| `seal.env` | `/etc/seal/seal.env` | Einstellungen für `seal-api` |
+| `www/index.html` | `/var/www/seals/index.html` | Startseite (nginx, Apache; bei sedat liefert `seal-api` dieselbe Seite) |
 
 `seal-api` lauscht standardmäßig auf `127.0.0.1:8092`; alle drei Eingänge leiten dorthin weiter. Wer den Port ändert, ändert ihn in `seal.env` und im gewählten Eingang.
 

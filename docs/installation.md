@@ -1,20 +1,20 @@
 # Installation ab Debian 13
 
-Stand 0.1.14 (11.12.2026). Ziel: ein Server für `seals.ppc.at`, ausgehend von einem frisch installierten **Debian 13 „trixie“** (nur Grundsystem und SSH-Server, sonst nichts). Verwandte Anleitungen: [neustart.md](neustart.md), [fehlersuche.md](fehlersuche.md).
+Stand 0.2.0 (11.12.2026). Ziel: ein Server für `seals.ppc.at`, ausgehend von einem frisch installierten **Debian 13 „trixie“** (nur Grundsystem und SSH-Server, sonst nichts). Verwandte Anleitungen: [neustart.md](neustart.md), [fehlersuche.md](fehlersuche.md).
 
 ## Wichtig vorab: Was heute lauffähig ist
 
-Im Repository gibt es derzeit nur die Bibliothek `seal-log` (Teil D1 Kern, begonnen). Das ausführbare Programm `seal-api` und der Speicher `seal-store` sind **noch nicht geschrieben**. Diese Anleitung bringt den Server deshalb so weit, wie es heute geht:
+Ab Version 0.2.0 gibt es das Programm **`seal-api`** (Meilenstein D1, erster Teil): Hashes annehmen, öffentliches Log mit Kacheln, signierte Checkpoints (Ed25519 + ML-DSA-65), Nachweise, Mandanten. Noch nicht dabei sind die Tagessiegel mit qualifiziertem Zeitstempel und die WORM-Ablage (D1, zweiter Teil). Diese Anleitung bringt den Server bis zum laufenden Dienst:
 
 | Teil | Abschnitt | Heute |
 |---|---|---|
 | Grundsystem, Benutzer, SSH, Firewall, Zeit, Updates | 1 bis 6 | **vollständig** |
 | Rust, Quellcode holen, bauen, Tests | 7 | **vollständig**, Tests müssen grün sein |
 | PostgreSQL, Datenverzeichnis, Konfiguration | 8 | vorbereitet (Datenbank leer) |
-| Eingang mit TLS-Zertifikat für `seals.ppc.at`: nginx, Apache oder sedat | 9 | **vollständig**; nginx und Apache liefern bis D1 eine Platzhalterseite, sedat antwortet bis D1 mit `503` |
-| Dienst `seal-api` unter systemd | 10 | **ab D1**: Einheit liegt bereit, wird erst aktiviert, wenn es das Programm gibt |
+| Eingang mit TLS-Zertifikat für `seals.ppc.at`: nginx, Apache oder sedat | 9 | **vollständig** |
+| Dienst `seal-api` unter systemd, Signaturschlüssel, erster Mandant | 10 | **vollständig** (ab 0.2.0) |
 
-Alle Konfigurationsdateien liegen im Repository unter [`deploy/`](../deploy/README.md). Die Namen der Einstellungen in `/etc/seal/seal.env` (Abschnitt 8) sind ein **Entwurf** und werden mit `seal-api` endgültig festgelegt; diese Datei wird dann mit angepasst.
+Alle Konfigurationsdateien liegen im Repository unter [`deploy/`](../deploy/README.md). Die Einstellungen in `/etc/seal/seal.env` (Abschnitt 8) sind ab 0.2.0 festgelegt; `seal-api hilfe` zeigt sie mit ihren Standardwerten.
 
 ## Schreibweise
 
@@ -233,7 +233,7 @@ cargo build --locked --release --workspace
 
 `whoami` muss `sealsadmin` zeigen; alle weiteren Befehle müssen ohne Fehler durchlaufen, `cargo test` meldet am Ende `test result: ok`.
 
-> **Bis D1 entsteht dabei kein Programm**, nur die Bibliothek `seal-log` (`target/release/libseal_log.rlib`). Ein `target/release/seal-api` gibt es noch nicht; das ist richtig so. Alles, was `seal-api` installiert oder startet (Abschnitt 10), jetzt überspringen.
+Dabei entsteht das Programm `target/release/seal-api` (ab 0.2.0); es wird in Abschnitt 10 nach `/usr/local/bin` kopiert. `cargo test` braucht keine Datenbank; der Ablauftest mit PostgreSQL läuft nur, wenn `SEAL_TEST_DATENBANK` gesetzt ist (in der CI), sonst meldet er „übersprungen“ und zählt als bestanden.
 
 ## 8. Dienstbenutzer, Verzeichnisse, PostgreSQL, Konfiguration
 
@@ -256,21 +256,21 @@ sudo -u postgres createdb -O seal seal
 sudo -u seal psql -d seal -c 'select version();'
 ```
 
-Die letzte Zeile muss die PostgreSQL-Version ausgeben. Die Tabellen legt `seal-store` später selbst an.
+Die letzte Zeile muss die PostgreSQL-Version ausgeben. Die Tabellen legt `seal-api` beim ersten Start selbst an.
 
-Konfiguration [`deploy/seal.env`](../deploy/seal.env) (**Entwurf**, siehe oben):
+Konfiguration [`deploy/seal.env`](../deploy/seal.env):
 
 ```bash
 sudo install -m 640 -o root -g seal /opt/ppc-sealservice/deploy/seal.env /etc/seal/seal.env
 ```
 
-Geheimnisse (HMAC-Schlüssel der Mandanten, Zugang zur Signier-VM, S3-Zugang für WORM) kommen **nicht** in diese Datei, sondern werden mit D1 als systemd-Credentials abgelegt; die Signaturschlüssel selbst liegen nie auf diesem Server (siehe [architektur.md](architektur.md)).
+Geheimnisse kommen **nicht** in diese Datei: Die HMAC-Schlüssel der Mandanten liegen in der Datenbank (Abschnitt 10), die Signaturschlüssel der Checkpoints in `/etc/seal/signatur.key` (nur root, an den Dienst über systemd `LoadCredential` gereicht). Das ist eine Übergangslösung, bis die Signier-VM steht (siehe [architektur.md](architektur.md)).
 
 ## 9. Eingang: nginx, Apache oder sedat
 
-Von außen erreichbar (Port 80 und 443) ist genau **ein** Programm, der Eingang. Er hält das TLS-Zertifikat für `seals.ppc.at` und reicht Anfragen an `seal-api` weiter (ab D1, `127.0.0.1:8092`). Drei Varianten sind beschrieben; **nur eine davon einrichten**. Die Konfigurationsdateien liegen im Repository unter [`deploy/`](../deploy/README.md) und werden von dort kopiert (der Quellcode liegt seit Abschnitt 7 in `/opt/ppc-sealservice`).
+Von außen erreichbar (Port 80 und 443) ist genau **ein** Programm, der Eingang. Er hält das TLS-Zertifikat für `seals.ppc.at` und reicht Anfragen an `seal-api` weiter (`127.0.0.1:8092`, Abschnitt 10). Drei Varianten sind beschrieben; **nur eine davon einrichten**. Die Konfigurationsdateien liegen im Repository unter [`deploy/`](../deploy/README.md) und werden von dort kopiert (der Quellcode liegt seit Abschnitt 7 in `/opt/ppc-sealservice`).
 
-| Variante | Wann | Bis D1 (ohne `seal-api`) | Zertifikat |
+| Variante | Wann | Solange `seal-api` nicht läuft | Zertifikat |
 |---|---|---|---|
 | **9A nginx** | einfachste Einrichtung, mit Ratenbegrenzung | Platzhalterseite `200`, API `502` | certbot (webroot), automatisch, ohne Unterbrechung |
 | **9B Apache** | wenn Apache bevorzugt wird (keine Ratenbegrenzung je IP) | Platzhalterseite `200`, API `503` | certbot (webroot), automatisch, ohne Unterbrechung |
@@ -313,7 +313,7 @@ sudo certbot renew --dry-run
 systemctl list-timers certbot.timer --no-pager
 ```
 
-`nginx -t` muss „syntax is ok“ und „test is successful“ melden, `certbot renew --dry-run` „Congratulations, all simulated renewals succeeded“. Bis D1 antwortet `/v1/` mit `502`, weil `seal-api` noch fehlt; `/` zeigt die Platzhalterseite.
+`nginx -t` muss „syntax is ok“ und „test is successful“ melden, `certbot renew --dry-run` „Congratulations, all simulated renewals succeeded“. Bis `seal-api` läuft (Abschnitt 10), antwortet `/v1/` mit `502`; `/` zeigt die Startseite.
 
 ### 9B. Apache
 
@@ -341,7 +341,7 @@ sudo certbot renew --dry-run
 systemctl list-timers certbot.timer --no-pager
 ```
 
-`apache2ctl configtest` muss `Syntax OK` melden. Bis D1 antwortet `/v1/` mit `503`, weil `seal-api` noch fehlt.
+`apache2ctl configtest` muss `Syntax OK` melden. Bis `seal-api` läuft (Abschnitt 10), antwortet `/v1/` mit `503`.
 
 ### 9C. sedat
 
@@ -419,7 +419,7 @@ echo health | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock
 echo selftest | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock
 ```
 
-`--validate` meldet `Config OK (schema_version=1)`, `health` meldet `OK healthy`, `selftest` beginnt mit `OK selftest` und listet jede Prüfung mit `PASS`. Bis D1 meldet das Journal alle 10 s `upstream health: down` und `https://seals.ppc.at/` antwortet mit `503`; beides ist erwartet, solange `seal-api` fehlt.
+`--validate` meldet `Config OK (schema_version=1)`, `health` meldet `OK healthy`, `selftest` beginnt mit `OK selftest` und listet jede Prüfung mit `PASS`. Bis `seal-api` läuft (Abschnitt 10), meldet das Journal alle 10 s `upstream health: down` und `https://seals.ppc.at/` antwortet mit `503`; das ist bis dahin erwartet.
 
 Neue sedat-Version einspielen: [sedat docs/UPDATE.md](https://github.com/WPreier/sedat/blob/main/docs/UPDATE.md); Kurzform in [neustart.md](neustart.md).
 
@@ -431,35 +431,70 @@ PowerShell:
 Invoke-WebRequest https://seals.ppc.at/ -UseBasicParsing | Select-Object StatusCode
 ```
 
-Erwartet bei nginx und Apache: `200`. Bei sedat bis D1 eine Fehlermeldung mit `503`; wichtig ist dann nur, dass es **kein** Zertifikatsfehler ist.
+Erwartet bei nginx und Apache: `200`. Bei sedat `200`, sobald `seal-api` läuft; vorher eine Fehlermeldung mit `503`, wichtig ist dann nur, dass es **kein** Zertifikatsfehler ist.
 
-## 10. Dienst `seal-api` unter systemd (erst ab D1, jetzt überspringen)
+## 10. Dienst `seal-api` unter systemd
 
-> **⚠ Erst ab D1 – jetzt überspringen.** Das Programm `seal-api` gibt es noch nicht (Stand 0.1.14: nur die Bibliothek `seal-log`). `cargo build` erzeugt deshalb noch kein `target/release/seal-api`, und `systemctl start seal-api` scheitert. Diese Schritte erst ausführen, wenn eine Version im [CHANGELOG](../CHANGELOG.md) ausdrücklich „seal-api“ als Programm meldet.
+Voraussetzung: Abschnitte 7 (gebaut, `target/release/seal-api` vorhanden) und 8 (Benutzer `seal`, PostgreSQL, `/etc/seal/seal.env`). Bauen geschieht **als `sealsadmin` ohne `sudo`**; nur Kopieren und Dienstverwaltung brauchen `sudo`.
 
-Die Einheit [`deploy/systemd/seal-api.service`](../deploy/systemd/seal-api.service) (eigener Benutzer `seal`, nur Lesezugriff aufs System außer `/var/lib/seal`, Systemaufruf-Filter) kann schon jetzt angelegt werden. **Aktivieren erst, wenn es das Programm `seal-api` gibt**; vorher scheitert der Start.
-
-```bash
-sudo install -m 644 /opt/ppc-sealservice/deploy/systemd/seal-api.service /etc/systemd/system/seal-api.service
-sudo systemctl daemon-reload
-```
-
-Sobald `seal-api` existiert (neue Version in `main`). Bauen **als `sealsadmin` ohne `sudo`**, nur das Kopieren nach `/usr/local/bin` braucht `sudo`:
+Programm nach `/usr/local/bin` und prüfen:
 
 ```bash
 whoami
 cd /opt/ppc-sealservice
-git pull
-cargo build --locked --release --workspace
 sudo install -m 755 target/release/seal-api /usr/local/bin/seal-api
+seal-api version
+```
+
+`seal-api version` muss die Version aus dem [CHANGELOG](../CHANGELOG.md) zeigen (z. B. `seal-api 0.2.0`).
+
+**Signaturschlüssel** anlegen (nur einmal; eine vorhandene Datei **nie überschreiben**, sonst passen neue Checkpoints nicht mehr zu den veröffentlichten Schlüsseln):
+
+```bash
+sudo test -e /etc/seal/signatur.key && echo "Schlüssel schon vorhanden, NICHT neu erzeugen"
+sudo sh -c 'umask 077; test -e /etc/seal/signatur.key || /usr/local/bin/seal-api schluessel erzeugen > /etc/seal/signatur.key'
+sudo ls -l /etc/seal/signatur.key
+sudo seal-api schluessel zeigen
+```
+
+`ls -l` muss `-rw------- 1 root root` zeigen. `schluessel zeigen` gibt zwei Zeilen aus (Ed25519 und ML-DSA-65) mit den öffentlichen Prüfschlüsseln. Die Datei `/etc/seal/signatur.key` zusätzlich sicher außerhalb des Servers aufbewahren (z. B. verschlüsselt im Passwortmanager); ohne sie kann nach einem Plattenausfall niemand mehr mit demselben Schlüssel weitersignieren.
+
+Dienst einrichten und starten:
+
+```bash
+sudo install -m 644 /opt/ppc-sealservice/deploy/systemd/seal-api.service /etc/systemd/system/seal-api.service
+sudo systemctl daemon-reload
 sudo systemctl enable --now seal-api
+systemctl status seal-api --no-pager
 curl -fsS http://127.0.0.1:8092/v1/gesund
 ```
 
-Im Eingang ist nichts mehr einzuschalten: Die Konfigurationen aus `deploy/` leiten `/v1/`, `/log/`, `/siegel/` und `/schluessel/` schon an `seal-api` weiter.
+`systemctl status` muss `active (running)` zeigen, im Journal stehen `seal-api 0.2.0 lauscht auf 127.0.0.1:8092` und (beim ersten Start) `Checkpoint seals.ppc.at/log/2026: Größe 0`. `curl` antwortet mit `{"checkpoint":0,"datenbank":"ok",…,"status":"gesund",…}`.
 
-* **nginx, Apache:** sofort nach dem Start von `seal-api`.
-* **sedat:** nichts zu tun; sedat erkennt `seal-api` über die Gesundheitsprüfung binnen 10 s von selbst.
+Im Eingang ist nichts einzuschalten: Die Konfigurationen aus `deploy/` leiten `/v1/`, `/log/`, `/siegel/` und `/schluessel/` an `seal-api` weiter. nginx und Apache sofort; sedat erkennt `seal-api` über die Gesundheitsprüfung binnen 10 s von selbst (danach liefert auch `/` bei sedat `200`).
+
+**Ersten Mandanten** (Kunden) anlegen; für eigene Tests z. B. „PPC Test“:
+
+```bash
+sudo -u seal seal-api mandant anlegen "PPC Test"
+sudo -u seal seal-api mandant liste
+```
+
+Ausgegeben werden `PPC-Client` (Kennung) und `Schlüssel` (64 Zeichen hex). **Der Schlüssel wird nur dieses eine Mal angezeigt**; sicher an den Kunden geben. Ein verlorener Schlüssel lässt sich nicht wiederherstellen: dann den Mandanten sperren (`sudo -u seal seal-api mandant sperren KENNUNG`) und einen neuen anlegen.
+
+**Probelauf** auf dem Server (KENNUNG und SCHLUESSEL aus der Ausgabe oben einsetzen):
+
+```bash
+echo '{"hashes":["9dbe3cfc5af797f3516eb7c92f37fe507b83c13017aa9ddb57b9afe25a75a3a6"],"bezug":"Probelauf"}' > /tmp/rumpf.json
+seal-api kopf KENNUNG SCHLUESSEL POST /v1/hashes /tmp/rumpf.json > /tmp/kopf.txt
+curl -sS -H @/tmp/kopf.txt -H 'Content-Type: application/json' --data-binary @/tmp/rumpf.json https://seals.ppc.at/v1/hashes
+sleep 65
+seal-api kopf KENNUNG SCHLUESSEL GET /v1/nachweis/9dbe3cfc5af797f3516eb7c92f37fe507b83c13017aa9ddb57b9afe25a75a3a6 > /tmp/kopf.txt
+curl -sS -H @/tmp/kopf.txt https://seals.ppc.at/v1/nachweis/9dbe3cfc5af797f3516eb7c92f37fe507b83c13017aa9ddb57b9afe25a75a3a6
+curl -sS https://seals.ppc.at/log/checkpoint
+```
+
+Die erste Antwort enthält `"angenommen":[{…,"index":0,…}]`, die zweite (nach dem nächsten Checkpoint) `"format":"ppc-nachweis/1"` mit Einschlussbeweis und Checkpoint, die dritte den signierten Checkpoint mit zwei Zeilen, die mit `—` beginnen. Jede Anfrage braucht neue Köpfe (`seal-api kopf` erneut aufrufen): eine Nonce gilt nur einmal, die Zeit nur 2 Minuten. Wie ein Kunde dasselbe unter Windows mit PowerShell macht, steht in [api.md](api.md).
 
 ## 11. Abnahme
 
@@ -467,7 +502,7 @@ Alles grün, wenn diese Befehle das Erwartete zeigen (`EINGANG` durch `nginx`, `
 
 ```bash
 systemctl --failed --no-pager
-systemctl is-active ssh nftables fail2ban chrony postgresql EINGANG
+systemctl is-active ssh nftables fail2ban chrony postgresql EINGANG seal-api
 chronyc tracking | grep -E 'Leap status|System time'
 sudo -u seal psql -d seal -c 'select 1;'
 sudo certbot certificates
@@ -477,9 +512,9 @@ curl -sSI https://seals.ppc.at/ | head -1
 * `systemctl --failed`: „0 loaded units listed“.
 * `systemctl is-active`: jede Zeile `active`.
 * `certbot certificates`: `seals.ppc.at`, „VALID: … days“.
-* `curl`: `HTTP/2 200` (nginx, Apache) bzw. `HTTP/2 503` (sedat bis D1).
+* `curl`: `HTTP/2 200` (bei allen drei Eingängen, sobald `seal-api` läuft).
 * Zusätzlich je Eingang: nginx `sudo nginx -t`; Apache `sudo apache2ctl configtest`; sedat `echo selftest | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock`.
-* Ab D1 zusätzlich `systemctl is-active seal-api` = `active` und `curl -fsS https://seals.ppc.at/v1/gesund` ohne Fehler.
+* `seal-api`: `systemctl is-active seal-api` = `active`, `curl -fsS https://seals.ppc.at/v1/gesund` zeigt `"status":"gesund"`, `curl -fsS https://seals.ppc.at/log/checkpoint` zeigt einen Checkpoint mit zwei Signaturzeilen, `curl -fsS https://seals.ppc.at/schluessel/` dieselben Prüfschlüssel wie `sudo seal-api schluessel zeigen`.
 
 Was bei einem Fehler zu tun ist, steht in [fehlersuche.md](fehlersuche.md).
 
@@ -526,7 +561,16 @@ sudo systemctl daemon-reload
 sudo install -m 644 deploy/www/index.html /var/www/seals/index.html
 ```
 
-Bei sedat: `sudo install -m 640 -o root -g sedat deploy/sedat/sedat.toml /etc/sedat/sedat.toml`, dann neu laden wie in [neustart.md](neustart.md). Erst ab D1 (wenn es `seal-api` gibt): das neue Programm einspielen und den Dienst neu starten (Abschnitt 10); bis dahin überspringen. Zum Schluss die Abnahme aus Abschnitt 11.
+Bei sedat: `sudo install -m 640 -o root -g sedat deploy/sedat/sedat.toml /etc/sedat/sedat.toml`, dann neu laden wie in [neustart.md](neustart.md). Dann das neue Programm einspielen und `seal-api` neu starten (der Signaturschlüssel bleibt, wie er ist):
+
+```bash
+sudo install -m 755 target/release/seal-api /usr/local/bin/seal-api
+sudo systemctl restart seal-api
+seal-api version
+curl -fsS http://127.0.0.1:8092/v1/gesund
+```
+
+Läuft auf dem Server noch kein `seal-api` (Server vor 0.2.0), statt dieser vier Zeilen den ganzen Abschnitt 10 ausführen. Zum Schluss die Abnahme aus Abschnitt 11.
 
 ### Umstieg auf den Verwaltungsbenutzer `sealsadmin`
 

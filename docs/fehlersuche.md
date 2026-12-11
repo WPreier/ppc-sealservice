@@ -1,8 +1,8 @@
 # Fehlersuche
 
-Stand 0.1.14 (11.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Neu starten: [neustart.md](neustart.md).
+Stand 0.2.0 (11.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Neu starten: [neustart.md](neustart.md).
 
-Befehle auf dem Server sind Bash (als `sealsadmin`, mit `sudo`); Befehle auf dem Windows-PC sind PowerShell. **Bis D1** gibt es den Dienst `seal-api` noch nicht; Zeilen mit `seal-api` dann weglassen.
+Befehle auf dem Server sind Bash (als `sealsadmin`, mit `sudo`); Befehle auf dem Windows-PC sind PowerShell. Den Dienst `seal-api` gibt es ab Version 0.2.0; auf einem Server, auf dem er noch nicht eingerichtet ist (Abschnitt 10 der Installation), Zeilen mit `seal-api` weglassen.
 
 ## Vorgehen in drei Schritten
 
@@ -78,7 +78,7 @@ Letzte Sicherheitsereignisse von sedat lesbar:
 sudo tail -n 20 /var/lib/sedat/audit.jsonl
 ```
 
-Mehr Ausgaben: bei `seal-api` (ab D1) in `/etc/seal/seal.env` `RUST_LOG=debug` setzen und `sudo systemctl restart seal-api`; bei sedat in `/etc/sedat/sedat.toml` unter `[logging]` `level = "debug"` setzen und neu laden (`echo reload | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock`). Nach der Suche jeweils wieder auf `info` zurückstellen.
+Mehr Ausgaben: bei `seal-api` in `/etc/seal/seal.env` `RUST_LOG=debug` setzen und `sudo systemctl restart seal-api`; bei sedat in `/etc/sedat/sedat.toml` unter `[logging]` `level = "debug"` setzen und neu laden (`echo reload | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock`). Nach der Suche jeweils wieder auf `info` zurückstellen.
 
 ## Typische Fehler
 
@@ -107,7 +107,7 @@ sudo nft list ruleset
 | `ss` zeigt Port 80/443 von einem unbekannten Programm | Name steht in der Spalte `users:`; das Programm abschalten oder entfernen. |
 | Zeitüberschreitung von außen, lokal geht `curl -k https://127.0.0.1/` | Firewall: Port 80/443 fehlt in `/etc/nftables.conf` oder in der Firewall des VM-Anbieters. |
 | `Resolve-DnsName` liefert falsche oder keine Adresse | DNS-Eintrag `seals.ppc.at` beim Domain-Anbieter korrigieren. |
-| `502 Bad Gateway` (nginx, Apache) oder `503 … all upstreams down` (sedat), ab D1 | Der Eingang läuft, `seal-api` nicht. Abschnitt „`seal-api` startet nicht“. Bis D1 ist `503` bei sedat normal. |
+| `502 Bad Gateway` (nginx, Apache) oder `503 … all upstreams down` (sedat) | Der Eingang läuft, `seal-api` nicht. Abschnitt „`seal-api` startet nicht“. |
 | `504 Gateway Time-out` | `seal-api` antwortet zu langsam; meist hängt die Datenbank. PostgreSQL prüfen. |
 
 ### nginx
@@ -123,7 +123,7 @@ sudo tail -n 50 /var/log/nginx/error.log
 | `nginx -t` meldet Fehler | Zeile laut Meldung in `/etc/nginx/sites-available/seals.ppc.at` korrigieren, dann `sudo systemctl reload nginx`. Zum Vergleich: [`deploy/nginx/seals.ppc.at`](../deploy/nginx/seals.ppc.at). |
 | `bind() to 0.0.0.0:80 failed (98: Address already in use)` | Anderer Eingang läuft noch (siehe oben). |
 | `403 Forbidden` auf `/` | `/var/www/seals/index.html` fehlt: `sudo install -m 644 /opt/ppc-sealservice/deploy/www/index.html /var/www/seals/index.html`. |
-| `connect() failed (111: Connection refused) while connecting to upstream` | `seal-api` läuft nicht oder lauscht nicht auf `127.0.0.1:8092`. Bis D1 erwartet. |
+| `connect() failed (111: Connection refused) while connecting to upstream` | `seal-api` läuft nicht oder lauscht nicht auf `127.0.0.1:8092`: `systemctl status seal-api`, `sudo ss -tlnp \| grep 8092`. |
 | `cannot load certificate "/etc/letsencrypt/live/seals.ppc.at/fullchain.pem"` | Zertifikat fehlt; nginx startet erst danach. Zertifikat holen wie in [installation.md](installation.md), Abschnitt 9A (nginx vorher stoppen). |
 | `unknown directive "http2"` | nginx älter als 1.25.1 (nicht Debian 13). Zeile `http2 on;` löschen und `listen 443 ssl http2;` schreiben. |
 | Kunde bekommt `429 Too Many Requests` | Ratenbegrenzung (20/s je IP, Spitze 40). Bei berechtigtem Bedarf `rate=` in `limit_req_zone` erhöhen, `sudo nginx -t`, `sudo systemctl reload nginx`. |
@@ -148,7 +148,7 @@ sudo tail -n 50 /var/log/apache2/seals-error.log
 | Statt der Platzhalterseite erscheint „Apache2 Debian Default Page“ | Standardseite noch aktiv: `sudo a2dissite 000-default`, `sudo a2ensite seals.ppc.at`, `sudo systemctl reload apache2`. |
 | `AH00072: make_sock: could not bind to address [::]:80` | Anderer Eingang läuft noch (siehe oben). |
 | `AH00558: Could not reliably determine the server's fully qualified domain name` | Nur ein Hinweis. Abstellen mit `echo "ServerName seals.ppc.at" \| sudo tee /etc/apache2/conf-available/servername.conf`, `sudo a2enconf servername`, `sudo systemctl reload apache2`. |
-| `503 Service Unavailable` mit `AH01114: failed to make connection to backend` | `seal-api` läuft nicht (ab D1). |
+| `503 Service Unavailable` mit `AH01114: failed to make connection to backend` | `seal-api` läuft nicht: `systemctl status seal-api`. |
 | `SSLCertificateFile: file '/etc/letsencrypt/live/seals.ppc.at/fullchain.pem' does not exist` | Zertifikat fehlt; Apache startet erst danach. `sudo systemctl stop apache2`, Zertifikat holen wie in [installation.md](installation.md), Abschnitt 9B, dann `sudo systemctl start apache2`. |
 | `Protocols h2` ohne Wirkung, nur HTTP/1.1 | `sudo a2enmod http2`; mit `mpm_prefork` (z. B. nach Installation von PHP) gibt es kein HTTP/2: `sudo a2dismod mpm_prefork`, `sudo a2enmod mpm_event`. |
 
@@ -179,7 +179,7 @@ Die Befehle am Verwaltungs-Socket: `health` (lebt der Prozess), `ready` (bereit,
 | `socat: … No such file or directory` | sedat läuft nicht, oder `admin_socket` in der Konfiguration zeigt woandershin. |
 | `selftest` meldet `FAIL restart_required` | Eine Änderung braucht einen Neustart statt Reload: `sudo systemctl restart sedat` (siehe [neustart.md](neustart.md)). |
 | `ready` meldet `ERR not_ready` | Die laufende Konfiguration weicht vom Start ab; Neustart. |
-| `upstream health: down` im Journal, Antwort `503 all upstreams down` | `seal-api` läuft nicht oder `/v1/gesund` antwortet nicht mit 2xx. Bis D1 erwartet. Ab D1: `curl -fsS http://127.0.0.1:8092/v1/gesund`. |
+| `upstream health: down` im Journal, Antwort `503 all upstreams down` | `seal-api` läuft nicht oder `/v1/gesund` antwortet nicht mit 2xx (z. B. `503`, weil die Datenbank nicht erreichbar ist): `curl -sS http://127.0.0.1:8092/v1/gesund`. |
 | Kunde bekommt `429 Too Many Requests` | Ratenbegrenzung greift (100/s je IP, Route 20/s). Bei berechtigtem Bedarf `rate_limit_per_ip` in der Konfiguration erhöhen und neu laden. |
 | Kunde bekommt keine Antwort mehr, `bans` listet seine IP | Gesperrt nach wiederholten Verstößen (10 min, verlängert sich bei weiteren Anfragen). Aufheben: `echo "unban IP-ADRESSE" \| sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock`. |
 | Prozess wird von systemd beendet, `status=9/KILL` oder `oom-kill` | Speichergrenze `MemoryMax=512M` der Einheit erreicht. `max_connections` senken oder Grenze anheben (Formel in [sedat docs/OPERATIONS.md](https://github.com/WPreier/sedat/blob/main/docs/OPERATIONS.md)). |
@@ -208,26 +208,49 @@ Häufige Ursachen und Lösungen:
 * **sedat liefert nach der Erneuerung noch das alte Zertifikat:** Hook von Hand ausführen und neu laden: `sudo /usr/local/bin/sedat-zertifikat`, dann `echo reload | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock`. Die Antwort enthält `tls=swapped`.
 * **sedat startet nach einer Erneuerung nicht mehr:** certbot hat sedat gestoppt, aber der Start scheiterte. `sudo systemctl start sedat` und das Journal lesen.
 
-### `seal-api` startet nicht (erst ab D1)
-
-Bis D1 gibt es `seal-api` nicht; `Unit seal-api.service could not be found`, ein fehlendes `target/release/seal-api` oder `cannot stat 'target/release/seal-api'` sind dann normal und kein Fehler.
+### `seal-api` startet nicht
 
 ```bash
 systemctl status seal-api --no-pager -l
 journalctl -u seal-api -n 100 --no-pager
 ls -l /usr/local/bin/seal-api /etc/seal/seal.env
+sudo ls -l /etc/seal/signatur.key
+seal-api version
 sudo -u seal test -w /var/lib/seal && echo schreibbar
 ```
+
+`Unit seal-api.service could not be found` heißt: Abschnitt 10 der [Installation](installation.md) wurde noch nicht ausgeführt.
 
 | Befund | Lösung |
 |---|---|
 | `status=203/EXEC` | Programm fehlt oder ist nicht ausführbar: neu bauen und `sudo install -m 755 target/release/seal-api /usr/local/bin/seal-api`. |
 | `Failed to load environment files` | `/etc/seal/seal.env` fehlt oder hat falsche Rechte: `sudo chown root:seal /etc/seal/seal.env`, `sudo chmod 640 /etc/seal/seal.env`. |
 | `Permission denied` beim Schreiben | Rechte am Datenverzeichnis: `sudo chown -R seal:seal /var/lib/seal`. |
-| `Address already in use` | Port 8092 belegt: `sudo ss -tlnp \| grep 8092`. |
-| Fehler zur Datenbank (`connection refused`, `role "seal" does not exist`) | Siehe PostgreSQL. |
+| `Address already in use` oder `Adresse 127.0.0.1:8092 nicht verfügbar` | Port 8092 belegt: `sudo ss -tlnp \| grep 8092`. Läuft `seal-api` schon von Hand (z. B. in einer anderen SSH-Sitzung), dort beenden. Es darf nur **ein** `seal-api` je Datenbank laufen. |
+| `Schlüsseldatei … nicht lesbar` | `/etc/seal/signatur.key` fehlt: anlegen wie in [installation.md](installation.md), Abschnitt 10. **Nur beim allerersten Einrichten** neu erzeugen; gab es schon eine, die Sicherung zurückspielen (`sudo install -m 600 -o root -g root SICHERUNG /etc/seal/signatur.key`), sonst passen die neuen Checkpoints nicht zu den veröffentlichten Schlüsseln. |
+| `status=243/CREDENTIALS` | systemd kann `/etc/seal/signatur.key` für `LoadCredential` nicht lesen (fehlt oder ist ein Verzeichnis). Wie in der Zeile davor. |
+| `Schlüsseldatei …: unbekannte Zeile` oder `nicht 32 Bytes` | Datei beschädigt oder von Hand geändert: Sicherung zurückspielen. |
+| `Checkpoint …/… passt nicht zu den Einträgen. Nicht starten, Fehlersuche!` | Die Datenbank wurde an `seal-api` vorbei verändert oder aus einer unpassenden Sicherung zurückgespielt. **Nicht** die Tabellen leeren und nichts löschen; Dienst gestoppt lassen, `journalctl -u seal-api -n 100` und eine Diagnose (Abschnitt „Diagnose sammeln“) an Wolfgang Preier. |
+| `Log …: Lücke vor Index …` | Wie in der Zeile davor. |
+| `Datenbank: …` (`connection refused`, `No such file or directory`, `role "seal" does not exist`, `Peer authentication failed`) | Siehe PostgreSQL. `SEAL_DATENBANK` in `/etc/seal/seal.env` muss `postgresql://seal@/seal?host=/run/postgresql` sein. |
 | `start request repeated too quickly` | Dienst ist mehrmals abgestürzt. Ursache im Log suchen, dann `sudo systemctl reset-failed seal-api` und `sudo systemctl start seal-api`. |
 | Startet, stürzt aber mit `SIGSYS` ab | Ein Systemaufruf wird von `SystemCallFilter` in der Einheit blockiert. Zur Probe die Zeile auskommentieren, `sudo systemctl daemon-reload`, neu starten und den Fall melden. |
+
+### Kunden bekommen Fehler von der API
+
+Die Antwort enthält immer `{"fehler": "…"}` mit dem Grund. Auf dem Server zeigt `journalctl -u seal-api -n 50 --no-pager` jede angenommene Einreichung (`… neue Hashes von NAME`) und jeden Checkpoint.
+
+| Antwort | Ursache und Lösung |
+|---|---|
+| `401` `Kopf PPC-… fehlt` | Anmeldung fehlt; Köpfe siehe [api.md](api.md), „Anmeldung“. |
+| `401` `PPC-Zeit außerhalb des Zeitfensters` | Uhr des Kunden oder des Servers weicht mehr als 120 s ab (Abschnitt „Uhr geht falsch“). |
+| `401` `PPC-Nonce schon verwendet` | Dieselben Köpfe zweimal gesendet; für jede Anfrage neue Köpfe bilden (mit `seal-api kopf` erneut aufrufen). |
+| `401` `Anmeldung abgelehnt` | Kennung unbekannt, Mandant gesperrt (`sudo -u seal seal-api mandant liste`, Spalte AKTIV) oder Signatur falsch (falscher Schlüssel, Rumpf nach dem Signieren verändert, Pfad anders geschrieben). |
+| `400` | Rumpf ist kein gültiges JSON oder ein Hash hat nicht genau 64 Hex-Zeichen. |
+| `413` | Mehr als 1000 Hashes in einer Anfrage; aufteilen. |
+| `425` `noch in keinem Checkpoint` | Normal direkt nach dem Einreichen; nach `Retry-After` Sekunden (höchstens `SEAL_TAKT`, Standard 60) erneut fragen. Bleibt es dabei, im Journal nach `Checkpoint:`-Fehlern suchen. |
+| `429` | Mehr als 10 Anfragen je Sekunde und Mandant (Spitze 50), oder bei nginx/sedat die Grenze je IP; mehrere Hashes in einer Anfrage bündeln. |
+| `503` `vorübergehend nicht verfügbar` | Datenbank nicht erreichbar; Journal zeigt `Datenbank: …`. Siehe PostgreSQL. |
 
 ### PostgreSQL
 
@@ -273,7 +296,7 @@ timedatectl
 | große Abweichung nach dem Start | Einmalig sofort stellen: `sudo chronyc makestep`. |
 | `NTP service: inactive` in `timedatectl` | chrony läuft nicht: `sudo systemctl enable --now chrony`. |
 
-Ab D1 gilt: Bei mehr als einer Sekunde Abweichung keine Checkpoints oder Siegel erzeugen lassen, bis die Uhr stimmt.
+`seal-api` nimmt Anfragen nur an, wenn die Uhr des Kunden höchstens 120 s von der des Servers abweicht; sonst `401` mit „PPC-Zeit außerhalb des Zeitfensters“. Bei mehr als einer Sekunde Abweichung des Servers die Uhr richten; für die Tagessiegel (D1, zweiter Teil) ist das Pflicht.
 
 ### Updates hängen oder fehlen
 
@@ -307,7 +330,7 @@ cargo test --locked --workspace
 | `cargo` gefunden, aber Version unter 1.88, Pfad `/usr/bin/cargo` | Das ältere Rust aus Debian (`apt install cargo`) wird benutzt. Entfernen mit `sudo apt purge cargo rustc` oder `~/.cargo/bin` vor `/usr/bin` laden (`source "$HOME/.cargo/env"`). |
 | `requires rustc 1.88` oder neuer | `rustup update stable`. |
 | `Permission denied` in `target/` (z. B. `libseal_log.rlib`) | Es wurde einmal als root oder mit `sudo cargo …` gebaut; die Dateien gehören jetzt root. Besitz zurückgeben: `sudo chown -R sealsadmin:sealsadmin /opt/ppc-sealservice`, dann als `sealsadmin` ohne `sudo` neu bauen. |
-| `cannot stat 'target/release/seal-api'` | Bis D1 richtig: es gibt noch kein Programm `seal-api`, nur die Bibliothek. Schritt überspringen. |
+| `cannot stat 'target/release/seal-api'` | Der Stand ist älter als 0.2.0 (`git describe --tags`) oder `cargo build --locked --release --workspace` ist nicht durchgelaufen. Neuen Stand holen und bauen. |
 | `the lock file needs to be updated but --locked was passed` | Lokale Änderungen an `Cargo.toml`: `git status`, mit `git checkout -- .` verwerfen. |
 | `linker cc not found` | `sudo apt install -y build-essential`. |
 | `ci/version.sh` meldet `FEHLER` | Versionsnummern in Cargo.toml, Cargo.lock, CHANGELOG und README stimmen nicht überein; siehe [versionierung.md](versionierung.md). Auf dem Server nichts ändern, sondern einen sauberen Stand holen (`git checkout main`, `git pull`). |

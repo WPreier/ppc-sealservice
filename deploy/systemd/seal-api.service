@@ -1,4 +1,6 @@
-# Dienst seal-api (ab D1). Ziel: /etc/systemd/system/seal-api.service
+# Dienst seal-api (ab 0.2.0). Ziel: /etc/systemd/system/seal-api.service
+# Voraussetzungen: /usr/local/bin/seal-api, /etc/seal/seal.env, /etc/seal/signatur.key (root, 0600),
+# PostgreSQL mit Benutzer und Datenbank seal (docs/installation.md, Abschnitte 8 und 10).
 [Unit]
 Description=PPC-Seal API (seals.ppc.at)
 Documentation=https://github.com/WPreier/ppc-sealservice
@@ -11,6 +13,9 @@ Type=simple
 User=seal
 Group=seal
 EnvironmentFile=/etc/seal/seal.env
+# Signaturschlüssel: systemd liest die Datei als root und reicht sie nur an diesen Dienst weiter
+# ($CREDENTIALS_DIRECTORY/signatur); der Benutzer seal braucht kein Leserecht auf /etc/seal/signatur.key.
+LoadCredential=signatur:/etc/seal/signatur.key
 ExecStart=/usr/local/bin/seal-api
 Restart=on-failure
 RestartSec=5s

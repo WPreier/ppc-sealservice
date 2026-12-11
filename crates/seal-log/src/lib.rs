@@ -5,9 +5,11 @@
 //! * [`kacheln`]: Pfade und Inhalte der Kacheln nach C2SP tlog-tiles
 //!   (Höhe 8, Breite 256), damit fremde Werkzeuge und Zeugen das Log lesen können.
 //! * [`checkpoint`]: Text des Checkpoints nach C2SP tlog-checkpoint.
+//! * [`baum`]: wachsender Baum für den Betrieb (Beweise in `O(log² n)`, Kacheln als Ausschnitt).
 //!
 //! Das Crate rechnet nur; Speicher, Signatur und Netz liegen in anderen Crates.
 
+pub mod baum;
 pub mod checkpoint;
 pub mod kacheln;
 pub mod merkle;

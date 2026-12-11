@@ -30,7 +30,7 @@ domains = ["seals.ppc.at"]
 dns_provider = "file"
 dns_file = "/var/lib/sedat/acme-dns-challenge.txt"
 
-# Alles für seals.ppc.at geht an seal-api (ab D1). Bis dahin antwortet sedat mit 502.
+# Alles für seals.ppc.at geht an seal-api (auch die Startseite). Läuft seal-api nicht, antwortet sedat mit 503.
 [[routes.hosts]]
 host = "seals.ppc.at"
 [[routes.hosts.paths]]

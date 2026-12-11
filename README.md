@@ -1,6 +1,6 @@
 # PPC-Seal (ppc-sealservice)
 
-**Version 0.1.14 · Dienst `seals.ppc.at` · Apache-2.0 (Code und Dokumentation)**
+**Version 0.2.0 · Dienst `seals.ppc.at` · Apache-2.0 (Code und Dokumentation)**
 
 **Server einrichten:** [Installation](docs/installation.md) · [Neustart](docs/neustart.md) · [Fehlersuche](docs/fehlersuche.md) · [Konfigurationsdateien](deploy/README.md)
 
@@ -12,7 +12,7 @@ Hersteller: **Wolfgang Preier**, Penguin Power Communication (PPC), Sportplatzga
 
 | Teil | Inhalt | Stand |
 |---|---|---|
-| D1 Kern | Log (`seal-log`), Speicher, API `POST /v1/hashes`, `GET /v1/nachweis/{hash}`, Mandanten | **begonnen:** `seal-log` (Merkle-Baum RFC 9162, Beweise, Kacheln C2SP tlog-tiles, Checkpoint) |
+| D1 Kern | Log (`seal-log`), Speicher, API `POST /v1/hashes`, `GET /v1/nachweis/{hash}`, Mandanten, Tagessiegel | **erster Teil fertig (0.2.0):** Programm `seal-api` mit API v1, Mandanten mit HMAC, Speicher in PostgreSQL, öffentliches Log (Kacheln C2SP tlog-tiles), Checkpoints mit Ed25519 + ML-DSA-65, Nachweise. **Offen:** Tagessiegel mit qualifiziertem Zeitstempel, WORM, Signier-VM |
 | D2 Prüfen | `seal-verify` und Testvektoren | offen |
 | D3 Freie Anker | Sigstore Rekor, OpenTimestamps | offen |
 | D4 Betrieb | VM, Überwachung, Statusseite, Zeugen | offen |
@@ -22,7 +22,8 @@ Hersteller: **Wolfgang Preier**, Penguin Power Communication (PPC), Sportplatzga
 
 | Crate | Pfad | Zweck |
 |---|---|---|
-| `seal-log` | `crates/seal-log` | Merkle-Baum, Einschluss- und Konsistenzbeweise, Kachelpfade und -inhalte, Checkpoint-Text |
+| `seal-log` | `crates/seal-log` | Merkle-Baum, Einschluss- und Konsistenzbeweise, Kachelpfade und -inhalte, Checkpoint-Text, wachsender Baum für den Betrieb |
+| `seal-api` | `crates/seal-api` | Programm `seal-api` (Dienst und Verwaltungsbefehle, `seal-api hilfe`): API v1, Anmeldung, PostgreSQL, öffentliches Log, signierte Checkpoints |
 
 Wiederverwendet aus [PPCShop](https://github.com/WPreier/PPCShop) (über Git mit fester Version, sobald gebraucht): `ppc-siegel`, `ppc-signer`, `ppc-zeitstempel`, `ppc-worm`.
 
@@ -34,7 +35,7 @@ Wer einen Server für `seals.ppc.at` aufsetzt, liest in dieser Reihenfolge:
 
 | Schritt | Dokument | Inhalt |
 |---|---|---|
-| 1 | [docs/installation.md](docs/installation.md) | **Installation** ab frischem Debian 13 (nur Grundsystem) bis lauffähig: Benutzer, SSH, Firewall, Zeit, Updates, Rust, Bauen, PostgreSQL, Eingang wahlweise nginx, Apache oder sedat, Dienst `seal-api`, Abnahme, neue Version einspielen |
+| 1 | [docs/installation.md](docs/installation.md) | **Installation** ab frischem Debian 13 (nur Grundsystem) bis lauffähig: Benutzer, SSH, Firewall, Zeit, Updates, Rust, Bauen, PostgreSQL, Eingang wahlweise nginx, Apache oder sedat, Dienst `seal-api` mit Signaturschlüssel und erstem Mandanten, Abnahme, neue Version einspielen |
 | 2 | [deploy/README.md](deploy/README.md) | **Konfigurationsdateien** für den Server und wohin sie gehören |
 | 3 | [docs/neustart.md](docs/neustart.md) | **Neustart** von Diensten und Server, sedat aktualisieren, Prüfung danach |
 | 4 | [docs/fehlersuche.md](docs/fehlersuche.md) | **Fehlersuche**: Schnellprüfung, Logs, typische Fehler je Dienst, Diagnose sammeln |
@@ -45,13 +46,13 @@ Konfigurationsdateien im Einzelnen:
 * [deploy/nginx/seals.ppc.at](deploy/nginx/seals.ppc.at): nginx (Eingang Variante A)
 * [deploy/apache/seals.ppc.at.conf](deploy/apache/seals.ppc.at.conf): Apache (Eingang Variante B)
 * [deploy/sedat/sedat.toml](deploy/sedat/sedat.toml), [deploy/sedat/sedat-zertifikat](deploy/sedat/sedat-zertifikat), [deploy/sedat/override.conf](deploy/sedat/override.conf): [sedat](https://github.com/WPreier/sedat) (Eingang Variante C)
-* [deploy/systemd/seal-api.service](deploy/systemd/seal-api.service), [deploy/seal.env](deploy/seal.env): Dienst `seal-api` (ab D1)
-* [deploy/www/index.html](deploy/www/index.html): Platzhalterseite
+* [deploy/systemd/seal-api.service](deploy/systemd/seal-api.service), [deploy/seal.env](deploy/seal.env): Dienst `seal-api`
+* [deploy/www/index.html](deploy/www/index.html): Startseite
 
 ### Aufbau und Schnittstellen
 
 * [docs/architektur.md](docs/architektur.md): Aufbau, Datenfluss, Vertrauensmodell
-* [docs/api.md](docs/api.md): Schnittstelle v1 (Entwurf)
+* [docs/api.md](docs/api.md): Schnittstelle v1 mit Anmeldung und Beispielen (PowerShell, Bash)
 * [docs/log-format.md](docs/log-format.md): Log, Kacheln, Checkpoints, Siegel, Nachweis
 
 ### Entwicklung, Versionen, Sicherheit

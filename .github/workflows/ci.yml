@@ -17,6 +17,19 @@ jobs:
   pruefen:
     name: Format, Clippy, Tests
     runs-on: ubuntu-24.04
+    # PostgreSQL für den Ablauftest von seal-api (dienst::tests::ablauf_mit_datenbank)
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: seal
+          POSTGRES_PASSWORD: seal
+          POSTGRES_DB: sealtest
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U seal" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      SEAL_TEST_DATENBANK: postgresql://seal:seal@localhost:5432/sealtest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

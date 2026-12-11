@@ -1,10 +1,10 @@
 # Neustart
 
-Stand 0.1.13 (10.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Bei Problemen: [fehlersuche.md](fehlersuche.md).
+Stand 0.2.0 (11.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Bei Problemen: [fehlersuche.md](fehlersuche.md).
 
 Befehle auf dem Server sind Bash (als `sealsadmin`, mit `sudo`); Befehle auf dem Windows-PC sind PowerShell. `sealsadmin` ist der Verwaltungsbenutzer aus [installation.md](installation.md).
 
-**Bis D1:** Den Dienst `seal-api` gibt es noch nicht. Alle Zeilen mit `seal-api` gelten erst, wenn er installiert ist; vorher weglassen.
+**Dienst `seal-api`:** ab Version 0.2.0 (siehe [installation.md](installation.md), Abschnitt 10). Auf einem Server, auf dem er noch nicht eingerichtet ist, die Zeilen mit `seal-api` weglassen.
 
 **Eingang:** Auf dem Server läuft genau einer von `nginx`, `apache2` oder `sedat` (siehe [installation.md](installation.md), Abschnitt 9). Welcher es ist, zeigt:
 
@@ -43,18 +43,20 @@ sudo needrestart -r l
 
 Gibt es `/run/reboot-required` nicht und meldet `needrestart` keine veralteten Kernel, reicht der Neustart einzelner Dienste.
 
-**Zeitpunkt:** Nicht zwischen 02:00 und 03:30 (Wiener Zeit) neu starten; um 02:30 entsteht das Tagessiegel (ab D1). Ein Neustart dauert bei einer VM üblicherweise unter einer Minute; Kunden sehen in dieser Zeit Fehler und wiederholen ihre Anfragen.
+**Zeitpunkt:** Nicht zwischen 02:00 und 03:30 (Wiener Zeit) neu starten; um 02:30 entsteht künftig das Tagessiegel (D1, zweiter Teil). Ein Neustart dauert bei einer VM üblicherweise unter einer Minute; Kunden sehen in dieser Zeit Fehler und wiederholen ihre Anfragen.
 
 ## 1. Einzelne Dienste neu starten
 
-### seal-api (erst ab D1, jetzt überspringen)
-
-Gibt es erst, wenn `seal-api` installiert ist (siehe [installation.md](installation.md), Abschnitt 10).
+### seal-api
 
 ```bash
 sudo systemctl restart seal-api
 systemctl is-active seal-api
+curl -fsS http://127.0.0.1:8092/v1/gesund
+journalctl -u seal-api -n 5 --no-pager
 ```
+
+`active`, `"status":"gesund"`, im Journal `lauscht auf 127.0.0.1:8092`. Beim Start lädt `seal-api` alle Einträge aus der Datenbank und prüft sie gegen den letzten Checkpoint; das dauert bei großen Logs einige Sekunden. Eingereichte Hashes gehen bei einem Neustart nicht verloren (sie stehen in der Datenbank, bevor `202` zurückgeht).
 
 ### Eingang: nginx
 
@@ -215,8 +217,8 @@ Erwartet:
 | `chronyc tracking` | „Leap status: Normal“, „System time“ im Millisekundenbereich |
 | `nft list ruleset` | beginnt mit `table inet filter` |
 | `psql` | eine Zeile mit `1` |
-| `curl … /` | nginx und Apache: `HTTP/2 200`; sedat bis D1: `HTTP/2 503` |
-| `curl … /v1/gesund` (ab D1) | Antwort ohne Fehler |
+| `curl … /` | `HTTP/2 200` (sedat: `503`, wenn `seal-api` nicht läuft) |
+| `curl … /v1/gesund` | `"status":"gesund"` |
 | `df -h` | unter 80 % belegt |
 | `journalctl -b -p err` | keine neuen Fehler seit dem Start (einzelne Meldungen von Hardware-Treibern einer VM sind meist harmlos) |
 
@@ -236,6 +238,6 @@ Vom Windows-PC (PowerShell), um zu sehen, was Kunden sehen:
 Invoke-WebRequest https://seals.ppc.at/ -UseBasicParsing | Select-Object StatusCode
 ```
 
-Erwartet: `200` (bei sedat bis D1 eine Fehlermeldung mit `503`, aber kein Zertifikatsfehler). Ab D1 zusätzlich `https://seals.ppc.at/v1/gesund`.
+Erwartet: `200`. Zusätzlich `Invoke-RestMethod https://seals.ppc.at/v1/gesund` mit `status` = `gesund`.
 
 Weicht etwas ab: [fehlersuche.md](fehlersuche.md).
