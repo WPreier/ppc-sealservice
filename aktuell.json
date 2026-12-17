@@ -1,9 +1,9 @@
 {
   "format": "ppc-sicherheitsbericht/1",
   "produkt": "ppc-sealservice",
-  "version": "0.2.2",
-  "commit": "e85ba71d115373702fb635ef84ffeb64e46d95e9",
-  "erstellt": "2026-12-17T23:03:50Z",
+  "version": "0.2.3",
+  "commit": "bee0b3c103a956e4bb996b9985982cdf554662fb",
+  "erstellt": "2026-12-17T23:07:03Z",
   "ampel": "GRÜN",
   "werkzeuge": {
     "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
