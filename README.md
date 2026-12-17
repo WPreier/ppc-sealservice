@@ -1,6 +1,6 @@
 # PPC-Seal (ppc-sealservice)
 
-**Version 0.2.1 · Dienst `seals.ppc.at` · Apache-2.0 (Code und Dokumentation)**
+**Version 0.2.2 · Dienst `seals.ppc.at` · Apache-2.0 (Code und Dokumentation)**
 
 **Server einrichten:** [Installation](docs/installation.md) · [Neustart](docs/neustart.md) · [Fehlersuche](docs/fehlersuche.md) · [Konfigurationsdateien](deploy/README.md)
 
@@ -16,7 +16,7 @@ Hersteller: **Wolfgang Preier**, Penguin Power Communication (PPC), Sportplatzga
 | D2 Prüfen | `seal-verify` und Testvektoren | offen |
 | D3 Freie Anker | Sigstore Rekor, OpenTimestamps | offen |
 | D4 Betrieb | VM, Überwachung, Statusseite, Zeugen | offen |
-| D5 Angebot | Portal (Anmeldung, Login mit Passkey, Support, Kontobereich, CRA-Dokumente), Preise, Abrechnung über PPCShop | **Plan fertig (0.2.1):** [docs/portal-plan.md](docs/portal-plan.md), Umsetzung in 7 Stufen |
+| D5 Angebot | Portal (Anmeldung, Login mit Passkey, Support, Kontobereich, CRA-Dokumente), Preise, Abrechnung über PPCShop | **Plan fertig (0.2.2):** [docs/portal-plan.md](docs/portal-plan.md), Umsetzung in 7 Stufen |
 
 ## Aufbau
 
@@ -55,6 +55,7 @@ Konfigurationsdateien im Einzelnen:
 * [docs/api.md](docs/api.md): Schnittstelle v1 mit Anmeldung und Beispielen (PowerShell, Bash)
 * [docs/log-format.md](docs/log-format.md): Log, Kacheln, Checkpoints, Siegel, Nachweis
 * [docs/portal-plan.md](docs/portal-plan.md): Plan für das öffentliche Portal (Anmeldung, Login, Support, Kontobereich, CRA-Dokumente), Rechtliches, Stufen, Tests
+* [portal/assets/ppc-logo.svg](portal/assets/ppc-logo.svg), [ppc-logo-dunkel.svg](portal/assets/ppc-logo-dunkel.svg): PPC-Logo als Vektor (hell, dunkel), dazu PNG mit transparentem Hintergrund
 
 ### Entwicklung, Versionen, Sicherheit
 

@@ -2,6 +2,14 @@
 
 Jede Änderung bekommt eine neue Versionsnummer (siehe [docs/versionierung.md](docs/versionierung.md)) und hier einen Eintrag mit Wer, Was und Wann.
 
+## [0.2.2] (18.12.2026)
+
+Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Antworten 18.12.2026, 00:00 auf die offenen Fragen F1–F6 und die Hinweise im Plan 0.2.1; Wunsch: Logo als SVG). Was: Doku (Plan), Logo.
+
+* `docs/portal-plan.md` nach Wolfgangs Entscheidungen: Kontingent kumulativ (100 zum Start, 10 je Monat ohne Obergrenze, Prüfung in `seal-api`, ganze Anfrage oder nichts), nur Entwickler in beruflicher Tätigkeit, Anmeldung weltweit, Identitätsnachweis nur behördlich prüfbar (EU-UID über VIES, Handels-/Firmenregister, Gewerberegister, LEI, andere Behörde mit Link; Liste der Prüfstellen in `portal/register.toml`), kein Foto, keine Ausweiskopie, Domain/DNS/Repository kein Nachweis; Mails über M-Con mit Absender `sealservice@ppc.at` (eigener Client, HMAC v2, Idempotency-Key); Seda, sedat und M-Con laufen bereits auf kmbhelp.
+* Neuer Abschnitt 5.3 „Pflichthinweise zu CRA, eIDAS und NISG“ mit Textentwurf und Anmerkungen, wo der Wortlaut rechtlich vorsichtiger sein muss.
+* Neu `portal/assets/ppc-logo.svg` und `ppc-logo-dunkel.svg` (aus `Logo1.jpg` mit potrace nachgezeichnet, Schrift als Pfade), dazu `ppc-logo.png` und `ppc-logo-dunkel.png` (1972 × 1022, transparent).
+
 ## [0.2.1] (17.12.2026)
 
 Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Auftrag 17.12.2026, 23:24: anonyme Einstiegsseite mit Anmeldeformular, Login nur mit Passkey und MFA per E-Mail, Supportseite, Kontobereich, Kontingent, CRA-Dokumente mit Siegel; „alles fein säuberlich planen und dokumentieren, dann in Stufen“). Was: Doku (Plan, Stufe 0).
@@ -156,6 +164,7 @@ Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung O-102, 9.12
 * Dokumentation: Architektur, API v1 (Entwurf), Log-Format, Versionierung, Sicherheitsaudit.
 * Sicherheitsbericht nach CRA (`ci/sicherheitsbericht.sh`), wöchentlich und nach jedem Merge, online auf dem Zweig `sicherheitsberichte`; CI für Format, Clippy, Tests, cargo deny.
 
+[0.2.2]: https://github.com/WPreier/ppc-sealservice/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/WPreier/ppc-sealservice/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.14...v0.2.0
 [0.1.14]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.13...v0.1.14
