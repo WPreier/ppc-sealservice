@@ -131,6 +131,6 @@ Je Kalenderjahr (UTC) ein eigenes Log mit Herkunft `seals.ppc.at/log/<jahr>`; di
 
 * Tagessiegel um 02:30 Wiener Zeit mit qualifiziertem Zeitstempel und WORM-Ablage (D1, zweiter Teil); bis dahin liefert `/siegel/` eine leere Liste.
 * Signaturschlüssel auf der Signier-VM statt auf dem Server (siehe [architektur.md](architektur.md)).
-* Preise und Kontingente (D5).
+* Kontingent je Konto (D5, kostenlos: 100 zum Start, 10 je Monat kumulativ; siehe [portal-plan.md](portal-plan.md)).
 
 Entschieden mit 0.2.0: Das Blatt enthält die Mandanten-ID (Trennung der Mandanten, wie in 0.1.0 vorgeschlagen).

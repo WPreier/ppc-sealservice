@@ -1,6 +1,6 @@
 # Plan: Öffentliches Portal für PPC-Seal
 
-Stand 18.12.2026 (Version 0.2.2, nach Wolfgangs Antworten vom 18.12.2026, 00:00). Auftrag Wolfgang Preier vom 17.12.2026, 23:24 Wiener Zeit. Dieser Plan ist die Grundlage für alle Stufen; jede Stufe wird erst nach Freigabe des Plans gebaut. Änderungen am Plan kommen mit Version und CHANGELOG-Eintrag in dieses Dokument.
+Stand 18.12.2026 (Version 0.2.3, nach Wolfgangs Antworten vom 18.12.2026, 00:00). Auftrag Wolfgang Preier vom 17.12.2026, 23:24 Wiener Zeit. Dieser Plan ist die Grundlage für alle Stufen; jede Stufe wird erst nach Freigabe des Plans gebaut. Änderungen am Plan kommen mit Version und CHANGELOG-Eintrag in dieses Dokument.
 
 ## 1. Ziel
 
@@ -169,7 +169,7 @@ Textentwurf (Startseite kurz, Nutzungsbedingungen und eigene Seite „Rechtliche
 Anmerkungen zur Formulierung (warum sie vom Wortlaut der Vorgabe abweicht):
 
 * **„nach CRA gültiges Siegelservice“** steht so nicht im Text: Der CRA kennt weder Siegeldienste noch eine Zulassung oder „Gültigkeit“ solcher Dienste. Eine solche Aussage könnte selbst als irreführende Angabe nach § 2 UWG gelten. Sicher und trotzdem deutlich ist: „nach den Vorgaben des CRA entwickelt und dokumentiert“ und „unterstützt bei den Pflichten des CRA“.
-* **„unterliegt nicht dem NISG“** ist eine rechtliche Schlussfolgerung; „kostenlos“ und „Open Source“ allein nehmen nicht aus. Tragend ist die Begründung oben (kein Entgelt, damit kein Vertrauensdienst nach eIDAS; Kleinstunternehmen). Deshalb „nach unserer Einschätzung“ mit Begründung. Die Begründung hängt an der Unentgeltlichkeit: Sobald PPC-Seal Geld kostet (README nennt für D5 noch „Preise, Abrechnung über PPCShop“), ist die Einschätzung neu zu machen.
+* **„unterliegt nicht dem NISG“** ist eine rechtliche Schlussfolgerung; „kostenlos“ und „Open Source“ allein nehmen nicht aus. Tragend ist die Begründung oben (kein Entgelt, damit kein Vertrauensdienst nach eIDAS; Kleinstunternehmen). Deshalb „nach unserer Einschätzung“ mit Begründung. Die Begründung hängt an der Unentgeltlichkeit: PPC-Seal bleibt kostenlos (Entscheidung Wolfgang 18.12.2026: Preise und Abrechnung gestrichen). Sollte sich das je ändern, ist die Einschätzung neu zu machen.
 * **CRA für PPC-Seal selbst:** Freie Open-Source-Software, die nicht im Rahmen einer Geschäftstätigkeit bereitgestellt wird, fällt nicht unter den CRA (Erwägungsgründe 18 und 19). Die CRA-Dokumente von PPC-Seal sind daher als **freiwillig nach den Vorgaben des CRA** erstellt zu bezeichnen, nicht als Pflichterfüllung.
 * Kein Rechtsrat; vor dem öffentlichen Start sollte jemand mit Rechtsbefugnis die Texte gegenlesen.
 

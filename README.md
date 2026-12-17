@@ -1,6 +1,6 @@
 # PPC-Seal (ppc-sealservice)
 
-**Version 0.2.2 · Dienst `seals.ppc.at` · Apache-2.0 (Code und Dokumentation)**
+**Version 0.2.3 · Dienst `seals.ppc.at` · Apache-2.0 (Code und Dokumentation)**
 
 **Server einrichten:** [Installation](docs/installation.md) · [Neustart](docs/neustart.md) · [Fehlersuche](docs/fehlersuche.md) · [Konfigurationsdateien](deploy/README.md)
 
@@ -16,7 +16,7 @@ Hersteller: **Wolfgang Preier**, Penguin Power Communication (PPC), Sportplatzga
 | D2 Prüfen | `seal-verify` und Testvektoren | offen |
 | D3 Freie Anker | Sigstore Rekor, OpenTimestamps | offen |
 | D4 Betrieb | VM, Überwachung, Statusseite, Zeugen | offen |
-| D5 Angebot | Portal (Anmeldung, Login mit Passkey, Support, Kontobereich, CRA-Dokumente), Preise, Abrechnung über PPCShop | **Plan fertig (0.2.2):** [docs/portal-plan.md](docs/portal-plan.md), Umsetzung in 7 Stufen |
+| D5 Angebot | Portal (Anmeldung, Login mit Passkey, Support, Kontobereich, CRA-Dokumente); kostenlos, ohne Gewinnabsicht | **Plan fertig (0.2.3):** [docs/portal-plan.md](docs/portal-plan.md), Umsetzung in 7 Stufen |
 
 ## Aufbau
 

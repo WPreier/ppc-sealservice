@@ -2,6 +2,12 @@
 
 Jede Änderung bekommt eine neue Versionsnummer (siehe [docs/versionierung.md](docs/versionierung.md)) und hier einen Eintrag mit Wer, Was und Wann.
 
+## [0.2.3] (18.12.2026)
+
+Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung 18.12.2026, 00:06: „bitte streiche Preise und Abrechnung“). Was: Doku.
+
+* PPC-Seal bleibt kostenlos und ohne Gewinnabsicht: „Preise, Abrechnung über PPCShop“ aus dem Stand D5 im README gestrichen, `docs/api.md` (Offen) und `docs/portal-plan.md` (5.3) nachgezogen.
+
 ## [0.2.2] (18.12.2026)
 
 Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Antworten 18.12.2026, 00:00 auf die offenen Fragen F1–F6 und die Hinweise im Plan 0.2.1; Wunsch: Logo als SVG). Was: Doku (Plan), Logo.
@@ -164,6 +170,7 @@ Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung O-102, 9.12
 * Dokumentation: Architektur, API v1 (Entwurf), Log-Format, Versionierung, Sicherheitsaudit.
 * Sicherheitsbericht nach CRA (`ci/sicherheitsbericht.sh`), wöchentlich und nach jedem Merge, online auf dem Zweig `sicherheitsberichte`; CI für Format, Clippy, Tests, cargo deny.
 
+[0.2.3]: https://github.com/WPreier/ppc-sealservice/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/WPreier/ppc-sealservice/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/WPreier/ppc-sealservice/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.14...v0.2.0
