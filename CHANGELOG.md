@@ -2,6 +2,13 @@
 
 Jede Änderung bekommt eine neue Versionsnummer (siehe [docs/versionierung.md](docs/versionierung.md)) und hier einen Eintrag mit Wer, Was und Wann.
 
+## [0.2.1] (17.12.2026)
+
+Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Auftrag 17.12.2026, 23:24: anonyme Einstiegsseite mit Anmeldeformular, Login nur mit Passkey und MFA per E-Mail, Supportseite, Kontobereich, Kontingent, CRA-Dokumente mit Siegel; „alles fein säuberlich planen und dokumentieren, dann in Stufen“). Was: Doku (Plan, Stufe 0).
+
+* Neu `docs/portal-plan.md`: Ziel, Architektur (sedat außen mit TLS, Seda für statische Seiten, neues Programm `seal-portal`, M-Con für Mails, interne Schnittstellen mit geheimen Schlüsseln), Abläufe (Anmeldung mit persönlicher Prüfung, Login mit Passkey plus E-Mail-Code, Support und MFA-Reset, Kontobereich, Kontingent, CRA-Dokumente mit Siegel), Sprachen und Barrierefreiheit (WCAG 2.2 AA), Sicherheit, rechtliche Pflichten, offene Fragen F1–F6, Vorschläge V1–V7, sieben Stufen 0.3.0 bis 0.9.0, internes und externes Testkonzept.
+* README: Stand D5 und Link auf den Plan.
+
 ## [0.2.0] (11.12.2026)
 
 Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Auftrag 11.12.2026, 00:47: „Bitte mach weiter mit der Entwicklung“, nächster Schritt Meilenstein D1). Was: neues Programm `seal-api`, Doku, Server-Konfiguration, CI.
@@ -149,6 +156,7 @@ Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung O-102, 9.12
 * Dokumentation: Architektur, API v1 (Entwurf), Log-Format, Versionierung, Sicherheitsaudit.
 * Sicherheitsbericht nach CRA (`ci/sicherheitsbericht.sh`), wöchentlich und nach jedem Merge, online auf dem Zweig `sicherheitsberichte`; CI für Format, Clippy, Tests, cargo deny.
 
+[0.2.1]: https://github.com/WPreier/ppc-sealservice/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.14...v0.2.0
 [0.1.14]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.13...v0.1.14
 [0.1.13]: https://github.com/WPreier/ppc-sealservice/compare/v0.1.12...v0.1.13
