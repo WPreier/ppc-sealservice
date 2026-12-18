@@ -1,0 +1,51 @@
+{% extends "basis.html" %}
+{% block inhalt %}
+{% set s = t.seiten.start %}
+<section class="held" aria-labelledby="titel">
+<h1 id="titel">{{ s.ueberschrift }}</h1>
+<p class="einleitung">{{ s.einleitung }}</p>
+<p class="knoepfe">
+<a class="knopf knopf-haupt" href="{{ u.anmeldung }}">{{ s.knopf_anmeldung }}</a>
+<a class="knopf" href="{{ u.login }}">{{ s.knopf_login }}</a>
+</p>
+<p class="klein">{{ s.unter_knoepfen }}</p>
+</section>
+
+<section aria-labelledby="ablauf">
+<h2 id="ablauf">{{ s.ablauf_titel }}</h2>
+<ol class="schritte">
+{% for schritt in s.ablauf %}
+<li><h3>{{ schritt.titel }}</h3><p>{{ schritt.text }}</p></li>
+{% endfor %}
+</ol>
+</section>
+
+<section aria-labelledby="vorteile">
+<h2 id="vorteile">{{ s.vorteile_titel }}</h2>
+<ul class="karten">
+{% for v in s.vorteile %}
+<li><h3>{{ v.titel }}</h3><p>{{ v.text }}</p></li>
+{% endfor %}
+</ul>
+</section>
+
+<section aria-labelledby="fuerwen">
+<h2 id="fuerwen">{{ s.fuerwen_titel }}</h2>
+<p>{{ s.fuerwen_text }}</p>
+</section>
+
+<section aria-labelledby="cra-kurz">
+<h2 id="cra-kurz">{{ s.cra_titel }}</h2>
+<p>{{ s.cra_text }} <a href="{{ u.cra }}">{{ s.cra_link }}</a></p>
+</section>
+
+<section class="hinweis" aria-labelledby="einordnung-kurz">
+<h2 id="einordnung-kurz">{{ s.einordnung_titel }}</h2>
+<p>{{ s.einordnung_text }} <a href="{{ u.einordnung }}">{{ t.allgemein.mehr_einordnung }}</a></p>
+</section>
+
+<section aria-labelledby="hilfe">
+<h2 id="hilfe">{{ s.hilfe_titel }}</h2>
+<p>{{ s.hilfe_text }} <a href="{{ u.support }}">{{ t.seiten.support.kurz }}</a></p>
+</section>
+{% endblock %}

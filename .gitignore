@@ -1,2 +1,4 @@
 /target
 /ziel
+portal/dist/
+portal/tests/node_modules/

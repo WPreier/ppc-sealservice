@@ -1,0 +1,15 @@
+{
+  "name": "ppc-seal-portal-tests",
+  "private": true,
+  "description": "Browser-Prüfungen des PPC-Seal-Portals: HTML, Barrierefreiheit (axe-core), CSP, Tastatur",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "pruefen": "node pruefen.mjs ../dist"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "html-validate": "11.29.0",
+    "playwright": "1.63.0"
+  }
+}

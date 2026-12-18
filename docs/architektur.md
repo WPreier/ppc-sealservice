@@ -30,6 +30,7 @@ seal-verify (offline, ohne PPC)
 | Baustein | Aufgabe | Stand |
 |---|---|---|
 | `seal-log` | Merkle-Baum (RFC 9162), Beweise, Kacheln (C2SP tlog-tiles), Checkpoint-Text; wachsender Baum `baum::Baum` für den Betrieb | 0.1.0, Baum ab 0.2.0 |
+| `portal-bau` | Baut die Webseiten des Portals (statisch, Deutsch und Englisch) aus `portal/`; ausgeliefert von Seda, nginx oder Apache, siehe [portal.md](portal.md) | 0.3.0 |
 | `seal-api` | Programm `seal-api`: HTTP-API v1 hinter dem Eingang (`127.0.0.1:8092`), Anmeldung je Mandant mit HMAC, Ratenbegrenzung je Mandant, öffentliches Log, Checkpoints mit Ed25519 + ML-DSA-65, Verwaltungsbefehle; Speicher in PostgreSQL (Modul `speicher`, statt eines eigenen Crates `seal-store`) | 0.2.0 |
 | `seal-siegel` | Checkpoints über die Signier-VM signieren lassen, Tagessiegel, Zeitstempel, WORM; nutzt die Crates aus PPCShop | D1, zweiter Teil |
 | `seal-verify` | Prüfprogramm für Nachweise, unabhängig geschrieben (RustCrypto statt AWS-LC) | D2 |

@@ -30,6 +30,8 @@ ssh sealsadmin@seals.ppc.at
 | Konfiguration des Eingangs geändert (nginx, Apache, sedat) | Eingang neu laden (Abschnitt 1) |
 | Neues Zertifikat | nichts: certbot lädt nginx bzw. Apache selbst neu (`reload`, ohne Unterbrechung); bei sedat kurzer Stopp und Start |
 | Neue sedat-Version | sedat neu starten (Abschnitt 1, „sedat aktualisieren“) |
+| Neue Version des Portals (Webseiten) | nichts: `seal-portal-veroeffentlichen` lädt Seda selbst neu; nginx und Apache lesen die Dateien direkt (Abschnitt 1, „Portal und Seda“) |
+| Seda-Konfiguration geändert (neue Site, Port) | Seda neu starten (Abschnitt 1, „Portal und Seda“) |
 | Dienst hängt oder antwortet nicht | den betroffenen Dienst (Abschnitt 1), erst danach den Server |
 | Kernel-, systemd- oder glibc-Update, Datei `/run/reboot-required` vorhanden | ganzer Server (Abschnitt 2) |
 
@@ -138,6 +140,27 @@ sudo systemctl restart sedat
 ```
 
 Hat sich die systemd-Einheit im sedat-Repository geändert (`git diff v0.2.17 v0.2.18 -- deploy/sedat.service`), sie neu kopieren und `sudo systemctl daemon-reload` vor dem Neustart ausführen.
+
+### Portal und Seda
+
+Neue Webseiten veröffentlichen (lädt Seda neu, wenn Seda läuft; die alte Fassung bleibt in `/var/www/seals.alt`):
+
+```bash
+cd /opt/ppc-sealservice
+cargo run --locked --release -p portal-bau
+sudo seal-portal-veroeffentlichen /opt/ppc-sealservice/portal/dist
+```
+
+Seda selbst (nur beim Eingang sedat): `reload` übernimmt neue Inhalte und Einstellungen ohne Unterbrechung; neue Sites oder Ports brauchen einen Neustart.
+
+```bash
+sudo seda --config /etc/seda/seda.toml --validate
+sudo systemctl reload seda
+sudo systemctl restart seda
+curl -sSI http://127.0.0.1:8094/de/ | head -1
+```
+
+Zurück zur vorigen Fassung der Webseiten: `sudo mv /var/www/seals /var/www/seals.kaputt`, `sudo mv /var/www/seals.alt /var/www/seals`, dann `sudo systemctl reload seda`.
 
 ### Weitere Dienste, nur bei Bedarf
 

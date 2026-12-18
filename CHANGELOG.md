@@ -2,6 +2,18 @@
 
 Jede Änderung bekommt eine neue Versionsnummer (siehe [docs/versionierung.md](docs/versionierung.md)) und hier einen Eintrag mit Wer, Was und Wann.
 
+## [0.3.0] (18.12.2026)
+
+Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Planfreigabe 18.12.2026, 00:52: „Ja bitte mach weiter“; Stufe 1 aus `docs/portal-plan.md`). Was: Portal Stufe 1 (statische Webseiten Deutsch und Englisch), neues Programm `portal-bau`, Server-Konfiguration, Tests, Doku.
+
+* **Neues Programm `portal-bau`** (`crates/portal-bau`): baut aus `portal/` (Seitenliste `seiten.toml`, Sprachdateien `texte/de.toml` und `en.toml`, lange Texte in Markdown unter `inhalt/<sprache>/`, Vorlagen mit minijinja) das fertige Verzeichnis `portal/dist/`. Neue Sprache = neue Textdatei plus Markdown-Ordner. Herstellerangaben aus `[workspace.metadata.hersteller]` (ergänzt um Titel, UID, Unternehmensgegenstand, Kammer, Gewerbebehörde, Dienstadresse `sealservice@ppc.at`).
+* **Seiten** je Sprache: Startseite, Konto beantragen, Anmelden, Support (diese drei „in Vorbereitung“ mit Kontaktadresse bis Stufe 2/3/5), CRA-Dokumente (SECURITY.md, CHANGELOG, NOTICE, LICENSE mit Größe und SHA-256, Links auf SBOM und Sicherheitsbericht), Rechtliche Einordnung (CRA, eIDAS, NISG 2026 nach Plan 5.3), Impressum (§ 5 ECG, § 25 MedienG), Datenschutzhinweis (inkl. öffentliches Log bleibt bei Kontolöschung, nur die Zuordnung entfällt), Nutzungsbedingungen (nur Unternehmer, Kontingent kumulativ), Erklärung zur Barrierefreiheit, Fehlerseiten 404/429/500/503; dazu Sprachwahl unter `/`, `/.well-known/security.txt` (RFC 9116, Ablauf 180 Tage nach dem Bauen), `robots.txt`.
+* **Gestaltung:** nur HTML und CSS, kein JavaScript, keine fremden Server, keine Cookies; Farben aus dem Logo, hell und dunkel, Logo mit `<picture>`, Favicon (Pinguin) als SVG.
+* **Tests:** 9 Rust-Tests (gleiche Schlüssel in allen Sprachen, kein Inline-Skript/-Stil, keine fremden Ressourcen, eine `h1`, Sprungmarke, `alt`, eindeutige `id`, interne Links, `security.txt`, Prüfsummen der CRA-Dokumente, CSP in allen Eingängen gleich). Neu `portal/tests/pruefen.mjs` (Playwright, axe-core 4.14.1, html-validate 11.29.0): alle 29 Seiten HTML-geprüft, in hell und dunkel mit echter CSP ohne Verletzung und ohne axe-Verstoß gegen WCAG 2.2 A/AA, kein waagrechtes Scrollen bei 320 px, Tastatur (Sprungmarke). Neuer CI-Job „Portal“.
+* **Server:** `/` und alles außer `/v1`, `/log`, `/siegel`, `/schluessel` ist jetzt das Portal aus `/var/www/seals`. sedat: fünf Routen, Portal über **Seda** (neu `deploy/seda/ppc-seal.toml`, Site `ppcseal` auf `127.0.0.1:8094`), eigene CSP ohne `unsafe-inline` per `response_headers`, HSTS mit `includeSubDomains`, Stand sedat 0.3.1. nginx: Portal mit Köpfen aus neuem Snippet `deploy/nginx/ppc-seal-portal.conf`, nur GET/HEAD, eigene Fehlerseiten, Markdown als Text. Apache: dasselbe, andere Methoden mit `405`. Neu `deploy/portal/seal-portal-veroeffentlichen` (tauscht `/var/www/seals` in einem Schritt, lädt Seda neu). Durchgespielt mit Testzertifikat und einer Attrappe für `seal-api`: nginx, Apache sowie die Kette sedat 0.3.1 → Seda 0.2.11 (Status, Inhaltstypen, alle Köpfe, 404, POST abgelehnt, API mit strenger CSP unverändert; im Browser keine CSP-Verletzung).
+* `deploy/www/index.html` entfällt; die kurze Seite für direkten Aufruf von `seal-api` liegt jetzt in `crates/seal-api/src/startseite.html`.
+* Doku: neu `docs/portal.md`; `docs/installation.md` (Bauen des Portals in 7, Portal in 9A/9B/9C mit Seda, neuer Abschnitt 10a, Abnahme, neue Version), `docs/neustart.md` (Portal und Seda), `docs/fehlersuche.md` (fünf neue Fälle), `docs/api.md`, `docs/architektur.md`, `deploy/README.md`, README, Plan (Stufe 1 fertig).
+
 ## [0.2.3] (18.12.2026)
 
 Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung 18.12.2026, 00:06: „bitte streiche Preise und Abrechnung“). Was: Doku.
@@ -170,6 +182,7 @@ Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung O-102, 9.12
 * Dokumentation: Architektur, API v1 (Entwurf), Log-Format, Versionierung, Sicherheitsaudit.
 * Sicherheitsbericht nach CRA (`ci/sicherheitsbericht.sh`), wöchentlich und nach jedem Merge, online auf dem Zweig `sicherheitsberichte`; CI für Format, Clippy, Tests, cargo deny.
 
+[0.3.0]: https://github.com/WPreier/ppc-sealservice/compare/v0.2.3...v0.3.0
 [0.2.3]: https://github.com/WPreier/ppc-sealservice/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/WPreier/ppc-sealservice/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/WPreier/ppc-sealservice/compare/v0.2.0...v0.2.1

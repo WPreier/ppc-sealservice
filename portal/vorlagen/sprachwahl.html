@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPC-Seal</title>
+<meta name="description" content="{{ texte.en.seiten.start.beschreibung }}">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="/assets/portal.css">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+{% for s in sprachen %}
+<link rel="alternate" hreflang="{{ s.code }}" href="https://seals.ppc.at{{ s.url }}">
+{% endfor %}
+<link rel="alternate" hreflang="x-default" href="https://seals.ppc.at/">
+</head>
+<body class="sprachwahl">
+<main id="inhalt" class="breite">
+<picture>
+<source srcset="/assets/ppc-logo-dunkel.svg" media="(prefers-color-scheme: dark)">
+<img class="gross" src="/assets/ppc-logo.svg" alt="PPC – Penguin Power Communications" width="300" height="155">
+</picture>
+<h1>PPC-Seal</h1>
+<ul class="wahl">
+{% for s in sprachen %}
+<li lang="{{ s.code }}"><a class="knopf knopf-haupt" href="{{ s.url }}" hreflang="{{ s.code }}">{{ s.name }}</a>
+<p>{{ texte[s.code].sprachwahl.text }}</p></li>
+{% endfor %}
+</ul>
+</main>
+</body>
+</html>

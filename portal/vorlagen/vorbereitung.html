@@ -1,0 +1,18 @@
+{% extends "basis.html" %}
+{% block inhalt %}
+{% set s = t.seiten[seite.id] %}
+<article class="text">
+<h1>{{ s.titel }}</h1>
+<p class="einleitung">{{ s.einleitung }}</p>
+<div class="hinweis" role="note">
+<p><strong>{{ t.allgemein.in_vorbereitung }}</strong></p>
+<p>{{ t.allgemein.bis_dahin }} <a href="mailto:{{ hersteller.dienst_email }}">{{ hersteller.dienst_email }}</a>.</p>
+</div>
+<h2>{{ t.allgemein.was_kommt }}</h2>
+<ul>
+{% for punkt in s.punkte %}
+<li>{{ punkt }}</li>
+{% endfor %}
+</ul>
+</article>
+{% endblock %}

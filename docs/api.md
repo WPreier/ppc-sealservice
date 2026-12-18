@@ -13,7 +13,7 @@ Stand 0.2.0 (11.12.2026). Umgesetzt in `crates/seal-api`. Basis: `https://seals.
 | `GET /log/{jahr}/tile/…` | nein | Kacheln nach C2SP tlog-tiles |
 | `GET /siegel/` | nein | Tagessiegel (noch leer, siehe „Offen“) |
 | `GET /schluessel/` | nein | öffentliche Schlüssel der Checkpoints |
-| `GET /` | nein | Startseite |
+| `GET /` | nein | kurze Textseite, nur bei direktem Aufruf von `seal-api` (von außen liefert ab 0.3.0 das Portal `/` aus, siehe [portal.md](portal.md)) |
 
 ## Anmeldung
 

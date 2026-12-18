@@ -30,11 +30,39 @@ domains = ["seals.ppc.at"]
 dns_provider = "file"
 dns_file = "/var/lib/sedat/acme-dns-challenge.txt"
 
-# Alles für seals.ppc.at geht an seal-api (auch die Startseite). Läuft seal-api nicht, antwortet sedat mit 503.
+# seals.ppc.at: Portal (statische Seiten) über Seda, API und Log über seal-api.
+# Läuft seal-api oder Seda nicht, antwortet sedat für den jeweiligen Teil mit 503.
+# Teilt sich sedat den Server mit anderen Seiten (z. B. PPCWeb auf kmbhelp), wird nur dieser
+# [[routes.hosts]]-Block mit seinen [[routes.hosts.paths]] in die vorhandene sedat.toml übernommen.
 [[routes.hosts]]
 host = "seals.ppc.at"
+
+# Portal: alles, was nicht API oder Log ist, aus portal/dist (veröffentlicht nach /var/www/seals)
 [[routes.hosts.paths]]
 prefix = "/"
+upstream = "http://127.0.0.1:8094"     # Seda, Site "ppcseal" (deploy/seda/ppc-seal.toml)
+upstream_allowlist = ["127.0.0.1"]
+upstream_health_interval_secs = 10
+upstream_health_method = "head"
+upstream_health_path = "/de/"
+upstream_health_timeout_secs = 2
+retry_max = 1
+retry_methods = ["GET", "HEAD"]
+rate_limit_per_ip = 20
+rate_limit_burst = 60
+# Sicherheitsköpfe für die Webseiten (gleicher Wortlaut in nginx und Apache; Test in crates/portal-bau)
+response_headers = [
+  { name = "Content-Security-Policy", value = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'" },
+  { name = "X-Content-Type-Options", value = "nosniff" },
+  { name = "Referrer-Policy", value = "no-referrer" },
+  { name = "Cross-Origin-Opener-Policy", value = "same-origin" },
+  { name = "Cross-Origin-Resource-Policy", value = "same-origin" },
+  { name = "Cache-Control", value = "no-cache" },
+]
+
+# API v1: Hashes einreichen, Nachweise abholen, Gesundheit
+[[routes.hosts.paths]]
+prefix = "/v1"
 upstream = "http://127.0.0.1:8092"
 upstream_allowlist = ["127.0.0.1"]
 upstream_health_interval_secs = 10
@@ -45,9 +73,35 @@ retry_max = 1
 retry_methods = ["GET", "HEAD"]
 rate_limit_per_ip = 20                  # zusätzlich zum globalen Limit unten
 rate_limit_burst = 40
+response_headers = [{ name = "X-Content-Type-Options", value = "nosniff" }]
+
+# Öffentliches Log (Checkpoint, Kacheln), Tagessiegel, öffentliche Schlüssel
+[[routes.hosts.paths]]
+prefix = "/log"
+upstream = "http://127.0.0.1:8092"
+upstream_allowlist = ["127.0.0.1"]
+retry_max = 1
+retry_methods = ["GET", "HEAD"]
+response_headers = [{ name = "X-Content-Type-Options", value = "nosniff" }]
+
+[[routes.hosts.paths]]
+prefix = "/siegel"
+upstream = "http://127.0.0.1:8092"
+upstream_allowlist = ["127.0.0.1"]
+retry_max = 1
+retry_methods = ["GET", "HEAD"]
+response_headers = [{ name = "X-Content-Type-Options", value = "nosniff" }]
+
+[[routes.hosts.paths]]
+prefix = "/schluessel"
+upstream = "http://127.0.0.1:8092"
+upstream_allowlist = ["127.0.0.1"]
+retry_max = 1
+retry_methods = ["GET", "HEAD"]
+response_headers = [{ name = "X-Content-Type-Options", value = "nosniff" }]
 
 [proxy_protocol]
-outbound = "off"                        # seal-api versteht (noch) kein PROXY-Protokoll
+outbound = "off"                        # seal-api versteht (noch) kein PROXY-Protokoll; Seda nimmt beides an
 inbound_enabled = false
 inbound_allowlist = []
 inbound_placement = "before_tls"
@@ -79,7 +133,7 @@ h3 = false
 [security_headers]
 enabled = true
 content_security_policy = "default-src 'none'; frame-ancestors 'none'"
-strict_transport_security = "max-age=31536000"
+strict_transport_security = "max-age=31536000; includeSubDomains"
 permissions_policy = "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
 referrer_policy = "strict-origin-when-cross-origin"
 

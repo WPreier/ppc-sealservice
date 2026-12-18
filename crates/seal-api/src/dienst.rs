@@ -34,8 +34,9 @@ pub const MAX_RUMPF: usize = 1024 * 1024;
 const RATE: f64 = 10.0;
 const SPITZE: f64 = 50.0;
 
-/// Startseite (dieselbe Datei, die nginx und Apache ausliefern).
-const STARTSEITE: &str = include_str!("../../../deploy/www/index.html");
+/// Kurze Seite für `/`, wenn seal-api direkt angesprochen wird (z. B. `curl 127.0.0.1:8092/`).
+/// Von außen liefert ab 0.3.0 das Portal (Seda, nginx oder Apache) die Startseite aus.
+const STARTSEITE: &str = include_str!("startseite.html");
 
 /// Ein Log (ein Kalenderjahr).
 #[derive(Default)]

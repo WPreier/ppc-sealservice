@@ -199,7 +199,7 @@ Jede Stufe ist ein prüfbarer Schritt: eigene Version, CHANGELOG, Commit direkt 
 | Stufe | Version | Inhalt | Abnahme |
 |---|---|---|---|
 | 0 | 0.2.1, 0.2.2 | Dieser Plan; 0.2.2 mit Wolfgangs Entscheidungen und dem Logo als SVG | Wolfgang gibt Plan frei |
-| 1 | 0.3.0 | Statische Seiten DE/EN: Start, Impressum, Datenschutz, Nutzungsbedingungen, Rechtliche Einordnung (5.3), Barrierefreiheit, Fehlerseiten, CRA-Bereich (noch ohne Siegel); Bauprogramm für Vorlagen und Texte; Seda-Site, sedat-Routen, Sicherheitsköpfe; nginx/Apache gleichgezogen | Seiten im Browser, alle Tests grün |
+| 1 ✓ | 0.3.0 | **Fertig 18.12.2026** ([portal.md](portal.md)). Statische Seiten DE/EN: Start, Impressum, Datenschutz, Nutzungsbedingungen, Rechtliche Einordnung (5.3), Barrierefreiheit, Fehlerseiten, CRA-Bereich (noch ohne Siegel); Bauprogramm für Vorlagen und Texte; Seda-Site, sedat-Routen, Sicherheitsköpfe; nginx/Apache gleichgezogen | Seiten im Browser, alle Tests grün |
 | 2 | 0.4.0 | `seal-portal` Grundgerüst, Datenbankschema, Anmeldeformular mit ALTCHA, Double-Opt-in über M-Con, Prüfbefehle für Wolfgang | Probe-Anmeldung bis zur Freigabe |
 | 3 | 0.5.0 | Einladung, Passkey anlegen, Login mit Passkey plus E-Mail-Code, Sitzungen | Login mit zwei Geräten |
 | 4 | 0.6.0 | Kontobereich: Dokumentliste, Nachweis-Download, Export, API-Schlüssel, Kontingent in `seal-api`, Versiegeln im Browser, Konto löschen | Ablauf von Anmeldung bis Löschung |

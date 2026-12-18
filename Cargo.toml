@@ -1,9 +1,9 @@
 [workspace]
 resolver = "3"
-members = ["crates/seal-log", "crates/seal-api"]
+members = ["crates/seal-log", "crates/seal-api", "crates/portal-bau"]
 
 [workspace.package]
-version = "0.2.3"
+version = "0.3.0"
 edition = "2024"
 license = "Apache-2.0"
 repository = "https://github.com/WPreier/ppc-sealservice"
@@ -23,6 +23,13 @@ land = "AT"
 web = "https://www.ppc.at"
 email = "preier@ppc.at"
 telefon = "+43 664 8585826"
+# Für das Impressum des Portals (§ 5 ECG, § 25 MedienG); Angaben wie auf www.ppc.at.
+titel = "Ing."
+uid = "ATU44653709"
+gegenstand = "Erbringung von IT-Dienstleistungen sowie Handel mit EDV-Zubehör"
+kammer = "Wirtschaftskammer Burgenland"
+behoerde = "Bezirkshauptmannschaft Oberpullendorf"
+dienst_email = "sealservice@ppc.at"
 
 [workspace.dependencies]
 sha2 = "0.10"

@@ -1,0 +1,10 @@
+{% extends "basis.html" %}
+{% block titel %}{{ t.fehler[code ~ ""].titel }}{% endblock %}
+{% block beschreibung %}{{ t.fehler[code ~ ""].text }}{% endblock %}
+{% block inhalt %}
+<article class="text">
+<h1>{{ t.fehler[code ~ ""].titel }} <span class="code">({{ code }})</span></h1>
+<p class="einleitung">{{ t.fehler[code ~ ""].text }}</p>
+<p><a class="knopf" href="{{ u.start }}">{{ t.fehler.zur_startseite }}</a></p>
+</article>
+{% endblock %}

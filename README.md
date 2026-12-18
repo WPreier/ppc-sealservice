@@ -1,6 +1,6 @@
 # PPC-Seal (ppc-sealservice)
 
-**Version 0.2.3 · Dienst `seals.ppc.at` · Apache-2.0 (Code und Dokumentation)**
+**Version 0.3.0 · Dienst `seals.ppc.at` · Apache-2.0 (Code und Dokumentation)**
 
 **Server einrichten:** [Installation](docs/installation.md) · [Neustart](docs/neustart.md) · [Fehlersuche](docs/fehlersuche.md) · [Konfigurationsdateien](deploy/README.md)
 
@@ -16,13 +16,14 @@ Hersteller: **Wolfgang Preier**, Penguin Power Communication (PPC), Sportplatzga
 | D2 Prüfen | `seal-verify` und Testvektoren | offen |
 | D3 Freie Anker | Sigstore Rekor, OpenTimestamps | offen |
 | D4 Betrieb | VM, Überwachung, Statusseite, Zeugen | offen |
-| D5 Angebot | Portal (Anmeldung, Login mit Passkey, Support, Kontobereich, CRA-Dokumente); kostenlos, ohne Gewinnabsicht | **Plan fertig (0.2.3):** [docs/portal-plan.md](docs/portal-plan.md), Umsetzung in 7 Stufen |
+| D5 Angebot | Portal (Anmeldung, Login mit Passkey, Support, Kontobereich, CRA-Dokumente); kostenlos, ohne Gewinnabsicht | **Stufe 1 fertig (0.3.0):** Webseiten auf Deutsch und Englisch ([docs/portal.md](docs/portal.md)); Plan [docs/portal-plan.md](docs/portal-plan.md), weiter mit Stufe 2 (Anmeldeformular) |
 
 ## Aufbau
 
 | Crate | Pfad | Zweck |
 |---|---|---|
 | `seal-log` | `crates/seal-log` | Merkle-Baum, Einschluss- und Konsistenzbeweise, Kachelpfade und -inhalte, Checkpoint-Text, wachsender Baum für den Betrieb |
+| `portal-bau` | `crates/portal-bau` | Programm `portal-bau`: baut die Webseiten des Portals aus `portal/` (Vorlagen, Sprachdateien, Markdown) nach `portal/dist/` |
 | `seal-api` | `crates/seal-api` | Programm `seal-api` (Dienst und Verwaltungsbefehle, `seal-api hilfe`): API v1, Anmeldung, PostgreSQL, öffentliches Log, signierte Checkpoints |
 
 Wiederverwendet aus [PPCShop](https://github.com/WPreier/PPCShop) (über Git mit fester Version, sobald gebraucht): `ppc-siegel`, `ppc-signer`, `ppc-zeitstempel`, `ppc-worm`.
@@ -47,13 +48,16 @@ Konfigurationsdateien im Einzelnen:
 * [deploy/apache/seals.ppc.at.conf](deploy/apache/seals.ppc.at.conf): Apache (Eingang Variante B)
 * [deploy/sedat/sedat.toml](deploy/sedat/sedat.toml), [deploy/sedat/sedat-zertifikat](deploy/sedat/sedat-zertifikat), [deploy/sedat/override.conf](deploy/sedat/override.conf): [sedat](https://github.com/WPreier/sedat) (Eingang Variante C)
 * [deploy/systemd/seal-api.service](deploy/systemd/seal-api.service), [deploy/seal.env](deploy/seal.env): Dienst `seal-api`
-* [deploy/www/index.html](deploy/www/index.html): Startseite
+* [deploy/seda/ppc-seal.toml](deploy/seda/ppc-seal.toml): Seda-Site für das Portal (Eingang sedat)
+* [deploy/nginx/ppc-seal-portal.conf](deploy/nginx/ppc-seal-portal.conf): Sicherheitsköpfe des Portals bei nginx
+* [deploy/portal/seal-portal-veroeffentlichen](deploy/portal/seal-portal-veroeffentlichen): Portal nach `/var/www/seals` veröffentlichen
 
 ### Aufbau und Schnittstellen
 
 * [docs/architektur.md](docs/architektur.md): Aufbau, Datenfluss, Vertrauensmodell
 * [docs/api.md](docs/api.md): Schnittstelle v1 mit Anmeldung und Beispielen (PowerShell, Bash)
 * [docs/log-format.md](docs/log-format.md): Log, Kacheln, Checkpoints, Siegel, Nachweis
+* [docs/portal.md](docs/portal.md): Portal (Webseiten): Aufbau, Bauen, Tests, Sprachen, Auslieferung, Sicherheitsköpfe
 * [docs/portal-plan.md](docs/portal-plan.md): Plan für das öffentliche Portal (Anmeldung, Login, Support, Kontobereich, CRA-Dokumente), Rechtliches, Stufen, Tests
 * [portal/assets/ppc-logo.svg](portal/assets/ppc-logo.svg), [ppc-logo-dunkel.svg](portal/assets/ppc-logo-dunkel.svg): PPC-Logo als Vektor (hell, dunkel), dazu PNG mit transparentem Hintergrund
 

@@ -1,0 +1,21 @@
+# Seda-Site für das PPC-Seal-Portal (statische Seiten im RAM, hinter sedat).
+# Diesen Block in die vorhandene /etc/seda/seda.toml übernehmen (Schema 2, Seda 0.2.11),
+# danach prüfen und neu starten (neue Site braucht einen Neustart, kein Reload):
+#   sudo seda --config /etc/seda/seda.toml --validate
+#   sudo systemctl restart seda
+# Neue Inhalte danach nur noch mit seal-portal-veroeffentlichen (lädt Seda neu).
+# Alle Felder: https://github.com/WPreier/seda/blob/main/docs/CONFIG.md
+
+[sites.ppcseal]
+listen = "127.0.0.1:8094"              # sedat leitet seals.ppc.at "/" hierher (deploy/sedat/sedat.toml)
+
+# Keine eingebettete Seda-/sedat-Doku unter seals.ppc.at (Tabelle ersetzt die globale vollständig)
+[sites.ppcseal.embedded_docs]
+enabled = false
+sedat_path = "/sedat"
+seda_path = "/seda"
+
+# Veröffentlichtes Portal (gebaut mit portal-bau, kopiert von seal-portal-veroeffentlichen)
+[[sites.ppcseal.roots]]
+path = "/"
+root = "/var/www/seals"

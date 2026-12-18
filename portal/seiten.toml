@@ -1,0 +1,90 @@
+# Seiten des Portals (docs/portal-plan.md, Abschnitt 4). Jede Seite gibt es in jeder Sprache
+# unter /<sprache>/<pfad>. Texte: texte/<sprache>.toml unter [seiten.<id>],
+# lange Texte: inhalt/<sprache>/<id>.md (wenn inhalt = true).
+
+# Fehlerseiten unter /<sprache>/fehler/<code>.html (für nginx und Apache; Seda und sedat
+# haben eigene).
+fehlerseite = [404, 429, 500, 503]
+
+[[seite]]
+id = "start"
+pfad = ""
+vorlage = "start.html"
+navigation = true
+
+[[seite]]
+id = "anmeldung"
+pfad = "anmeldung/"
+vorlage = "vorbereitung.html"
+navigation = true
+
+[[seite]]
+id = "login"
+pfad = "login/"
+vorlage = "vorbereitung.html"
+navigation = true
+
+[[seite]]
+id = "support"
+pfad = "support/"
+vorlage = "vorbereitung.html"
+navigation = true
+
+[[seite]]
+id = "cra"
+pfad = "cra/"
+vorlage = "cra.html"
+navigation = true
+
+[[seite]]
+id = "einordnung"
+pfad = "einordnung/"
+vorlage = "inhalt.html"
+inhalt = true
+fuss = true
+
+[[seite]]
+id = "impressum"
+pfad = "impressum/"
+vorlage = "inhalt.html"
+inhalt = true
+fuss = true
+
+[[seite]]
+id = "datenschutz"
+pfad = "datenschutz/"
+vorlage = "inhalt.html"
+inhalt = true
+fuss = true
+
+[[seite]]
+id = "nutzungsbedingungen"
+pfad = "nutzungsbedingungen/"
+vorlage = "inhalt.html"
+inhalt = true
+fuss = true
+
+[[seite]]
+id = "barrierefreiheit"
+pfad = "barrierefreiheit/"
+vorlage = "inhalt.html"
+inhalt = true
+fuss = true
+
+# CRA-Dokumente aus dem Repository, ausgeliefert unter /cra/<datei> mit SHA-256 auf der Seite.
+# Texte unter [seiten.cra.dokumente.<schluessel>].
+[[cra]]
+schluessel = "security"
+datei = "SECURITY.md"
+
+[[cra]]
+schluessel = "changelog"
+datei = "CHANGELOG.md"
+
+[[cra]]
+schluessel = "notice"
+datei = "NOTICE"
+
+[[cra]]
+schluessel = "lizenz"
+datei = "LICENSE"

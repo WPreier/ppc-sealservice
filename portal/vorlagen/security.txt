@@ -1,0 +1,6 @@
+# PPC-Seal (seals.ppc.at). RFC 9116. Policy: Englisch und Deutsch.
+Contact: mailto:{{ hersteller.email }}
+Expires: {{ security_txt_ablauf }}
+Preferred-Languages: de, en
+Canonical: https://seals.ppc.at/.well-known/security.txt
+Policy: https://seals.ppc.at/cra/SECURITY.md

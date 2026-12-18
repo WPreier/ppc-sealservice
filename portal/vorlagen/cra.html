@@ -1,0 +1,37 @@
+{% extends "basis.html" %}
+{% block inhalt %}
+{% set s = t.seiten.cra %}
+<article class="text breit">
+<h1>{{ s.titel }}</h1>
+<p class="einleitung">{{ s.einleitung }}</p>
+<p>{{ s.siegel_hinweis }}</p>
+<div class="tabelle" role="region" aria-labelledby="dokumente" tabindex="0">
+<table>
+<caption id="dokumente">{{ s.tabelle_titel }}</caption>
+<thead>
+<tr><th scope="col">{{ s.spalte_dokument }}</th><th scope="col">{{ s.spalte_datei }}</th><th scope="col">{{ s.spalte_groesse }}</th><th scope="col">SHA-256</th></tr>
+</thead>
+<tbody>
+{% for d in cra %}
+<tr>
+<th scope="row">{{ s.dokumente[d.schluessel].titel }}<span class="zusatz">{{ s.dokumente[d.schluessel].text }}</span></th>
+<td><a href="{{ d.url }}" download>{{ d.name }}</a></td>
+<td class="zahl">{{ d.groesse }}&nbsp;{{ s.bytes }}</td>
+<td><code class="hash">{{ d.sha256 }}</code></td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<h2>{{ s.weitere_titel }}</h2>
+<ul>
+<li><a href="https://github.com/WPreier/ppc-sealservice/releases" rel="noopener noreferrer">{{ s.releases }}</a></li>
+<li><a href="https://github.com/WPreier/ppc-sealservice/blob/sicherheitsberichte/aktuell.md" rel="noopener noreferrer">{{ s.sicherheitsbericht }}</a></li>
+<li><a href="/.well-known/security.txt">{{ s.security_txt }}</a></li>
+</ul>
+<h2>{{ s.pruefen_titel }}</h2>
+<p>{{ s.pruefen_text }}</p>
+<pre><code>Get-FileHash -Algorithm SHA256 .\SECURITY.md</code></pre>
+<pre><code>sha256sum SECURITY.md</code></pre>
+</article>
+{% endblock %}

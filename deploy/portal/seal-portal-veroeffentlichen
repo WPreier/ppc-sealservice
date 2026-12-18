@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Veröffentlicht das gebaute Portal (portal/dist) nach /var/www/seals und lädt Seda neu.
+# Ziel: /usr/local/bin/seal-portal-veroeffentlichen (root:root, 0755). Aufruf als sealsadmin:
+#   cd /opt/ppc-sealservice
+#   cargo run --release -p portal-bau
+#   sudo seal-portal-veroeffentlichen /opt/ppc-sealservice/portal/dist
+# Tauscht das Verzeichnis in einem Schritt aus; die vorige Fassung bleibt als /var/www/seals.alt.
+set -euo pipefail
+
+quelle="${1:-/opt/ppc-sealservice/portal/dist}"
+ziel=/var/www/seals
+
+[ "$(id -u)" = 0 ] || { echo "FEHLER: mit sudo aufrufen" >&2; exit 1; }
+for f in index.html de/index.html en/index.html .well-known/security.txt assets/portal.css; do
+  [ -f "$quelle/$f" ] || { echo "FEHLER: $quelle/$f fehlt (zuerst: cargo run --release -p portal-bau)" >&2; exit 1; }
+done
+if find "$quelle" -type l | grep -q .; then
+  echo "FEHLER: Verknüpfungen in $quelle (Seda lehnt sie ab)" >&2; exit 1
+fi
+
+rm -rf "$ziel.neu"
+cp -r "$quelle" "$ziel.neu"
+chown -R root:root "$ziel.neu"
+find "$ziel.neu" -type d -exec chmod 755 {} +
+find "$ziel.neu" -type f -exec chmod 644 {} +
+
+rm -rf "$ziel.alt"
+[ -d "$ziel" ] && mv "$ziel" "$ziel.alt"
+mv "$ziel.neu" "$ziel"
+echo "Portal veröffentlicht: $ziel ($(find "$ziel" -type f | wc -l) Dateien)"
+
+if systemctl is-active --quiet seda; then
+  systemctl reload seda
+  echo "Seda neu geladen."
+fi

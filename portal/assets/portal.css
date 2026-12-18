@@ -1,0 +1,134 @@
+/* PPC-Seal Portal. Farben aus dem PPC-Logo: Schwarz, Weiß, Gelb #ffbe00.
+   Gelb nur als Fläche mit schwarzer Schrift (Kontrast 11:1), nie als Schrift auf Weiß.
+   Keine fremden Schriften, keine Animationen; hell und dunkel nach prefers-color-scheme. */
+
+:root {
+  --grund: #ffffff;
+  --flaeche: #f4f4f2;
+  --text: #111111;
+  --leise: #4a4a4a;
+  --linie: #c8c8c4;
+  --link: #111111;
+  --akzent: #ffbe00;
+  --akzent-text: #000000;
+  --fokus: #000000;
+  --breite: 68rem;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --grund: #121212;
+    --flaeche: #1e1e1e;
+    --text: #f2f2f2;
+    --leise: #c4c4c4;
+    --linie: #4a4a4a;
+    --link: #ffd45c;
+    --fokus: #ffd45c;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--grund);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.breite { max-width: var(--breite); margin: 0 auto; padding: 0 1.25rem; }
+
+a { color: var(--link); text-decoration: underline; text-underline-offset: 0.15em; }
+a:hover { text-decoration-thickness: 0.15em; }
+:focus-visible { outline: 3px solid var(--fokus); outline-offset: 3px; }
+main:focus { outline: none; }
+
+/* Sprungmarke: sichtbar, sobald sie den Fokus hat */
+.sprung {
+  position: absolute; left: 1rem; top: -10rem;
+  background: var(--akzent); color: var(--akzent-text);
+  padding: 0.6rem 1rem; font-weight: 700; z-index: 10;
+}
+.sprung:focus { top: 1rem; }
+
+/* Kopf */
+.kopf { border-bottom: 1px solid var(--linie); }
+.kopf-zeile { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 0.75rem; padding-bottom: 0.75rem; flex-wrap: wrap; }
+.marke { display: inline-flex; align-items: center; gap: 0.9rem; text-decoration: none; color: var(--text); }
+.marke img { display: block; height: 4rem; width: auto; }
+.marke-name { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.01em; }
+.sprachen ul, .haupt ul, .fuss ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+.sprachen a[aria-current] { font-weight: 700; text-decoration: none; }
+.haupt { background: var(--flaeche); }
+.haupt ul { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.haupt a { display: inline-block; padding: 0.35rem 0; text-decoration: none; font-weight: 600; color: var(--text); }
+.haupt a:hover, .haupt a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 0.15em; }
+.haupt a[aria-current="page"] { box-shadow: inset 0 -0.25rem 0 var(--akzent); }
+
+/* Inhalt */
+main { padding-top: 2rem; padding-bottom: 3rem; }
+h1, h2, h3 { line-height: 1.25; overflow-wrap: break-word; hyphens: auto; }
+main { overflow-wrap: break-word; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0 0 1rem; }
+h2 { font-size: 1.5rem; margin: 2.5rem 0 0.75rem; }
+h3 { font-size: 1.15rem; margin: 0 0 0.4rem; }
+.einleitung { font-size: 1.2rem; color: var(--text); max-width: 46rem; }
+.klein { color: var(--leise); font-size: 0.95rem; }
+.text { max-width: 46rem; }
+.text.breit { max-width: none; }
+.code { color: var(--leise); font-weight: 400; }
+
+.held { padding: 1rem 0 1.5rem; border-bottom: 1px solid var(--linie); }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0 0.75rem; }
+.knopf {
+  display: inline-block; padding: 0.7rem 1.3rem; border: 2px solid var(--text);
+  border-radius: 0.4rem; font-weight: 700; text-decoration: none; color: var(--text);
+  background: transparent; min-height: 2.75rem;
+}
+.knopf:hover { text-decoration: underline; }
+.knopf-haupt { background: var(--akzent); color: var(--akzent-text); border-color: var(--akzent); }
+
+.schritte, .karten { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.schritte li, .karten li { background: var(--flaeche); border-left: 0.35rem solid var(--akzent); padding: 1rem 1.1rem; border-radius: 0.25rem; }
+.schritte p, .karten p { margin: 0; }
+
+.hinweis { background: var(--flaeche); border: 1px solid var(--linie); border-left: 0.35rem solid var(--akzent); padding: 0.25rem 1.1rem; border-radius: 0.25rem; margin: 1.5rem 0; }
+.hinweis h2 { margin-top: 0.75rem; }
+
+/* Tabellen */
+.tabelle { overflow-x: auto; margin: 1.5rem 0; }
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; font-weight: 700; padding-bottom: 0.5rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--linie); }
+thead th { border-bottom: 2px solid var(--text); }
+tbody th { font-weight: 600; }
+.zusatz { display: block; font-weight: 400; color: var(--leise); font-size: 0.95rem; }
+code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace; font-size: 0.92rem; }
+.hash { word-break: break-all; }
+pre { background: var(--flaeche); padding: 0.75rem 1rem; overflow-x: auto; border-radius: 0.25rem; }
+
+/* Fuß */
+.fuss { border-top: 1px solid var(--linie); background: var(--flaeche); padding: 1.5rem 0 2rem; font-size: 0.95rem; }
+.fuss-hinweis { max-width: 46rem; }
+.fuss ul { margin: 1rem 0; }
+
+/* Sprachwahl unter / */
+.sprachwahl main { text-align: center; padding-top: 3rem; }
+.sprachwahl img.gross { width: min(18rem, 80vw); height: auto; }
+.wahl { list-style: none; padding: 0; margin: 2rem auto; display: grid; gap: 1.5rem; max-width: 40rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.wahl p { color: var(--leise); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
+@media print {
+  .kopf nav, .fuss nav, .sprung, .knoepfe { display: none; }
+  a { color: #000; }
+}
+.zahl { white-space: nowrap; }
