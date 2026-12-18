@@ -1,12 +1,12 @@
-# Sicherheitsbericht ppc-sealservice 0.2.3
+# Sicherheitsbericht ppc-sealservice 0.3.0
 
-Erstellt 2026-12-17T23:07:03Z aus Commit `bee0b3c103a9`. Ampel: **GRÜN**.
+Erstellt 2026-12-18T00:12:20Z aus Commit `6e3fa92dd9e7`. Ampel: **GRÜN**.
 
 Grundlage: Cyber Resilience Act (Verordnung (EU) 2024/2847), Anhang I Teil II: Komponenten erfassen (SBOM), Schwachstellen erkennen, bewerten, zeitnah beheben und dokumentieren. Der Bericht entsteht automatisch; die Bewertungen stammen aus `sicherheit/bewertungen.toml`.
 
 | Prüfung | Ergebnis |
 |---|---|
-| Komponenten | 2 eigene, 165 fremde Rust-Pakete (vollständige SBOM als CycloneDX im CI-Job „Lieferkette (SBOM)“ und am Release) |
+| Komponenten | 3 eigene, 181 fremde Rust-Pakete (vollständige SBOM als CycloneDX im CI-Job „Lieferkette (SBOM)“ und am Release) |
 | Schwachstellen (RustSec) | 0 gemeldet, davon offen 0 |
 | nicht gepflegt / zurückgezogen / Hinweise | 0, davon unbewertet 0 |
 | Lizenzen und Quellen (cargo deny) | in Ordnung |
