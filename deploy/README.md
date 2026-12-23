@@ -14,7 +14,7 @@ Vorlagen für den Server `seals.ppc.at`. Eingerichtet werden sie nach [docs/inst
 | `sedat/sedat-zertifikat` | `/usr/local/bin/sedat-zertifikat` | certbot-Hook: Zertifikat für sedat bereitstellen |
 | `systemd/seal-api.service` | `/etc/systemd/system/seal-api.service` | Dienst `seal-api` (ab 0.2.0), Signaturschlüssel über `LoadCredential` |
 | `seal.env` | `/etc/seal/seal.env` | Einstellungen für `seal-api`, auch die Sprache von Befehlen und Journal (`SEAL_SPRACHE`) |
-| `portal/seal-portal-veroeffentlichen` | `/usr/local/bin/seal-portal-veroeffentlichen` | Portal (gebaut mit `portal-bau`) nach `/var/www/seals` veröffentlichen, Seda neu laden (ab 0.3.0) |
+| `portal/seal-portal-veroeffentlichen` | `/usr/local/bin/seal-portal-veroeffentlichen` | Portal (gebaut mit `portal-build`) nach `/var/www/seals` veröffentlichen, Seda neu laden (ab 0.3.0) |
 | `seda/ppc-seal.toml` | Block in `/etc/seda/seda.toml` | Seda-Site `ppcseal` auf `127.0.0.1:8094` mit `/var/www/seals` (Eingang sedat, ab 0.3.0) |
 | `nginx/ppc-seal-portal.conf` | `/etc/nginx/snippets/ppc-seal-portal.conf` | Sicherheitsköpfe der Portal-Seiten bei nginx (ab 0.3.0) |
 

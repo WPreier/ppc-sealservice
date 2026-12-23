@@ -11,4 +11,4 @@ Bitte vertraulich an **security@ppc.at** (Adresse und Verschlüsselungsschlüsse
 ## Sicherheitsberichte und Audits
 
 * Automatischer Bericht: Zweig [`sicherheitsberichte`](https://github.com/WPreier/ppc-sealservice/tree/sicherheitsberichte), Datei `aktuell.md`.
-* Verfahren: [docs/sicherheitsaudit.md](docs/sicherheitsaudit.md); Audits unter `sicherheit/audits/`.
+* Verfahren: [docs/sicherheitsaudit.md](docs/sicherheitsaudit.md); Audits unter `security/audits/`.

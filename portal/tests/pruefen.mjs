@@ -1,5 +1,5 @@
 // Browser-Prüfungen des Portals (docs/portal-plan.md, Abschnitt 9.1).
-// Aufruf: node pruefen.mjs ../dist   (vorher: cargo run -p portal-bau)
+// Aufruf: node pruefen.mjs ../dist   (vorher: cargo run -p portal-build)
 //
 // 1. HTML-Prüfung aller Seiten mit html-validate (Regeln: recommended + a11y).
 // 2. Lokaler Server mit denselben Sicherheitsköpfen wie sedat (CSP aus deploy/sedat/sedat.toml).
@@ -29,7 +29,7 @@ const dateien = [];
     else if (e.name.endsWith('.html')) dateien.push(p);
   }
 })(dist);
-if (dateien.length < 20) { console.error(`Nur ${dateien.length} HTML-Dateien in ${dist}; zuerst portal-bau ausführen.`); process.exit(2); }
+if (dateien.length < 20) { console.error(`Nur ${dateien.length} HTML-Dateien in ${dist}; zuerst portal-build ausführen.`); process.exit(2); }
 
 // 1. HTML-Prüfung
 const validator = new HtmlValidate(new FileSystemConfigLoader());

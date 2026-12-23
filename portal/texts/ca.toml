@@ -1,0 +1,188 @@
+# Catalan texts of the portal (machine translation, see docs/en/sprachen.md). Every
+# language needs exactly the same keys (checked by the test in crates/portal-build).
+
+[sprache]
+name = "Català"
+# true: machine translation, shows a note in the footer. Set to false after review by a
+# native speaker.
+maschinell = true
+
+[sprachwahl]
+text = "Segells gratuïts i verificables de manera independent per als vostres documents del CRA."
+
+[allgemein]
+sprung = "Vés al contingut"
+logo_alt = "PPC – Penguin Power Communications, a la pàgina d’inici"
+sprachen_label = "Idioma"
+navigation_label = "Navegació principal"
+fuss_label = "Avís legal i informació"
+hinweis_einordnung = "PPC-Seal és un servei de codi obert gratuït i sense ànim de lucre. Un segell de PPC-Seal no és un segell electrònic qualificat segons el Reglament eIDAS."
+mehr_einordnung = "Classificació jurídica"
+quelltext = "Codi font a GitHub"
+lizenz = "Codi i documentació amb llicència Apache-2.0"
+in_vorbereitung = "Aquesta funció està en preparació i estarà disponible aviat."
+bis_dahin = "Fins aleshores, ens podeu contactar per correu electrònic a"
+was_kommt = "Què hi trobareu"
+uebersetzung_hinweis = "Aquesta versió lingüística s’ha traduït automàticament i encara no l’han revisada parlants nadius. En cas de dubte, preval la versió alemanya."
+uebersetzung_link = "Vés a la versió alemanya"
+rechtstext_hinweis = "Aquest text jurídic només està disponible en alemany i anglès. A continuació hi ha la traducció anglesa; la versió alemanya és la vinculant."
+
+[seiten.start]
+titel = "Segells gratuïts per a documents del CRA"
+kurz = "Inici"
+beschreibung = "PPC-Seal segella gratuïtament els hashes dels vostres documents del CRA en un registre de transparència públic. Cada prova es pot verificar sense PPC."
+ueberschrift = "Inalterats i demostrables: segells gratuïts per als vostres documents del CRA"
+einleitung = "PPC-Seal deixa constància que la vostra SBOM, documentació tècnica, declaració de conformitat o informes de seguretat existien exactament així en un moment determinat. Els vostres fitxers no surten mai del vostre ordinador: el servei només rep un hash."
+knopf_anmeldung = "Sol·liciteu un compte gratuït"
+knopf_login = "Inicia la sessió"
+unter_knoepfen = "Per a desenvolupadors de programari que actuïn a títol professional, arreu del món. Cada sol·licitud es revisa personalment. Inici de sessió només amb passkey, sense contrasenya."
+ablauf_titel = "Com funciona"
+vorteile_titel = "Què ofereix PPC-Seal"
+fuerwen_titel = "Per a qui és PPC-Seal?"
+fuerwen_text = "Per a empreses i autònoms que desenvolupen programari i volen conservar els documents de manera demostrable d’acord amb el Reglament de ciberresiliència (CRA). Els particulars no tenen obligacions segons el CRA i no poden sol·licitar un compte. Per registrar-vos necessiteu una acreditació de la vostra empresa que es pugui verificar davant d’una autoritat, per exemple un número d’IVA de la UE, una inscripció al registre mercantil o d’activitats, o un LEI."
+cra_titel = "Documents del CRA de PPC-Seal"
+cra_text = "PPC-Seal també publica els seus propis documents. Els podeu baixar i verificar sense compte."
+cra_link = "Als documents del CRA"
+einordnung_titel = "Classificació jurídica"
+einordnung_text = "PPC-Seal s’ha desenvolupat i documentat segons els requisits del Reglament de ciberresiliència i us ajuda a complir-ne les obligacions. No és un servei de confiança segons el Reglament eIDAS; un segell de PPC-Seal no és ni un segell electrònic qualificat ni un segell de temps qualificat."
+hilfe_titel = "Ajuda i suport"
+hilfe_text = "Teniu preguntes tècniques o heu perdut la passkey? Us ajudarem amb molt de gust:"
+
+[[seiten.start.ablauf]]
+titel = "1. Calculeu el hash"
+text = "Calculeu el hash SHA-256 del fitxer al vostre propi ordinador. El fitxer en si no es transmet mai."
+
+[[seiten.start.ablauf]]
+titel = "2. Segelleu"
+text = "PPC-Seal inscriu el hash en un registre de transparència públic i en signa l’estat cada minut per partida doble, amb Ed25519 i amb ML-DSA-65, resistent a la computació quàntica."
+
+[[seiten.start.ablauf]]
+titel = "3. Verifiqueu de manera independent"
+text = "Rebeu una prova que qualsevol pot verificar amb eines obertes, sense haver de confiar en PPC."
+
+[[seiten.start.vorteile]]
+titel = "Gratuït"
+text = "100 segells per començar i 10 més cada mes. Els segells no utilitzats es conserven."
+
+[[seiten.start.vorteile]]
+titel = "Les vostres dades es queden amb vosaltres"
+text = "Només es transmet el hash, mai el contingut dels vostres documents."
+
+[[seiten.start.vorteile]]
+titel = "Obert i verificable"
+text = "Codi font amb llicència Apache-2.0, registre públic, formats oberts. Cada prova es pot verificar sense PPC."
+
+[[seiten.start.vorteile]]
+titel = "Inici de sessió segur"
+text = "Inici de sessió només amb passkey i codi de confirmació per correu electrònic. No hi ha cap contrasenya que es pugui robar."
+
+[seiten.anmeldung]
+titel = "Sol·licitar un compte"
+kurz = "Sol·licitar compte"
+beschreibung = "Sol·liciteu un compte gratuït de PPC-Seal. Per a desenvolupadors de programari que actuïn a títol professional, arreu del món."
+einleitung = "Amb un compte gratuït podeu segellar els vostres documents del CRA amb PPC-Seal. Cada sol·licitud es revisa personalment."
+punkte = [
+  "Un formulari per a empreses i autònoms amb totes les dades que identifiquen clarament la vostra empresa.",
+  "Una acreditació verificable davant d’una autoritat, per exemple un número d’IVA de la UE, una inscripció al registre mercantil o d’activitats, o un LEI, amb enllaços als registres oficials. Sense foto ni còpia de cap document d’identitat.",
+  "Confirmació de la vostra adreça electrònica, després revisió personal i activació.",
+]
+
+[seiten.login]
+titel = "Inicia la sessió"
+kurz = "Inicia la sessió"
+beschreibung = "Inici de sessió a PPC-Seal amb passkey i codi de confirmació per correu electrònic, sense contrasenya."
+einleitung = "L’inici de sessió a PPC-Seal funciona sense contrasenya: amb la vostra passkey i un codi de confirmació per correu electrònic."
+punkte = [
+  "Inici de sessió amb passkey (per exemple Windows Hello, Touch ID, un telèfon intel·ligent o una clau de seguretat).",
+  "A més, un codi de confirmació enviat a la vostra adreça electrònica.",
+  "Al compte: llista de tots els documents segellats amb les seves proves, quota, accés a l’API i la possibilitat d’eliminar el compte definitivament.",
+]
+
+[seiten.support]
+titel = "Suport"
+kurz = "Suport"
+beschreibung = "Sol·liciteu suport tècnic o un restabliment d’MFA si heu perdut la passkey."
+einleitung = "Aquí rebreu ajuda sobre PPC-Seal o podreu sol·licitar un accés nou si heu perdut la passkey."
+punkte = [
+  "Sol·licitud de suport tècnic.",
+  "Restabliment d’MFA si ja no teniu cap passkey. Per motius de seguretat, cada restabliment es revisa personalment.",
+  "Justificant de recepció amb número de cas per correu electrònic.",
+]
+
+[seiten.cra]
+titel = "Documents del CRA de PPC-Seal"
+kurz = "Documents del CRA"
+beschreibung = "Els documents de PPC-Seal segons els requisits del Reglament de ciberresiliència, de lliure descàrrega i verificables."
+einleitung = "PPC-Seal publica voluntàriament els seus propis documents segons els requisits del Reglament de ciberresiliència (Reglament (UE) 2024/2847). Tots els fitxers es poden baixar sense compte."
+seals_note = "Aquí hi ha el hash SHA-256 de cada fitxer. Els segells de PPC-Seal per a aquests documents arribaran aviat; aleshores cada fitxer anirà acompanyat de la seva prova."
+tabelle_titel = "Documents de la versió actual"
+spalte_dokument = "Document"
+spalte_datei = "Fitxer"
+spalte_groesse = "Mida"
+bytes = "bytes"
+weitere_titel = "Altres documents"
+releases = "Versions amb SBOM (CycloneDX), informe de seguretat i sumes de verificació (GitHub)"
+sicherheitsbericht = "Informe de seguretat automàtic actual (GitHub)"
+security_txt = "Contacte per a avisos de seguretat (security.txt)"
+pruefen_titel = "Verificar un fitxer"
+pruefen_text = "Calculeu el hash SHA-256 del fitxer baixat i compareu-lo amb el valor de la taula, a Windows amb PowerShell o a Linux:"
+
+[seiten.cra.dokumente.security]
+titel = "Política de seguretat"
+text = "Notificació de vulnerabilitats, fabricant, divulgació coordinada"
+
+[seiten.cra.dokumente.changelog]
+titel = "Registre de canvis"
+text = "Totes les versions amb qui, què i quan"
+
+[seiten.cra.dokumente.notice]
+titel = "Avisos (NOTICE)"
+text = "Drets d’autor, fabricant, avisos de llicència"
+
+[seiten.cra.dokumente.lizenz]
+titel = "Llicència"
+text = "Apache License 2.0"
+
+[seiten.einordnung]
+titel = "Classificació jurídica"
+kurz = "Classificació jurídica"
+beschreibung = "Què és i què no és PPC-Seal: CRA, eIDAS i la llei austríaca NISG 2026."
+
+[seiten.impressum]
+titel = "Avís legal"
+kurz = "Avís legal"
+beschreibung = "Avís legal (Impressum) de PPC-Seal."
+
+[seiten.datenschutz]
+titel = "Protecció de dades"
+kurz = "Protecció de dades"
+beschreibung = "Com tracta PPC-Seal les dades personals."
+
+[seiten.nutzungsbedingungen]
+titel = "Condicions d’ús"
+kurz = "Condicions d’ús"
+beschreibung = "Condicions d’ús del servei gratuït PPC-Seal."
+
+[seiten.barrierefreiheit]
+titel = "Declaració d’accessibilitat"
+kurz = "Accessibilitat"
+beschreibung = "Fins a quin punt és accessible PPC-Seal i com ens podeu comunicar barreres."
+
+[fehler]
+zur_startseite = "Vés a la pàgina d’inici"
+
+[fehler.404]
+titel = "No s’ha trobat la pàgina"
+text = "Aquesta pàgina no existeix. Potser l’adreça ha canviat."
+
+[fehler.429]
+titel = "Massa sol·licituds"
+text = "Heu enviat moltes sol·licituds en poc temps. Espereu un moment i torneu-ho a provar."
+
+[fehler.500]
+titel = "Error intern"
+text = "S’ha produït un error en processar la vostra sol·licitud. Torneu-ho a provar més tard."
+
+[fehler.503]
+titel = "No disponible temporalment"
+text = "PPC-Seal està en manteniment o sobrecarregat. Torneu-ho a provar d’aquí a uns minuts."

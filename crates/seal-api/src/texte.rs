@@ -1,6 +1,6 @@
 //! Texte in mehreren Sprachen (docs/sprachen.md).
 //!
-//! * **HTTP** (Meldungen der API, Startseite): eine JSON-Datei je Sprache unter `texte/`,
+//! * **HTTP** (Meldungen der API, Startseite): eine JSON-Datei je Sprache unter `texts/`,
 //!   gewählt nach dem Kopf `Accept-Language`; ohne Kopf oder ohne passende Sprache Deutsch.
 //! * **Programm** (Verwaltungsbefehle, Journal): Deutsch und Englisch mit dem Makro [`tx!`],
 //!   gewählt nach `SEAL_SPRACHE`, sonst nach `LC_ALL`, `LC_MESSAGES` oder `LANG`.
@@ -13,7 +13,7 @@ pub const STANDARD: &str = "de";
 
 macro_rules! dateien {
     ($($k:literal),* $(,)?) => {
-        [$(($k, include_str!(concat!("../texte/", $k, ".json")))),*]
+        [$(($k, include_str!(concat!("../texts/", $k, ".json")))),*]
     };
 }
 
@@ -101,7 +101,7 @@ mod tests {
         assert!(de.len() > 20);
         for k in sprachen() {
             let t = &TEXTE[k];
-            assert!(t.keys().eq(de.keys()), "texte/{k}.json: andere Schlüssel");
+            assert!(t.keys().eq(de.keys()), "texts/{k}.json: andere Schlüssel");
             for (s, w) in t {
                 assert!(!w.trim().is_empty(), "{k}.{s} leer");
                 assert_eq!(w.contains("{0}"), de[s].contains("{0}"), "{k}.{s}: {{0}}");
@@ -111,7 +111,7 @@ mod tests {
 
     #[test]
     fn dieselben_sprachen_wie_das_portal() {
-        let ordner = concat!(env!("CARGO_MANIFEST_DIR"), "/../../portal/texte");
+        let ordner = concat!(env!("CARGO_MANIFEST_DIR"), "/../../portal/texts");
         let mut portal: Vec<String> = std::fs::read_dir(ordner)
             .unwrap()
             .map(|e| e.unwrap().path())
@@ -142,9 +142,9 @@ mod tests {
     #[test]
     fn wert_wird_eingesetzt() {
         assert_eq!(
-            text("en", "kopf_fehlt", "PPC-Zeit"),
-            "header PPC-Zeit missing"
+            text("en", "header_missing", "PPC-Time"),
+            "header PPC-Time missing"
         );
-        assert_eq!(text("xx", "kein_checkpoint", ""), "kein Checkpoint");
+        assert_eq!(text("xx", "no_checkpoint", ""), "kein Checkpoint");
     }
 }

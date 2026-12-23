@@ -1,8 +1,8 @@
 //! Anmeldung je Mandant mit HMAC-SHA256 (docs/api.md, „Anmeldung“).
 //!
-//! Köpfe: `PPC-Client` (Mandanten-ID), `PPC-Zeit` (Unix-Sekunden, ±120 s),
+//! Köpfe: `PPC-Client` (Mandanten-ID), `PPC-Time` (Unix-Sekunden, ±120 s),
 //! `PPC-Nonce` (16 bis 64 Zeichen `A–Z a–z 0–9 - _`, je Mandant einmalig),
-//! `PPC-Signatur` (64 hex) = HMAC-SHA256(schlüssel, Signiertext) mit dem Signiertext
+//! `PPC-Signature` (64 hex) = HMAC-SHA256(schlüssel, Signiertext) mit dem Signiertext
 //! `METHODE \n PFAD \n ZEIT \n NONCE \n hex(SHA-256(Rumpf))`.
 
 use hmac::{Hmac, Mac};
@@ -16,11 +16,11 @@ pub const ZEITFENSTER: i64 = 120;
 pub struct Kopf<'a> {
     /// `PPC-Client`.
     pub client: &'a str,
-    /// `PPC-Zeit`.
+    /// `PPC-Time`.
     pub zeit: &'a str,
     /// `PPC-Nonce`.
     pub nonce: &'a str,
-    /// `PPC-Signatur`.
+    /// `PPC-Signature`.
     pub signatur: &'a str,
 }
 
@@ -43,11 +43,11 @@ pub fn signieren(schluessel: &[u8], text: &str) -> String {
     }
 }
 
-/// Prüft Form und Zeit der Köpfe (vor dem Datenbankzugriff). Fehler: Schlüssel aus `texte/`.
+/// Prüft Form und Zeit der Köpfe (vor dem Datenbankzugriff). Fehler: Schlüssel aus `texts/`.
 pub fn form_pruefen(k: &Kopf<'_>, jetzt: i64) -> Result<(), &'static str> {
-    let zeit: i64 = k.zeit.parse().map_err(|_| "zeit_keine_zahl")?;
+    let zeit: i64 = k.zeit.parse().map_err(|_| "time_not_a_number")?;
     if (zeit - jetzt).abs() > ZEITFENSTER {
-        return Err("zeit_fenster");
+        return Err("time_window");
     }
     let n = k.nonce;
     if !(16..=64).contains(&n.len())
@@ -55,10 +55,10 @@ pub fn form_pruefen(k: &Kopf<'_>, jetzt: i64) -> Result<(), &'static str> {
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
     {
-        return Err("nonce_ungueltig");
+        return Err("nonce_invalid");
     }
     if k.signatur.len() != 64 {
-        return Err("signatur_ungueltig");
+        return Err("signature_invalid");
     }
     Ok(())
 }

@@ -166,9 +166,12 @@ fn kopf(
     let methode = methode.to_ascii_uppercase();
     let text = anmeldung::signiertext(&methode, pfad, &zeit, &nonce, &rumpf);
     println!("PPC-Client: {client}");
-    println!("PPC-Zeit: {zeit}");
+    println!("PPC-Time: {zeit}");
     println!("PPC-Nonce: {nonce}");
-    println!("PPC-Signatur: {}", anmeldung::signieren(&schluessel, &text));
+    println!(
+        "PPC-Signature: {}",
+        anmeldung::signieren(&schluessel, &text)
+    );
     Ok(())
 }
 

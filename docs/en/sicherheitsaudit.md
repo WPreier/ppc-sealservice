@@ -8,14 +8,14 @@ As of 0.1.0 (9.12.2026), adopted from PPCShop. Basis: Cyber Resilience Act, Regu
 
 | Level | What | When | Where online |
 |---|---|---|---|
-| **Security report** (automatic) | Components, vulnerabilities (RustSec), unmaintained and yanked packages, licences, secret scan, own assessments; traffic light GREEN/ORANGE/RED (`GRÜN`, `ORANGE`, `ROT` in the report) | weekly (Mondays), after every merge into `main`, manually | Branch [`sicherheitsberichte`](https://github.com/WPreier/ppc-sealservice/tree/sicherheitsberichte): `aktuell.md`, history under `berichte/JJJJ/` (Markdown + JSON), in German; additionally as an artifact of the CI run; later on `/offen/` |
-| **Security audit** (human + tools) | Check against CRA Annex I with the list in section 3, self-attack (ch. 32), review of the assessments | before every stage (acceptance), before every security-relevant release, at least once a year | `sicherheit/audits/JJJJ-MM-TT.md` in the repository (public), result in the CHANGELOG |
+| **Security report** (automatic) | Components, vulnerabilities (RustSec), unmaintained and yanked packages, licences, secret scan, own assessments; traffic light GREEN/ORANGE/RED (`GRÜN`, `ORANGE`, `ROT` in the report) | weekly (Mondays), after every merge into `main`, manually | Branch [`sicherheitsberichte`](https://github.com/WPreier/ppc-sealservice/tree/sicherheitsberichte): `aktuell.md`, history under `reports/JJJJ/` (Markdown + JSON), in German; additionally as an artifact of the CI run; later on `/offen/` |
+| **Security audit** (human + tools) | Check against CRA Annex I with the list in section 3, self-attack (ch. 32), review of the assessments | before every stage (acceptance), before every security-relevant release, at least once a year | `security/audits/JJJJ-MM-TT.md` in the repository (public), result in the CHANGELOG |
 
 ## 2 Security report
 
-* Create: `ci/sicherheitsbericht.sh` (needs `cargo-deny`), result in `ziel/sicherheitsbericht/bericht.{md,json}`.
+* Create: `ci/sicherheitsbericht.sh` (needs `cargo-deny`), result in `build/security-report/bericht.{md,json}`.
 * Workflow: `.github/workflows/sicherheitsbericht.yml` stores every report on the branch `sicherheitsberichte`. The branch is only added to, never rewritten; the Git history is the evidence.
-* Assessments: Every finding gets a status in `sicherheit/bewertungen.toml` (`betroffen` affected, `nicht_betroffen` not affected, `behoben` fixed, `in_arbeit` in progress) with a reason and a deadline. This is the basis for VEX (ch. 46).
+* Assessments: Every finding gets a status in `security/bewertungen.toml` (`betroffen` affected, `nicht_betroffen` not affected, `behoben` fixed, `in_arbeit` in progress) with a reason and a deadline. This is the basis for VEX (ch. 46).
 * Traffic light and deadlines:
 
 | Traffic light | Meaning | Deadline |
@@ -55,7 +55,7 @@ Result per item: fulfilled / partly / open, with evidence (commit, test, report)
 
 ```
 # Security audit <product> <version> – <date>
-Auditor: <name>  ·  Commit: <hash>  ·  Security report: <link to berichte/…>
+Auditor: <name>  ·  Commit: <hash>  ·  Security report: <link to reports/…>
 | No. | Result | Evidence | Measure / deadline |
 | A-01 | … | … | … |
 Self-attack (ch. 32): scenarios carried out, findings

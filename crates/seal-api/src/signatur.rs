@@ -29,18 +29,20 @@ pub struct Signierer {
     ml: ml_dsa::SigningKey<MlDsa65>,
 }
 
-/// Ein öffentlicher Schlüssel zum Veröffentlichen unter `/schluessel/`.
+/// Ein öffentlicher Schlüssel zum Veröffentlichen unter `/keys/`.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct Oeffentlich {
     /// Schlüsselname in der Signaturzeile.
     pub name: String,
     /// Verfahren.
+    #[serde(rename = "algorithm")]
     pub verfahren: &'static str,
     /// Schlüssel-ID (4 Bytes, hex).
     pub id: String,
     /// Prüfschlüssel nach C2SP signed-note: `<name>+<id hex>+<base64(typ ‖ schlüssel)>`.
     pub vkey: String,
     /// Öffentlicher Schlüssel roh, Base64.
+    #[serde(rename = "public_key")]
     pub schluessel: String,
 }
 

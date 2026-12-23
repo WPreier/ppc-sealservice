@@ -36,21 +36,21 @@ jobs:
       - name: Sicherheitsbericht muss GRÜN sein
         run: |
           ci/sicherheitsbericht.sh
-          python3 -I -c 'import json,sys; a=json.load(open(sys.argv[1]))["ampel"]; print("Ampel:", a); sys.exit(a!="GRÜN")' ziel/sicherheitsbericht/bericht.json
+          python3 -I -c 'import json,sys; a=json.load(open(sys.argv[1]))["ampel"]; print("Ampel:", a); sys.exit(a!="GRÜN")' build/security-report/bericht.json
       - run: ci/lieferkette.sh
       - name: Quellarchiv, Prüfsummen, Release-Text
         run: |
           set -euo pipefail
           tag="${GITHUB_REF_NAME}"
           version="${tag#v}"
-          mkdir -p ziel/release
-          git archive --format=tar.gz --prefix="ppc-sealservice-$version/" -o "ziel/release/ppc-sealservice-$version.tar.gz" "$tag"
-          cp ziel/lieferkette/*.cdx.json ziel/release/
-          cp ziel/sicherheitsbericht/bericht.md "ziel/release/sicherheitsbericht-$version.md"
-          cp ziel/sicherheitsbericht/bericht.json "ziel/release/sicherheitsbericht-$version.json"
-          ( cd ziel/release && sha256sum -- * > SHA256SUMS )
-          awk -v v="$version" 'index($0, "## ["v"]")==1 {an=1; next} /^## |^\[[0-9]/ {if(an) exit} an' CHANGELOG.md > ziel/release-text.md
+          mkdir -p build/release
+          git archive --format=tar.gz --prefix="ppc-sealservice-$version/" -o "build/release/ppc-sealservice-$version.tar.gz" "$tag"
+          cp build/sbom/*.cdx.json build/release/
+          cp build/security-report/bericht.md "build/release/sicherheitsbericht-$version.md"
+          cp build/security-report/bericht.json "build/release/sicherheitsbericht-$version.json"
+          ( cd build/release && sha256sum -- * > SHA256SUMS )
+          awk -v v="$version" 'index($0, "## ["v"]")==1 {an=1; next} /^## |^\[[0-9]/ {if(an) exit} an' CHANGELOG.md > build/release-text.md
       - name: GitHub-Release anlegen
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" ziel/release/* --title "$GITHUB_REF_NAME" --notes-file ziel/release-text.md --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" build/release/* --title "$GITHUB_REF_NAME" --notes-file build/release-text.md --verify-tag

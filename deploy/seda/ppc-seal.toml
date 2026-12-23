@@ -15,7 +15,7 @@ enabled = false
 sedat_path = "/sedat"
 seda_path = "/seda"
 
-# Veröffentlichtes Portal (gebaut mit portal-bau, kopiert von seal-portal-veroeffentlichen)
+# Veröffentlichtes Portal (gebaut mit portal-build, kopiert von seal-portal-veroeffentlichen)
 [[sites.ppcseal.roots]]
 path = "/"
 root = "/var/www/seals"

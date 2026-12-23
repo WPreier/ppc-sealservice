@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titel %}{{ t.seiten[seite.id].titel }}{% endblock %} · PPC-Seal</title>
+<meta name="description" content="{% block beschreibung %}{{ t.seiten[seite.id].beschreibung }}{% endblock %}">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="generator" content="portal-build {{ version }}">
+<link rel="stylesheet" href="/assets/portal.css">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+{% for a in andere %}
+<link rel="alternate" hreflang="{{ a.code }}" href="https://seals.ppc.at{{ a.url }}">
+{% endfor %}
+<link rel="alternate" hreflang="x-default" href="https://seals.ppc.at/">
+</head>
+<body>
+<a class="sprung" href="#inhalt">{{ t.allgemein.sprung }}</a>
+<header class="kopf">
+<div class="breite kopf-zeile">
+<a class="marke" href="{{ u.start }}">
+<picture>
+<source srcset="/assets/ppc-logo-dunkel.svg" media="(prefers-color-scheme: dark)">
+<img src="/assets/ppc-logo.svg" alt="{{ t.allgemein.logo_alt }}" width="124" height="64">
+</picture>
+<span class="marke-name">PPC-Seal</span>
+</a>
+<nav class="sprachen" aria-label="{{ t.allgemein.sprachen_label }}">
+<details>
+<summary>{{ t.allgemein.sprachen_label }}: {{ t.sprache.name }}</summary>
+<ul>
+{% for a in andere %}
+<li><a href="{{ a.url }}" hreflang="{{ a.code }}" lang="{{ a.code }}"{% if a.code == lang %} aria-current="true"{% endif %}>{{ a.name }}</a></li>
+{% endfor %}
+</ul>
+</details>
+</nav>
+</div>
+<nav class="haupt" aria-label="{{ t.allgemein.navigation_label }}">
+<div class="breite">
+<ul>
+{% for s in seiten if s.navigation %}
+<li><a href="{{ u[s.id] }}"{% if s.id == seite.id %} aria-current="page"{% endif %}>{{ t.seiten[s.id].kurz }}</a></li>
+{% endfor %}
+</ul>
+</div>
+</nav>
+</header>
+<main id="inhalt" class="breite" tabindex="-1">
+{% block inhalt %}{% endblock %}
+</main>
+<footer class="fuss">
+<div class="breite">
+<p class="fuss-hinweis">{{ t.allgemein.hinweis_einordnung }} <a href="{{ u.einordnung }}">{{ t.allgemein.mehr_einordnung }}</a></p>
+{% if t.sprache.maschinell %}
+<p class="fuss-hinweis fuss-uebersetzung">{{ t.allgemein.uebersetzung_hinweis }} <a href="/de/{{ seite.pfad }}" hreflang="de">{{ t.allgemein.uebersetzung_link }}</a></p>
+{% endif %}
+<nav aria-label="{{ t.allgemein.fuss_label }}">
+<ul>
+{% for s in seiten if s.fuss %}
+<li><a href="{{ u[s.id] }}"{% if s.id == seite.id %} aria-current="page"{% endif %}>{{ t.seiten[s.id].kurz }}</a></li>
+{% endfor %}
+<li><a href="/.well-known/security.txt">security.txt</a></li>
+<li><a href="https://github.com/WPreier/ppc-sealservice" rel="noopener noreferrer">{{ t.allgemein.quelltext }}</a></li>
+</ul>
+</nav>
+<p>© 2026 {{ hersteller.titel }} {{ hersteller.name }}, {{ hersteller.firma }} · {{ t.allgemein.lizenz }} · PPC-Seal {{ version }}</p>
+</div>
+</footer>
+</body>
+</html>

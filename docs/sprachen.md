@@ -2,7 +2,7 @@
 
 *English: [sprachen.md](en/sprachen.md)*
 
-Stand 0.3.1 (23.12.2026). PPC-Seal spricht mit Benutzern in 22 Sprachen. Deutsch ist das Original und in Rechtsfragen verbindlich, Englisch ist vollständig übersetzt (Webseiten, Programme, Dokumentation), alle anderen Sprachen sind für die Benutzeroberflächen angelegt.
+Stand 0.4.0 (23.12.2026). PPC-Seal spricht mit Benutzern in 22 Sprachen. Deutsch ist das Original und in Rechtsfragen verbindlich, Englisch ist vollständig übersetzt (Webseiten, Programme, Dokumentation), alle anderen Sprachen sind für die Benutzeroberflächen angelegt.
 
 ## Welche Sprachen
 
@@ -54,30 +54,30 @@ Quelle der Zahlen: [Wikipedia, List of languages by number of speakers in Europe
 | Portal: Startseite, Konto beantragen, Anmelden, Support, CRA-Dokumente, Fehlerseiten | ja | ja | ja |
 | Portal: Rechtstexte (Einordnung, Impressum, Datenschutz, Nutzungsbedingungen, Barrierefreiheit) | ja, verbindlich | ja | Titel und Hinweis übersetzt, darunter der englische Text mit Link auf Deutsch |
 | Meldungen der API, Startseite von `seal-api` | ja | ja | ja |
-| Verwaltungsbefehle und Journal von `seal-api`, `portal-bau`, `seal-portal-veroeffentlichen` | ja | ja | nein (nur für Betreiber) |
+| Verwaltungsbefehle und Journal von `seal-api`, `portal-build`, `seal-portal-veroeffentlichen` | ja | ja | nein (nur für Betreiber) |
 | Dokumentation im Repository | ja | ja (`docs/en/`, `*.en.md`) | nein |
 
-Nur auf Deutsch bleiben Bezeichner und Kommentare im Code und in den Konfigurationsdateien, die Skripte unter `ci/` und der automatische Sicherheitsbericht. Pfade (`/de/anmeldung/`, `/v1/nachweis/`), Köpfe (`PPC-Zeit`) und JSON-Felder sind Teil der Schnittstelle und in jeder Sprache gleich.
+Nur auf Deutsch bleiben Bezeichner und Kommentare im Code und in den Konfigurationsdateien, die Skripte unter `ci/` und der automatische Sicherheitsbericht. Pfade (`/de/registration/`, `/v1/proof/`), Köpfe (`PPC-Time`) und JSON-Felder sind Teil der Schnittstelle, seit 0.4.0 englisch und in jeder Sprache gleich. Auch alle Ordner im Repository haben seit 0.4.0 englische Namen.
 
 **Alle Fassungen außer Deutsch sind maschinell übersetzt** und noch nicht von Muttersprachlern geprüft. Das steht in der Fußzeile jeder Seite, mit Link auf die deutsche Fassung.
 
 ## Wie die Sprache gewählt wird
 
 * **Portal:** `/` zeigt die Sprachwahl; jede Seite hat oben die aufklappbare Sprachauswahl (ohne JavaScript) mit derselben Seite in allen Sprachen, dazu `hreflang`-Verweise für Suchmaschinen. Es gibt keine automatische Umleitung.
-* **Fehlerseiten:** nginx und Apache nehmen die Sprache aus der aufgerufenen Adresse (`/fr/…` zeigt `/fr/fehler/404.html`), sonst Deutsch. Seda und sedat zeigen ihre eigenen Fehlerseiten.
+* **Fehlerseiten:** nginx und Apache nehmen die Sprache aus der aufgerufenen Adresse (`/fr/…` zeigt `/fr/error/404.html`), sonst Deutsch. Seda und sedat zeigen ihre eigenen Fehlerseiten.
 * **API:** nach dem Kopf `Accept-Language`, ohne ihn Deutsch (siehe [api.md](api.md)).
 * **Verwaltungsbefehle und Journal:** `SEAL_SPRACHE=de` oder `en`, sonst nach `LC_ALL`, `LC_MESSAGES`, `LANG`; Standard Deutsch. Für den Dienst steht `SEAL_SPRACHE` in `/etc/seal/seal.env`. Die Befehle heißen auch englisch: `seal-api key generate`, `key show`, `tenant add`, `tenant list`, `tenant block`, `tenant unblock`, `headers`, `help`; die deutschen Namen gelten weiter, in beiden Sprachen.
 
 ## Eine Übersetzung verbessern oder freigeben
 
-1. Texte in `portal/texte/<kürzel>.toml` und `crates/seal-api/texte/<kürzel>.json` ändern.
-2. Hat ein Muttersprachler die ganze Datei geprüft, in `portal/texte/<kürzel>.toml` `maschinell = false` setzen; der Hinweis in der Fußzeile verschwindet, und der Test `ersatztext_und_kennzeichnung` ist anzupassen.
-3. Rechtstexte übersetzen (freiwillig): `portal/inhalt/<kürzel>/<seite>.md` anlegen, Vorlage ist `portal/inhalt/de/`. Sobald die Datei da ist, ersetzt sie den englischen Text. Vorher juristisch prüfen lassen.
+1. Texte in `portal/texts/<kürzel>.toml` und `crates/seal-api/texts/<kürzel>.json` ändern.
+2. Hat ein Muttersprachler die ganze Datei geprüft, in `portal/texts/<kürzel>.toml` `maschinell = false` setzen; der Hinweis in der Fußzeile verschwindet, und der Test `ersatztext_und_kennzeichnung` ist anzupassen.
+3. Rechtstexte übersetzen (freiwillig): `portal/content/<kürzel>/<seite>.md` anlegen, Vorlage ist `portal/content/de/`. Sobald die Datei da ist, ersetzt sie den englischen Text. Vorher juristisch prüfen lassen.
 4. `cargo test --workspace`, dann bauen und veröffentlichen (siehe [portal.md](portal.md)).
 
 ## Eine Sprache hinzufügen
 
-1. `portal/texte/en.toml` nach `portal/texte/<kürzel>.toml` kopieren und übersetzen.
-2. `crates/seal-api/texte/en.json` nach `crates/seal-api/texte/<kürzel>.json` kopieren, übersetzen und das Kürzel in `crates/seal-api/src/texte.rs` eintragen.
-3. Kürzel in die Sprachliste von `deploy/nginx/seals.ppc.at` und `deploy/apache/seals.ppc.at.conf` (Fehlerseiten) und in `crates/portal-bau/tests/bauen.rs` eintragen.
+1. `portal/texts/en.toml` nach `portal/texts/<kürzel>.toml` kopieren und übersetzen.
+2. `crates/seal-api/texts/en.json` nach `crates/seal-api/texts/<kürzel>.json` kopieren, übersetzen und das Kürzel in `crates/seal-api/src/texte.rs` eintragen.
+3. Kürzel in die Sprachliste von `deploy/nginx/seals.ppc.at` und `deploy/apache/seals.ppc.at.conf` (Fehlerseiten) und in `crates/portal-build/tests/bauen.rs` eintragen.
 4. Tabelle oben ergänzen. Die Tests melden jede vergessene Stelle.

@@ -57,8 +57,8 @@ pub struct Zustand {
     naechster_takt: AtomicI64,
 }
 
-/// Fehlerantwort als JSON `{"fehler": "…", "code": "…"}`. `code` ist der Schlüssel aus
-/// `texte/` und in jeder Sprache gleich; `fehler` kommt in der Sprache der Anfrage.
+/// Fehlerantwort als JSON `{"error": "…", "code": "…"}`. `code` ist der Schlüssel aus
+/// `texts/` und in jeder Sprache gleich; `error` kommt in der Sprache der Anfrage.
 #[derive(Debug, Clone)]
 pub struct Fehler {
     status: StatusCode,
@@ -82,14 +82,14 @@ impl Fehler {
     }
     fn intern(text: String) -> Self {
         tracing::error!("{text}");
-        Self::neu(StatusCode::SERVICE_UNAVAILABLE, "intern")
+        Self::neu(StatusCode::SERVICE_UNAVAILABLE, "internal")
     }
     fn antwort(&self, sprache: &'static str) -> Response {
         let mut r = (
             self.status,
             [(header::CONTENT_LANGUAGE, sprache)],
             axum::Json(json!({
-                "fehler": texte::text(sprache, self.code, &self.wert),
+                "error": texte::text(sprache, self.code, &self.wert),
                 "code": self.code,
             })),
         )
@@ -318,27 +318,27 @@ impl Zustand {
             koepfe
                 .get(n)
                 .and_then(|v| v.to_str().ok())
-                .ok_or_else(|| Fehler::mit(StatusCode::UNAUTHORIZED, "kopf_fehlt", n))
+                .ok_or_else(|| Fehler::mit(StatusCode::UNAUTHORIZED, "header_missing", n))
         };
         let k = Kopf {
             client: kopf("PPC-Client")?,
-            zeit: kopf("PPC-Zeit")?,
+            zeit: kopf("PPC-Time")?,
             nonce: kopf("PPC-Nonce")?,
-            signatur: kopf("PPC-Signatur")?,
+            signatur: kopf("PPC-Signature")?,
         };
         anmeldung::form_pruefen(&k, jetzt()).map_err(abgelehnt)?;
-        let id = Uuid::parse_str(k.client).map_err(|_| abgelehnt("client_ungueltig"))?;
+        let id = Uuid::parse_str(k.client).map_err(|_| abgelehnt("client_invalid"))?;
         let mandant = self
             .speicher
             .mandant(id)
             .await
             .map_err(Fehler::intern)?
             .filter(|m| m.aktiv)
-            .ok_or_else(|| abgelehnt("abgelehnt"))?;
+            .ok_or_else(|| abgelehnt("rejected"))?;
         let pfad = uri.path_and_query().map_or(uri.path(), |p| p.as_str());
         let text = anmeldung::signiertext(methode.as_str(), pfad, k.zeit, k.nonce, rumpf);
         if !anmeldung::signatur_pruefen(&mandant.schluessel, &text, k.signatur) {
-            return Err(abgelehnt("abgelehnt"));
+            return Err(abgelehnt("rejected"));
         }
         if !self
             .speicher
@@ -346,7 +346,7 @@ impl Zustand {
             .await
             .map_err(Fehler::intern)?
         {
-            return Err(abgelehnt("nonce_verwendet"));
+            return Err(abgelehnt("nonce_used"));
         }
         self.rate_pruefen(mandant.id)?;
         Ok(mandant)
@@ -357,15 +357,15 @@ impl Zustand {
 pub fn router(z: Arc<Zustand>) -> Router {
     Router::new()
         .route("/", get(startseite))
-        .route("/v1/gesund", get(gesund))
+        .route("/v1/health", get(gesund))
         .route("/v1/hashes", post(hashes))
-        .route("/v1/nachweis/{hash}", get(nachweis))
+        .route("/v1/proof/{hash}", get(nachweis))
         .route("/log/", get(log_liste))
         .route("/log/checkpoint", get(checkpoint_aktuell))
-        .route("/log/{jahr}/checkpoint", get(checkpoint_jahr))
-        .route("/log/{jahr}/tile/{*rest}", get(kachel))
-        .route("/siegel/", get(siegel))
-        .route("/schluessel/", get(schluessel))
+        .route("/log/{year}/checkpoint", get(checkpoint_jahr))
+        .route("/log/{year}/tile/{*rest}", get(kachel))
+        .route("/seals/", get(siegel))
+        .route("/keys/", get(schluessel))
         .fallback(unbekannt)
         .layer(DefaultBodyLimit::max(MAX_RUMPF))
         .layer(middleware::from_fn(uebersetzen))
@@ -373,7 +373,7 @@ pub fn router(z: Arc<Zustand>) -> Router {
 }
 
 async fn unbekannt() -> Fehler {
-    Fehler::neu(StatusCode::NOT_FOUND, "pfad_unbekannt")
+    Fehler::neu(StatusCode::NOT_FOUND, "path_unknown")
 }
 
 /// Kurze Seite für `/`, wenn seal-api direkt angesprochen wird (z. B. `curl 127.0.0.1:8092/`).
@@ -388,14 +388,14 @@ async fn startseite(koepfe: HeaderMap) -> Response {
     };
     let seite = format!(
         "<!doctype html><html lang=\"{sprache}\"><meta charset=\"utf-8\"><title>PPC-Seal</title><h1>PPC-Seal</h1>\
-         <p>{} {}: <a href=\"/log/\">{}</a> · <a href=\"/schluessel/\">{}</a> · <a href=\"/siegel/\">{}</a>. \
+         <p>{} {}: <a href=\"/log/\">{}</a> · <a href=\"/keys/\">{}</a> · <a href=\"/seals/\">{}</a>. \
          {}: <a href=\"https://github.com/WPreier/ppc-sealservice/blob/main/{doku}\">{doku}</a>.</p></html>\n",
         t("start_text"),
-        t("oeffentlich"),
+        t("public"),
         t("log"),
-        t("schluessel"),
-        t("siegel"),
-        t("schnittstelle"),
+        t("keys"),
+        t("seals"),
+        t("api"),
     );
     (
         [
@@ -430,11 +430,11 @@ async fn gesund(State(z): State<Arc<Zustand>>) -> Response {
         status,
         [(header::CACHE_CONTROL, "no-store")],
         axum::Json(json!({
-            "status": if db.is_ok() { "gesund" } else { "gestört" },
+            "status": if db.is_ok() { "healthy" } else { "unhealthy" },
             "version": env!("CARGO_PKG_VERSION"),
-            "datenbank": if db.is_ok() { "ok" } else { "nicht erreichbar" },
+            "database": if db.is_ok() { "ok" } else { "unreachable" },
             "log": z.herkunft(jahr),
-            "eintraege": groesse,
+            "entries": groesse,
             "checkpoint": cp,
         })),
     )
@@ -445,7 +445,7 @@ async fn gesund(State(z): State<Arc<Zustand>>) -> Response {
 #[serde(deny_unknown_fields)]
 struct Einreichung {
     hashes: Vec<String>,
-    #[serde(default)]
+    #[serde(default, rename = "reference")]
     bezug: Option<String>,
 }
 
@@ -465,26 +465,26 @@ async fn hashes(
 ) -> Antwort {
     let mandant = z.anmelden(&methode, &uri, &koepfe, &rumpf).await?;
     let e: Einreichung = serde_json::from_slice(&rumpf)
-        .map_err(|e| Fehler::mit(StatusCode::BAD_REQUEST, "json_ungueltig", e))?;
+        .map_err(|e| Fehler::mit(StatusCode::BAD_REQUEST, "json_invalid", e))?;
     if e.hashes.is_empty() {
-        return Err(Fehler::neu(StatusCode::BAD_REQUEST, "keine_hashes"));
+        return Err(Fehler::neu(StatusCode::BAD_REQUEST, "no_hashes"));
     }
     if e.hashes.len() > MAX_HASHES {
         return Err(Fehler::mit(
             StatusCode::PAYLOAD_TOO_LARGE,
-            "zu_viele_hashes",
+            "too_many_hashes",
             MAX_HASHES,
         ));
     }
     if let Some(b) = &e.bezug
         && (b.chars().count() > 64 || b.chars().any(char::is_control))
     {
-        return Err(Fehler::neu(StatusCode::BAD_REQUEST, "bezug_ungueltig"));
+        return Err(Fehler::neu(StatusCode::BAD_REQUEST, "reference_invalid"));
     }
     let mut liste: Vec<Hash> = Vec::with_capacity(e.hashes.len());
     for t in &e.hashes {
         let h =
-            hash_lesen(t).ok_or_else(|| Fehler::mit(StatusCode::BAD_REQUEST, "kein_hash", t))?;
+            hash_lesen(t).ok_or_else(|| Fehler::mit(StatusCode::BAD_REQUEST, "not_a_hash", t))?;
         liste.push(h);
     }
 
@@ -547,8 +547,8 @@ async fn hashes(
     Ok((
         StatusCode::ACCEPTED,
         axum::Json(json!({
-            "angenommen": angenommen,
-            "naechster_checkpoint": zeit_text(naechster),
+            "accepted": angenommen,
+            "next_checkpoint": zeit_text(naechster),
         })),
     )
         .into_response())
@@ -563,13 +563,13 @@ async fn nachweis(
 ) -> Antwort {
     let mandant = z.anmelden(&methode, &uri, &koepfe, b"").await?;
     let hash = hash_lesen(&hash_text.to_ascii_lowercase())
-        .ok_or_else(|| Fehler::mit(StatusCode::BAD_REQUEST, "kein_hash", &hash_text))?;
+        .ok_or_else(|| Fehler::mit(StatusCode::BAD_REQUEST, "not_a_hash", &hash_text))?;
     let (jahr, index) = z
         .speicher
         .eintrag(mandant.id, &hash)
         .await
         .map_err(Fehler::intern)?
-        .ok_or_else(|| Fehler::neu(StatusCode::NOT_FOUND, "hash_unbekannt"))?;
+        .ok_or_else(|| Fehler::neu(StatusCode::NOT_FOUND, "hash_unknown"))?;
     let logs = z.logs.read().await;
     let log = logs.get(&jahr).ok_or_else(|| {
         Fehler::intern(tx!(
@@ -581,7 +581,7 @@ async fn nachweis(
         let warten = (z.naechster_takt.load(Ordering::Relaxed) - jetzt()).max(1);
         let mut f = Fehler::neu(
             StatusCode::from_u16(425).unwrap_or(StatusCode::CONFLICT),
-            "noch_kein_checkpoint",
+            "not_yet_in_checkpoint",
         );
         f.wiederholen = Some(warten);
         return Err(f);
@@ -599,18 +599,18 @@ async fn nachweis(
         ))
     })?;
     Ok(axum::Json(json!({
-        "format": "ppc-nachweis/1",
+        "format": "ppc-proof/1",
         "log": z.herkunft(jahr),
         "hash": hex::encode(hash),
-        "mandant": mandant.id.to_string(),
+        "tenant": mandant.id.to_string(),
         "index": index,
-        "groesse": groesse,
-        "blatt": hex::encode(blatt_hash),
-        "einschluss": pfad.iter().map(hex::encode).collect::<Vec<_>>(),
+        "size": groesse,
+        "leaf": hex::encode(blatt_hash),
+        "inclusion": pfad.iter().map(hex::encode).collect::<Vec<_>>(),
         "checkpoint": notiz,
-        "siegel": null,
-        "zeitstempel": null,
-        "anker": null,
+        "seal": null,
+        "timestamp": null,
+        "anchor": null,
     }))
     .into_response())
 }
@@ -621,17 +621,17 @@ async fn log_liste(State(z): State<Arc<Zustand>>) -> Response {
         .iter()
         .map(|(jahr, l)| {
             json!({
-                "herkunft": z.herkunft(*jahr),
-                "jahr": jahr,
-                "groesse": l.checkpoint.as_ref().map_or(0, |c| c.0),
+                "origin": z.herkunft(*jahr),
+                "year": jahr,
+                "size": l.checkpoint.as_ref().map_or(0, |c| c.0),
                 "checkpoint": format!("/log/{jahr}/checkpoint"),
-                "kacheln": format!("/log/{jahr}/tile/"),
+                "tiles": format!("/log/{jahr}/tile/"),
             })
         })
         .collect();
     (
         [(header::CACHE_CONTROL, "no-cache")],
-        axum::Json(json!({ "logs": liste, "aktuell": z.herkunft(jahr_jetzt()) })),
+        axum::Json(json!({ "logs": liste, "current": z.herkunft(jahr_jetzt()) })),
     )
         .into_response()
 }
@@ -642,7 +642,7 @@ async fn checkpoint_von(z: &Zustand, jahr: i32) -> Antwort {
         .get(&jahr)
         .and_then(|l| l.checkpoint.as_ref())
         .map(|c| c.1.clone())
-        .ok_or_else(|| Fehler::neu(StatusCode::NOT_FOUND, "kein_checkpoint"))?;
+        .ok_or_else(|| Fehler::neu(StatusCode::NOT_FOUND, "no_checkpoint"))?;
     Ok((
         [
             (header::CONTENT_TYPE, "text/plain; charset=utf-8"),
@@ -660,7 +660,7 @@ async fn checkpoint_aktuell(State(z): State<Arc<Zustand>>) -> Antwort {
 async fn checkpoint_jahr(State(z): State<Arc<Zustand>>, Path(jahr): Path<String>) -> Antwort {
     let jahr: i32 = jahr
         .parse()
-        .map_err(|_| Fehler::neu(StatusCode::NOT_FOUND, "log_unbekannt"))?;
+        .map_err(|_| Fehler::neu(StatusCode::NOT_FOUND, "log_unknown"))?;
     checkpoint_von(&z, jahr).await
 }
 
@@ -668,7 +668,7 @@ async fn kachel(
     State(z): State<Arc<Zustand>>,
     Path((jahr, rest)): Path<(String, String)>,
 ) -> Antwort {
-    let fehlt = || Fehler::neu(StatusCode::NOT_FOUND, "kachel_unbekannt");
+    let fehlt = || Fehler::neu(StatusCode::NOT_FOUND, "tile_unknown");
     let jahr: i32 = jahr.parse().map_err(|_| fehlt())?;
     let p = pfad_lesen(&format!("tile/{rest}")).ok_or_else(fehlt)?;
     let logs = z.logs.read().await;
@@ -717,8 +717,8 @@ async fn siegel(koepfe: HeaderMap) -> Response {
     (
         [(header::CONTENT_LANGUAGE, sprache)],
         axum::Json(json!({
-            "siegel": [],
-            "hinweis": texte::text(sprache, "siegel_hinweis", ""),
+            "seals": [],
+            "note": texte::text(sprache, "seals_note", ""),
         })),
     )
         .into_response()
@@ -733,8 +733,8 @@ async fn schluessel(State(z): State<Arc<Zustand>>, koepfe: HeaderMap) -> Respons
         ],
         axum::Json(json!({
             "log": z.konfig.log_name,
-            "schluessel": z.signierer.oeffentlich(),
-            "hinweis": texte::text(sprache, "schluessel_hinweis", ""),
+            "keys": z.signierer.oeffentlich(),
+            "note": texte::text(sprache, "keys_note", ""),
         })),
     )
         .into_response()
@@ -767,10 +767,10 @@ mod tests {
                 .method(methode)
                 .uri(pfad)
                 .header("PPC-Client", self.id.to_string())
-                .header("PPC-Zeit", zeit)
+                .header("PPC-Time", zeit)
                 .header("PPC-Nonce", nonce)
                 .header(
-                    "PPC-Signatur",
+                    "PPC-Signature",
                     anmeldung::signieren(&self.schluessel, &text),
                 )
                 .body(Body::from(rumpf.to_string()))
@@ -825,7 +825,7 @@ mod tests {
         .unwrap();
         let r = router(z.clone());
 
-        assert_eq!(holen(&r, "/v1/gesund").await.0, StatusCode::OK);
+        assert_eq!(holen(&r, "/v1/health").await.0, StatusCode::OK);
         assert_eq!(holen(&r, "/").await.0, StatusCode::OK);
         assert_eq!(holen(&r, "/gibt/es/nicht").await.0, StatusCode::NOT_FOUND);
 
@@ -835,21 +835,21 @@ mod tests {
             .collect();
         let mut liste = hashes.clone();
         liste.push(hashes[5].clone());
-        let rumpf = json!({ "hashes": liste, "bezug": "Test" }).to_string();
+        let rumpf = json!({ "hashes": liste, "reference": "Test" }).to_string();
         let a = kunde.anfrage("POST", "/v1/hashes", &rumpf);
         let (s, b) = senden(&r, a).await;
         assert_eq!(s, StatusCode::ACCEPTED, "{}", String::from_utf8_lossy(&b));
         let v: serde_json::Value = serde_json::from_slice(&b).unwrap();
-        assert_eq!(v["angenommen"].as_array().unwrap().len(), 301);
-        assert_eq!(v["angenommen"][7]["index"], 7);
-        assert_eq!(v["angenommen"][300]["index"], 5);
+        assert_eq!(v["accepted"].as_array().unwrap().len(), 301);
+        assert_eq!(v["accepted"][7]["index"], 7);
+        assert_eq!(v["accepted"][300]["index"], 5);
 
         // idempotent: gleicher Hash, gleicher Index
         let rumpf2 = json!({ "hashes": [hashes[9]] }).to_string();
         let (s, b) = senden(&r, kunde.anfrage("POST", "/v1/hashes", &rumpf2)).await;
         assert_eq!(s, StatusCode::ACCEPTED);
         let v: serde_json::Value = serde_json::from_slice(&b).unwrap();
-        assert_eq!(v["angenommen"][0]["index"], 9);
+        assert_eq!(v["accepted"][0]["index"], 9);
 
         // Anmeldung: falscher Schlüssel, Wiederholung, fehlende Köpfe
         let mut fremd = Kunde {
@@ -864,9 +864,9 @@ mod tests {
             .method("POST")
             .uri("/v1/hashes")
             .header("PPC-Client", a.headers()["PPC-Client"].clone())
-            .header("PPC-Zeit", a.headers()["PPC-Zeit"].clone())
+            .header("PPC-Time", a.headers()["PPC-Time"].clone())
             .header("PPC-Nonce", a.headers()["PPC-Nonce"].clone())
-            .header("PPC-Signatur", a.headers()["PPC-Signatur"].clone())
+            .header("PPC-Signature", a.headers()["PPC-Signature"].clone())
             .body(Body::from(rumpf2.clone()))
             .unwrap();
         assert_eq!(senden(&r, a).await.0, StatusCode::ACCEPTED);
@@ -892,20 +892,20 @@ mod tests {
         assert_eq!(s, StatusCode::PAYLOAD_TOO_LARGE);
 
         // Nachweis erst nach dem Checkpoint
-        let pfad = format!("/v1/nachweis/{}", hashes[7]);
+        let pfad = format!("/v1/proof/{}", hashes[7]);
         let (s, _) = senden(&r, kunde.anfrage("GET", &pfad, "")).await;
         assert_eq!(s.as_u16(), 425);
         z.takt().await.unwrap();
         let (s, b) = senden(&r, kunde.anfrage("GET", &pfad, "")).await;
         assert_eq!(s, StatusCode::OK, "{}", String::from_utf8_lossy(&b));
         let n: serde_json::Value = serde_json::from_slice(&b).unwrap();
-        assert_eq!(n["format"], "ppc-nachweis/1");
-        assert_eq!(n["groesse"], 300);
+        assert_eq!(n["format"], "ppc-proof/1");
+        assert_eq!(n["size"], 300);
         let cp_text = n["checkpoint"].as_str().unwrap();
         let (rumpf_cp, _) = cp_text.split_once("\n\n").unwrap();
         let cp = Checkpoint::lesen(&format!("{rumpf_cp}\n")).unwrap();
         assert_eq!(cp.herkunft, format!("test.ppc.at/log/{}", jahr_jetzt()));
-        let pfad_hashes: Vec<Hash> = n["einschluss"]
+        let pfad_hashes: Vec<Hash> = n["inclusion"]
             .as_array()
             .unwrap()
             .iter()
@@ -918,11 +918,11 @@ mod tests {
             .collect();
         let h7: Hash = hex::decode(&hashes[7]).unwrap().try_into().unwrap();
         let b7 = blatt(&blattdaten(&id, &h7));
-        assert_eq!(n["blatt"], hex::encode(b7));
+        assert_eq!(n["leaf"], hex::encode(b7));
         assert!(einschluss_pruefen(7, 300, &b7, &pfad_hashes, &cp.wurzel));
         let (s, _) = senden(
             &r,
-            kunde.anfrage("GET", &format!("/v1/nachweis/{}", "0".repeat(64)), ""),
+            kunde.anfrage("GET", &format!("/v1/proof/{}", "0".repeat(64)), ""),
         )
         .await;
         assert_eq!(s, StatusCode::NOT_FOUND);
@@ -947,8 +947,8 @@ mod tests {
             assert_eq!(antwort.headers()["vary"], "Accept-Language");
             let b = antwort.into_body().collect().await.unwrap().to_bytes();
             let v: serde_json::Value = serde_json::from_slice(&b).unwrap();
-            assert_eq!(v["fehler"], soll);
-            assert_eq!(v["code"], "pfad_unbekannt");
+            assert_eq!(v["error"], soll);
+            assert_eq!(v["code"], "path_unknown");
         }
         let a = Request::get("/")
             .header("Accept-Language", "pl")
@@ -981,10 +981,10 @@ mod tests {
         assert_eq!(b.len(), 2 * 50);
         assert_eq!(&b[..2], &[0, 48]);
         assert_eq!(holen(&r, "/log/").await.0, StatusCode::OK);
-        let (s, b) = holen(&r, "/schluessel/").await;
+        let (s, b) = holen(&r, "/keys/").await;
         assert_eq!(s, StatusCode::OK);
         assert!(String::from_utf8(b).unwrap().contains("ML-DSA-65"));
-        assert_eq!(holen(&r, "/siegel/").await.0, StatusCode::OK);
+        assert_eq!(holen(&r, "/seals/").await.0, StatusCode::OK);
 
         // Neustart: alles wird geladen und gegen den Checkpoint geprüft
         let z2 = Zustand::laden(

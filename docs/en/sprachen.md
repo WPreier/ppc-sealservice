@@ -2,7 +2,7 @@
 
 *Deutsch: [sprachen.md](../sprachen.md)*
 
-As of 0.3.1 (23.12.2026). PPC-Seal talks to users in 22 languages. German is the original and binding in legal matters, English is translated completely (web pages, programs, documentation), all other languages are in place for the user interfaces.
+As of 0.4.0 (23.12.2026). PPC-Seal talks to users in 22 languages. German is the original and binding in legal matters, English is translated completely (web pages, programs, documentation), all other languages are in place for the user interfaces.
 
 ## Which languages
 
@@ -54,30 +54,30 @@ Source of the figures: [Wikipedia, List of languages by number of speakers in Eu
 | Portal: home page, apply for an account, login, support, CRA documents, error pages | yes | yes | yes |
 | Portal: legal texts (classification, legal notice, privacy, terms of use, accessibility) | yes, binding | yes | title and notice translated, below them the English text with a link to German |
 | Messages of the API, start page of `seal-api` | yes | yes | yes |
-| Administration commands and journal of `seal-api`, `portal-bau`, `seal-portal-veroeffentlichen` | yes | yes | no (operators only) |
+| Administration commands and journal of `seal-api`, `portal-build`, `seal-portal-veroeffentlichen` | yes | yes | no (operators only) |
 | Documentation in the repository | yes | yes (`docs/en/`, `*.en.md`) | no |
 
-The following remain in German only: identifiers and comments in the code and in the configuration files, the scripts under `ci/` and the automatic security report. Paths (`/de/anmeldung/`, `/v1/nachweis/`), headers (`PPC-Zeit`) and JSON fields are part of the interface and the same in every language.
+The following remain in German only: identifiers and comments in the code and in the configuration files, the scripts under `ci/` and the automatic security report. Paths (`/de/registration/`, `/v1/proof/`), headers (`PPC-Time`) and JSON fields are part of the interface, English since 0.4.0 and the same in every language. All folders in the repository have English names since 0.4.0 as well.
 
 **All versions except German are machine-translated** and have not yet been reviewed by native speakers. This is stated in the footer of every page, with a link to the German version.
 
 ## How the language is chosen
 
 * **Portal:** `/` shows the language selection; every page has the fold-out language selection at the top (without JavaScript) with the same page in all languages, plus `hreflang` links for search engines. There is no automatic redirect.
-* **Error pages:** nginx and Apache take the language from the requested address (`/fr/…` shows `/fr/fehler/404.html`), otherwise German. Seda and sedat show their own error pages.
+* **Error pages:** nginx and Apache take the language from the requested address (`/fr/…` shows `/fr/error/404.html`), otherwise German. Seda and sedat show their own error pages.
 * **API:** by the header `Accept-Language`, without it German (see [api.md](api.md)).
 * **Administration commands and journal:** `SEAL_SPRACHE=de` or `en`, otherwise by `LC_ALL`, `LC_MESSAGES`, `LANG`; default German. For the service, `SEAL_SPRACHE` is in `/etc/seal/seal.env`. The commands also have English names: `seal-api key generate`, `key show`, `tenant add`, `tenant list`, `tenant block`, `tenant unblock`, `headers`, `help`; the German names stay valid, in both languages.
 
 ## Improving or releasing a translation
 
-1. Change texts in `portal/texte/<kürzel>.toml` and `crates/seal-api/texte/<kürzel>.json` (`<kürzel>` is the language code).
-2. Once a native speaker has reviewed the whole file, set `maschinell = false` in `portal/texte/<kürzel>.toml`; the notice in the footer disappears, and the test `ersatztext_und_kennzeichnung` has to be adjusted.
-3. Translate legal texts (optional): create `portal/inhalt/<kürzel>/<seite>.md`, the template is `portal/inhalt/de/`. As soon as the file exists, it replaces the English text. Have it checked by a lawyer first.
+1. Change texts in `portal/texts/<kürzel>.toml` and `crates/seal-api/texts/<kürzel>.json` (`<kürzel>` is the language code).
+2. Once a native speaker has reviewed the whole file, set `maschinell = false` in `portal/texts/<kürzel>.toml`; the notice in the footer disappears, and the test `ersatztext_und_kennzeichnung` has to be adjusted.
+3. Translate legal texts (optional): create `portal/content/<kürzel>/<seite>.md`, the template is `portal/content/de/`. As soon as the file exists, it replaces the English text. Have it checked by a lawyer first.
 4. `cargo test --workspace`, then build and publish (see [portal.md](portal.md)).
 
 ## Adding a language
 
-1. Copy `portal/texte/en.toml` to `portal/texte/<kürzel>.toml` and translate it.
-2. Copy `crates/seal-api/texte/en.json` to `crates/seal-api/texte/<kürzel>.json`, translate it and enter the code in `crates/seal-api/src/texte.rs`.
-3. Enter the code in the language list of `deploy/nginx/seals.ppc.at` and `deploy/apache/seals.ppc.at.conf` (error pages) and in `crates/portal-bau/tests/bauen.rs`.
+1. Copy `portal/texts/en.toml` to `portal/texts/<kürzel>.toml` and translate it.
+2. Copy `crates/seal-api/texts/en.json` to `crates/seal-api/texts/<kürzel>.json`, translate it and enter the code in `crates/seal-api/src/texte.rs`.
+3. Enter the code in the language list of `deploy/nginx/seals.ppc.at` and `deploy/apache/seals.ppc.at.conf` (error pages) and in `crates/portal-build/tests/bauen.rs`.
 4. Add to the table above. The tests report every place that was forgotten.

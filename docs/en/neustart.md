@@ -2,7 +2,7 @@
 
 *Deutsch: [neustart.md](../neustart.md)*
 
-As of 0.3.1 (23.12.2026). Applies to a server set up according to [installation.md](installation.md). In case of problems: [fehlersuche.md](fehlersuche.md).
+As of 0.4.0 (23.12.2026). Applies to a server set up according to [installation.md](installation.md). In case of problems: [fehlersuche.md](fehlersuche.md).
 
 Commands on the server are Bash (as `sealsadmin`, with `sudo`); commands on the Windows PC are PowerShell. `sealsadmin` is the administration user from [installation.md](installation.md).
 
@@ -56,11 +56,11 @@ If `/run/reboot-required` does not exist and `needrestart` reports no outdated k
 ```bash
 sudo systemctl restart seal-api
 systemctl is-active seal-api
-curl -fsS http://127.0.0.1:8092/v1/gesund
+curl -fsS http://127.0.0.1:8092/v1/health
 journalctl -u seal-api -n 5 --no-pager
 ```
 
-`active`, `"status":"gesund"`, in the journal `lauscht auf 127.0.0.1:8092` (with `SEAL_SPRACHE=en`: `listening on 127.0.0.1:8092`). On start, `seal-api` loads all entries from the database and checks them against the last checkpoint; with large logs this takes a few seconds. Submitted hashes are not lost in a restart (they are in the database before `202` is returned).
+`active`, `"status":"healthy"`, in the journal `lauscht auf 127.0.0.1:8092` (with `SEAL_SPRACHE=en`: `listening on 127.0.0.1:8092`). On start, `seal-api` loads all entries from the database and checks them against the last checkpoint; with large logs this takes a few seconds. Submitted hashes are not lost in a restart (they are in the database before `202` is returned).
 
 ### Entry point: nginx
 
@@ -145,11 +145,11 @@ If the systemd unit in the sedat repository has changed (`git diff v0.2.17 v0.2.
 
 ### Portal and Seda
 
-Publish new web pages (reloads Seda if Seda is running; the old version stays in `/var/www/seals.alt`):
+Publish new web pages (reloads Seda if Seda is running; the old version stays in `/var/www/seals.old`):
 
 ```bash
 cd /opt/ppc-sealservice
-cargo run --locked --release -p portal-bau
+cargo run --locked --release -p portal-build
 sudo seal-portal-veroeffentlichen /opt/ppc-sealservice/portal/dist
 ```
 
@@ -162,7 +162,7 @@ sudo systemctl restart seda
 curl -sSI http://127.0.0.1:8094/de/ | head -1
 ```
 
-Back to the previous version of the web pages: `sudo mv /var/www/seals /var/www/seals.kaputt`, `sudo mv /var/www/seals.alt /var/www/seals`, then `sudo systemctl reload seda`.
+Back to the previous version of the web pages: `sudo mv /var/www/seals /var/www/seals.broken`, `sudo mv /var/www/seals.old /var/www/seals`, then `sudo systemctl reload seda`.
 
 ### Other services, only if needed
 
@@ -226,7 +226,7 @@ chronyc tracking | grep -E 'Leap status|System time'
 sudo nft list ruleset | head -5
 sudo -u seal psql -d seal -c 'select 1;'
 curl -sSI https://seals.ppc.at/ | head -1
-curl -fsS https://seals.ppc.at/v1/gesund
+curl -fsS https://seals.ppc.at/v1/health
 df -h / /var/lib/seal
 journalctl -b -p err --no-pager
 ```
@@ -243,7 +243,7 @@ Expected:
 | `nft list ruleset` | begins with `table inet filter` |
 | `psql` | one line with `1` |
 | `curl … /` | `HTTP/2 200` (sedat: `503` if `seal-api` is not running) |
-| `curl … /v1/gesund` | `"status":"gesund"` |
+| `curl … /v1/health` | `"status":"healthy"` |
 | `df -h` | less than 80 % used |
 | `journalctl -b -p err` | no new errors since the start (single messages from hardware drivers of a VM are mostly harmless) |
 
@@ -263,6 +263,6 @@ From the Windows PC (PowerShell), to see what customers see:
 Invoke-WebRequest https://seals.ppc.at/ -UseBasicParsing | Select-Object StatusCode
 ```
 
-Expected: `200`. In addition `Invoke-RestMethod https://seals.ppc.at/v1/gesund` with `status` = `gesund`.
+Expected: `200`. In addition `Invoke-RestMethod https://seals.ppc.at/v1/health` with `status` = `healthy`.
 
 If something deviates: [fehlersuche.md](fehlersuche.md).

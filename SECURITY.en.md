@@ -11,4 +11,4 @@ Please report confidentially to **security@ppc.at** (address and encryption key 
 ## Security reports and audits
 
 * Automatic report: branch [`sicherheitsberichte`](https://github.com/WPreier/ppc-sealservice/tree/sicherheitsberichte), file `aktuell.md` (in German).
-* Procedure: [docs/en/sicherheitsaudit.md](docs/en/sicherheitsaudit.md); audits under `sicherheit/audits/`.
+* Procedure: [docs/en/sicherheitsaudit.md](docs/en/sicherheitsaudit.md); audits under `security/audits/`.

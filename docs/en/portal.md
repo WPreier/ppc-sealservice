@@ -2,32 +2,32 @@
 
 *Deutsch: [portal.md](../portal.md)*
 
-As of 0.3.1 (23.12.2026), stage 1 of the [plan](portal-plan.md). The portal is the set of web pages under `https://seals.ppc.at/`: anonymous entry page, legal pages and CRA documents in 22 languages ([sprachen.md](sprachen.md)). Application, login and support exist as pages; the functions follow from stage 2 (0.4.0).
+As of 0.4.0 (23.12.2026), stage 1 of the [plan](portal-plan.md). The portal is the set of web pages under `https://seals.ppc.at/`: anonymous entry page, legal pages and CRA documents in 22 languages ([sprachen.md](sprachen.md)). Application, login and support exist as pages; the functions follow from stage 2 (0.5.0).
 
 ## Structure
 
 ```
 portal/
 ├── seiten.toml            pages (path, template), error pages, CRA documents from the repository
-├── texte/<sprache>.toml   all short texts, one file per language (22 languages)
-├── inhalt/de/, inhalt/en/ long texts in Markdown (legal classification, legal notice, privacy,
+├── texts/<sprache>.toml   all short texts, one file per language (22 languages)
+├── content/<sprache>/     long texts in Markdown (legal classification, legal notice, privacy,
 │                          terms of use, accessibility)
-├── vorlagen/              HTML templates (minijinja), security.txt, robots.txt
+├── templates/             HTML templates (minijinja), security.txt, robots.txt
 ├── assets/                portal.css, logo (SVG light/dark, PNG), favicon.svg
 ├── tests/                 browser checks (Node.js, Playwright, axe-core, html-validate)
-└── dist/                  result of portal-bau (not in the repository)
+└── dist/                  result of portal-build (not in the repository)
 ```
 
-The program [`portal-bau`](../../crates/portal-bau) (Rust) builds `portal/dist/` from it:
+The program [`portal-build`](../../crates/portal-build) (Rust) builds `portal/dist/` from it:
 
 | Path | Content |
 |---|---|
 | `/` | language selection (22 languages) |
 | `/de/`, `/en/`, `/fr/` … | home page |
-| `/<sprache>/anmeldung/`, `login/`, `support/` | pages "in preparation" with contact address (function from 0.4.0); `<sprache>` is the language code |
+| `/<sprache>/registration/`, `login/`, `support/` | pages "in preparation" with contact address (function from 0.5.0); `<sprache>` is the language code |
 | `/<sprache>/cra/` | CRA documents with size and SHA-256; the files themselves under `/cra/` |
-| `/<sprache>/einordnung/`, `impressum/`, `datenschutz/`, `nutzungsbedingungen/`, `barrierefreiheit/` | legal pages (classification, legal notice, privacy, terms of use, accessibility); text in German and English, in the other languages the English text with a notice |
-| `/<sprache>/fehler/404.html` etc. | error pages for nginx and Apache |
+| `/<sprache>/classification/`, `imprint/`, `privacy/`, `terms/`, `accessibility/` | legal pages (classification, legal notice, privacy, terms of use, accessibility); text in German and English, in the other languages the English text with a notice |
+| `/<sprache>/error/404.html` etc. | error pages for nginx and Apache |
 | `/.well-known/security.txt` | contact for security reports according to RFC 9116, expires 180 days after the build |
 | `/assets/` | CSS, logo, favicon |
 
@@ -45,11 +45,11 @@ The manufacturer details in the legal notice and in the footer come from `[works
 In the root directory of the repository:
 
 ```powershell
-cargo run -p portal-bau
-cargo test -p portal-bau
+cargo run -p portal-build
+cargo test -p portal-build
 ```
 
-`portal-bau` reports `323 Dateien nach portal/dist geschrieben.` (323 files written). The pages can be viewed without a server, but the links begin with `/`; a small local server works better, for example with Python: `python -m http.server 8000 --directory portal/dist`, then `http://localhost:8000/de/`.
+`portal-build` reports `323 Dateien nach portal/dist geschrieben.` (323 files written). The pages can be viewed without a server, but the links begin with `/`; a small local server works better, for example with Python: `python -m http.server 8000 --directory portal/dist`, then `http://localhost:8000/de/`.
 
 The Rust tests check: the same keys in all language files, all Markdown texts in German and English, every page linked to all languages, marking of machine translations, language list in nginx and Apache, every document in German and English with valid links, no `<script>`, no inline style, no event attribute, no third-party resources, exactly one `h1`, `lang`, skip link and its target, `alt` and size of images, unique `id`, all internal links reachable, `security.txt` according to RFC 9116, SHA-256 of the CRA documents on the page, and that the CSP is word for word the same in sedat, nginx and Apache.
 
@@ -66,13 +66,13 @@ All pages are checked: HTML with html-validate (rules `recommended` and `a11y`),
 
 ## Changing texts, new language
 
-* **Change a text:** in `portal/texte/<sprache>.toml` (always in all languages) or `portal/inhalt/<sprache>/<seite>.md` (German and English). Then `cargo test -p portal-bau`.
+* **Change a text:** in `portal/texts/<sprache>.toml` (always in all languages) or `portal/content/<sprache>/<seite>.md` (German and English). Then `cargo test -p portal-build`.
 * **New page:** entry in `portal/seiten.toml`, texts under `[seiten.<id>]` in every language file, with `inhalt = true` a Markdown file in German and English.
 * **New language, reviewing and releasing a translation:** see [sprachen.md](sprachen.md).
 
 ## Delivery
 
-The portal is built on the server as `sealsadmin` in `/opt/ppc-sealservice` and published with [`seal-portal-veroeffentlichen`](../../deploy/portal/seal-portal-veroeffentlichen) to `/var/www/seals` (see [installation.md](installation.md), section 10a). The script swaps the directory in one step, keeps the previous version as `/var/www/seals.alt` and reloads Seda.
+The portal is built on the server as `sealsadmin` in `/opt/ppc-sealservice` and published with [`seal-portal-veroeffentlichen`](../../deploy/portal/seal-portal-veroeffentlichen) to `/var/www/seals` (see [installation.md](installation.md), section 10a). The script swaps the directory in one step, keeps the previous version as `/var/www/seals.old` and reloads Seda.
 
 | Entry point | Who serves `/var/www/seals` | Configuration |
 |---|---|---|

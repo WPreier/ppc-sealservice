@@ -10,8 +10,8 @@
 #     /etc/nginx/snippets/ppc-seal-portal.conf (deploy/nginx/ppc-seal-portal.conf)
 
 # Ratenbegrenzung je Client-IP für die API (Zone gilt für den ganzen http-Block)
-# Fehlerseiten des Portals in der Sprache der aufgerufenen Adresse (/fr/… → /fr/fehler/404.html),
-# sonst Deutsch. Sprachliste wie in portal/texte/ (Test in crates/portal-bau).
+# Fehlerseiten des Portals in der Sprache der aufgerufenen Adresse (/fr/… → /fr/error/404.html),
+# sonst Deutsch. Sprachliste wie in portal/texts/ (Test in crates/portal-build).
 map $uri $ppc_sprache {
     default de;
     "~^/(?<ppc_kuerzel>ca|cs|da|de|en|es|et|fi|fr|gl|hr|hu|it|lt|lv|nl|pl|pt|ro|sk|sl|sv)/" $ppc_kuerzel;
@@ -91,11 +91,11 @@ server {
     }
 
     # Öffentliches Log (Checkpoint, Kacheln), Tagessiegel, öffentliche Schlüssel
-    location ~ ^/(log|siegel|schluessel)/ {
+    location ~ ^/(log|seals|keys)/ {
         proxy_pass http://seal_api;
     }
 
-    # Portal: statische Seiten aus /var/www/seals (gebaut mit portal-bau, docs/portal.md).
+    # Portal: statische Seiten aus /var/www/seals (gebaut mit portal-build, docs/portal.md).
     # add_header in einer location ersetzt die Köpfe des server-Blocks, daher vollständig.
     location / {
         root /var/www/seals;
@@ -117,8 +117,8 @@ server {
     }
 
     # Eigene Fehlerseiten des Portals (nur für Fehler von nginx selbst, nicht für Antworten von seal-api)
-    error_page 404 /$ppc_sprache/fehler/404.html;
-    error_page 429 /$ppc_sprache/fehler/429.html;
-    error_page 500 502 504 /$ppc_sprache/fehler/500.html;
-    error_page 503 /$ppc_sprache/fehler/503.html;
+    error_page 404 /$ppc_sprache/error/404.html;
+    error_page 429 /$ppc_sprache/error/429.html;
+    error_page 500 502 504 /$ppc_sprache/error/500.html;
+    error_page 503 /$ppc_sprache/error/503.html;
 }

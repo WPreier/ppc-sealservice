@@ -1,6 +1,6 @@
 # Sicherheitsbericht nach CRA (ci/sicherheitsbericht.sh): wöchentlich, nach jedem
 # Merge in main und von Hand. Jeder Bericht wird auf dem Zweig
-# `sicherheitsberichte` abgelegt (berichte/JJJJ/JJJJ-MM-TT-<commit>.md, aktuell.md),
+# `sicherheitsberichte` abgelegt (reports/JJJJ/JJJJ-MM-TT-<commit>.md, aktuell.md),
 # damit der Verlauf online und unveränderlich in der Git-Historie liegt.
 name: Sicherheitsbericht
 
@@ -31,7 +31,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: sicherheitsbericht
-          path: ziel/sicherheitsbericht/bericht.*
+          path: build/security-report/bericht.*
       - name: Auf dem Zweig sicherheitsberichte ablegen
         run: |
           set -euo pipefail
@@ -50,11 +50,13 @@ jobs:
             git -C /tmp/sb rm -rfq .
             printf '# Sicherheitsberichte\n\nAutomatisch erzeugt von `ci/sicherheitsbericht.sh` (CRA Anhang I Teil II). Neuester Bericht: [aktuell.md](aktuell.md).\n' > /tmp/sb/README.md
           fi
-          mkdir -p "/tmp/sb/berichte/$jahr"
-          cp ziel/sicherheitsbericht/bericht.md "/tmp/sb/berichte/$jahr/$tag-$commit.md"
-          cp ziel/sicherheitsbericht/bericht.json "/tmp/sb/berichte/$jahr/$tag-$commit.json"
-          cp ziel/sicherheitsbericht/bericht.md /tmp/sb/aktuell.md
-          cp ziel/sicherheitsbericht/bericht.json /tmp/sb/aktuell.json
+          # Bis 0.3.1 hieß der Ordner berichte/; einmalig umbenennen (Verlauf bleibt in Git).
+          if [ -d /tmp/sb/berichte ] && [ ! -e /tmp/sb/reports ]; then git -C /tmp/sb mv berichte reports; fi
+          mkdir -p "/tmp/sb/reports/$jahr"
+          cp build/security-report/bericht.md "/tmp/sb/reports/$jahr/$tag-$commit.md"
+          cp build/security-report/bericht.json "/tmp/sb/reports/$jahr/$tag-$commit.json"
+          cp build/security-report/bericht.md /tmp/sb/aktuell.md
+          cp build/security-report/bericht.json /tmp/sb/aktuell.json
           git -C /tmp/sb add -A
           git -C /tmp/sb commit -qm "Sicherheitsbericht $tag ($commit)" || exit 0
           git -C /tmp/sb push origin sicherheitsberichte

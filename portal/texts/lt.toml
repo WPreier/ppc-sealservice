@@ -1,0 +1,188 @@
+# Lithuanian texts of the portal (machine translation, see docs/en/sprachen.md). Every
+# language needs exactly the same keys (checked by the test in crates/portal-build).
+
+[sprache]
+name = "Lietuvių"
+# true: machine translation, shows a note in the footer. Set to false after review by a
+# native speaker.
+maschinell = true
+
+[sprachwahl]
+text = "Nemokami, nepriklausomai patikrinami antspaudai jūsų CRA dokumentams."
+
+[allgemein]
+sprung = "Pereiti prie turinio"
+logo_alt = "PPC – Penguin Power Communications, į pradžios puslapį"
+sprachen_label = "Kalba"
+navigation_label = "Pagrindinis naršymas"
+fuss_label = "Teisinė ir bendroji informacija"
+hinweis_einordnung = "PPC-Seal yra nemokama, pelno nesiekianti atvirojo kodo paslauga. PPC-Seal antspaudas nėra kvalifikuotas elektroninis spaudas pagal eIDAS reglamentą."
+mehr_einordnung = "Teisinis vertinimas"
+quelltext = "Pirminis kodas „GitHub“"
+lizenz = "Kodas ir dokumentacija pagal Apache-2.0 licenciją"
+in_vorbereitung = "Ši funkcija rengiama ir netrukus bus prieinama."
+bis_dahin = "Iki tol su mumis galite susisiekti el. paštu"
+was_kommt = "Ką čia rasite"
+uebersetzung_hinweis = "Ši kalbinė versija išversta automatiškai ir jos dar nepatikrino gimtakalbiai. Kilus abejonių, galioja versija vokiečių kalba."
+uebersetzung_link = "Į versiją vokiečių kalba"
+rechtstext_hinweis = "Šis teisinis tekstas pateikiamas tik vokiečių ir anglų kalbomis. Toliau pateikiamas vertimas į anglų kalbą; privaloma yra versija vokiečių kalba."
+
+[seiten.start]
+titel = "Nemokami antspaudai CRA dokumentams"
+kurz = "Pradžia"
+beschreibung = "PPC-Seal nemokamai užantspauduoja jūsų CRA dokumentų maišos reikšmes viešame skaidrumo žurnale. Kiekvieną įrodymą galima patikrinti be PPC."
+ueberschrift = "Įrodomai nepakeista: nemokami antspaudai jūsų CRA dokumentams"
+einleitung = "PPC-Seal užfiksuoja, kad jūsų SBOM, techniniai dokumentai, atitikties deklaracija ar saugumo ataskaitos tam tikru metu buvo būtent tokie. Jūsų failai niekada nepalieka jūsų kompiuterio: paslauga gauna tik maišos reikšmę."
+knopf_anmeldung = "Prašyti nemokamos paskyros"
+knopf_login = "Prisijungti"
+unter_knoepfen = "Profesinę veiklą vykdantiems programinės įrangos kūrėjams visame pasaulyje. Kiekvienas prašymas peržiūrimas asmeniškai. Prisijungiama tik prieigos raktu (passkey), be slaptažodžio."
+ablauf_titel = "Kaip tai veikia"
+vorteile_titel = "Ką siūlo PPC-Seal"
+fuerwen_titel = "Kam skirta PPC-Seal?"
+fuerwen_text = "Įmonėms ir individualią veiklą vykdantiems asmenims, kurie kuria programinę įrangą ir nori įrodomai saugoti dokumentus pagal Kibernetinio atsparumo aktą (CRA). Privatūs asmenys neturi pareigų pagal CRA ir negali prašyti paskyros. Registracijai reikia institucijoje patikrinamo įmonės patvirtinimo, pavyzdžiui, ES PVM mokėtojo kodo, įrašo juridinių asmenų ar veiklos registre arba LEI."
+cra_titel = "PPC-Seal CRA dokumentai"
+cra_text = "PPC-Seal taip pat skelbia savo dokumentus. Juos galite atsisiųsti ir patikrinti be paskyros."
+cra_link = "Į CRA dokumentus"
+einordnung_titel = "Teisinis vertinimas"
+einordnung_text = "PPC-Seal sukurta ir dokumentuota pagal Kibernetinio atsparumo akto reikalavimus ir padeda vykdyti jame nustatytas pareigas. Tai nėra patikimumo užtikrinimo paslauga pagal eIDAS reglamentą; PPC-Seal antspaudas nėra nei kvalifikuotas elektroninis spaudas, nei kvalifikuota laiko žyma."
+hilfe_titel = "Pagalba"
+hilfe_text = "Turite techninių klausimų arba praradote prieigos raktą? Mielai padėsime:"
+
+[[seiten.start.ablauf]]
+titel = "1. Apskaičiuokite maišos reikšmę"
+text = "Savo failo SHA-256 maišos reikšmę apskaičiuojate savo kompiuteryje. Pats failas niekada neperduodamas."
+
+[[seiten.start.ablauf]]
+titel = "2. Užantspauduokite"
+text = "PPC-Seal įrašo maišos reikšmę į viešą skaidrumo žurnalą ir kas minutę dvigubai pasirašo jo būseną: Ed25519 ir kvantiniams kompiuteriams atspariu ML-DSA-65."
+
+[[seiten.start.ablauf]]
+titel = "3. Patikrinkite nepriklausomai"
+text = "Gaunate įrodymą, kurį kiekvienas gali patikrinti atviromis priemonėmis, neprivalėdamas pasitikėti PPC."
+
+[[seiten.start.vorteile]]
+titel = "Nemokama"
+text = "100 antspaudų pradžiai ir dar 10 kiekvieną mėnesį. Nepanaudoti antspaudai išlieka."
+
+[[seiten.start.vorteile]]
+titel = "Jūsų duomenys lieka pas jus"
+text = "Perduodama tik maišos reikšmė, niekada ne dokumentų turinys."
+
+[[seiten.start.vorteile]]
+titel = "Atvira ir patikrinama"
+text = "Pirminis kodas pagal Apache-2.0 licenciją, viešas žurnalas, atviri formatai. Kiekvieną įrodymą galima patikrinti be PPC."
+
+[[seiten.start.vorteile]]
+titel = "Saugus prisijungimas"
+text = "Prisijungiama tik prieigos raktu ir el. paštu gautu patvirtinimo kodu. Nėra slaptažodžio, kurį būtų galima pavogti."
+
+[seiten.anmeldung]
+titel = "Prašyti paskyros"
+kurz = "Prašyti paskyros"
+beschreibung = "Prašyti nemokamos PPC-Seal paskyros. Profesinę veiklą vykdantiems programinės įrangos kūrėjams visame pasaulyje."
+einleitung = "Turėdami nemokamą paskyrą, PPC-Seal užantspauduosite savo CRA dokumentus. Kiekvienas prašymas peržiūrimas asmeniškai."
+punkte = [
+  "Forma įmonėms ir individualią veiklą vykdantiems asmenims su visais duomenimis, aiškiai identifikuojančiais jūsų įmonę.",
+  "Institucijoje patikrinamas patvirtinimas, pavyzdžiui, ES PVM mokėtojo kodas, įrašas juridinių asmenų ar veiklos registre arba LEI, su nuorodomis į oficialius registrus. Nereikia nei nuotraukos, nei asmens dokumento kopijos.",
+  "El. pašto adreso patvirtinimas, tada asmeninė peržiūra ir aktyvavimas.",
+]
+
+[seiten.login]
+titel = "Prisijungti"
+kurz = "Prisijungti"
+beschreibung = "Prisijungimas prie PPC-Seal prieigos raktu ir el. paštu gautu patvirtinimo kodu, be slaptažodžio."
+einleitung = "Prie PPC-Seal prisijungiama be slaptažodžio: prieigos raktu ir el. paštu gautu patvirtinimo kodu."
+punkte = [
+  "Prisijungimas prieigos raktu (pavyzdžiui, Windows Hello, Touch ID, išmaniuoju telefonu arba saugos raktu).",
+  "Papildomai patvirtinimo kodas jūsų el. pašto adresu.",
+  "Paskyroje: visų užantspauduotų dokumentų sąrašas su įrodymais, kvota, API prieiga ir galimybė visam laikui ištrinti paskyrą.",
+]
+
+[seiten.support]
+titel = "Pagalba"
+kurz = "Pagalba"
+beschreibung = "Prašyti techninės pagalbos arba MFA nustatymo iš naujo, jei praradote prieigos raktą."
+einleitung = "Čia gausite pagalbą dėl PPC-Seal arba galėsite prašyti naujos prieigos, jei praradote prieigos raktą."
+punkte = [
+  "Techninės pagalbos prašymas.",
+  "MFA nustatymas iš naujo, jei nebeturite jokio prieigos rakto. Saugumo sumetimais kiekvienas atvejis peržiūrimas asmeniškai.",
+  "Gavimo patvirtinimas su bylos numeriu el. paštu.",
+]
+
+[seiten.cra]
+titel = "PPC-Seal CRA dokumentai"
+kurz = "CRA dokumentai"
+beschreibung = "PPC-Seal dokumentai pagal Kibernetinio atsparumo akto reikalavimus, laisvai atsisiunčiami ir patikrinami."
+einleitung = "PPC-Seal savanoriškai skelbia savo dokumentus pagal Kibernetinio atsparumo akto (Reglamentas (ES) 2024/2847) reikalavimus. Visus failus galima atsisiųsti be paskyros."
+seals_note = "Čia nurodyta kiekvieno failo SHA-256 maišos reikšmė. PPC-Seal antspaudai šiems dokumentams bus pridėti netrukus; tada prie kiekvieno failo bus ir jo įrodymas."
+tabelle_titel = "Dabartinės versijos dokumentai"
+spalte_dokument = "Dokumentas"
+spalte_datei = "Failas"
+spalte_groesse = "Dydis"
+bytes = "baitų"
+weitere_titel = "Kiti dokumentai"
+releases = "Versijos su SBOM (CycloneDX), saugumo ataskaita ir kontrolinėmis sumomis (GitHub)"
+sicherheitsbericht = "Dabartinė automatinė saugumo ataskaita (GitHub)"
+security_txt = "Kontaktai saugumo pranešimams (security.txt)"
+pruefen_titel = "Failo patikrinimas"
+pruefen_text = "Apskaičiuokite atsisiųsto failo SHA-256 maišos reikšmę ir palyginkite ją su reikšme lentelėje, Windows sistemoje naudodami PowerShell arba Linux sistemoje:"
+
+[seiten.cra.dokumente.security]
+titel = "Saugumo politika"
+text = "Pranešimas apie pažeidžiamumus, gamintojas, koordinuotas atskleidimas"
+
+[seiten.cra.dokumente.changelog]
+titel = "Pakeitimų žurnalas"
+text = "Visos versijos: kas, ką ir kada"
+
+[seiten.cra.dokumente.notice]
+titel = "Pastabos (NOTICE)"
+text = "Autorių teisės, gamintojas, licencijos pastabos"
+
+[seiten.cra.dokumente.lizenz]
+titel = "Licencija"
+text = "Apache License 2.0"
+
+[seiten.einordnung]
+titel = "Teisinis vertinimas"
+kurz = "Teisinis vertinimas"
+beschreibung = "Kas yra ir kas nėra PPC-Seal: CRA, eIDAS ir Austrijos įstatymas NISG 2026."
+
+[seiten.impressum]
+titel = "Teisinė informacija"
+kurz = "Teisinė informacija"
+beschreibung = "Teisinė informacija (Impressum) apie PPC-Seal."
+
+[seiten.datenschutz]
+titel = "Privatumo pranešimas"
+kurz = "Duomenų apsauga"
+beschreibung = "Kaip PPC-Seal tvarko asmens duomenis."
+
+[seiten.nutzungsbedingungen]
+titel = "Naudojimo sąlygos"
+kurz = "Naudojimo sąlygos"
+beschreibung = "Nemokamos paslaugos PPC-Seal naudojimo sąlygos."
+
+[seiten.barrierefreiheit]
+titel = "Prieinamumo pareiškimas"
+kurz = "Prieinamumas"
+beschreibung = "Kiek prieinama yra PPC-Seal ir kaip pranešti mums apie kliūtis."
+
+[fehler]
+zur_startseite = "Į pradžios puslapį"
+
+[fehler.404]
+titel = "Puslapis nerastas"
+text = "Tokio puslapio nėra. Galbūt pasikeitė adresas."
+
+[fehler.429]
+titel = "Per daug užklausų"
+text = "Per trumpą laiką išsiuntėte labai daug užklausų. Šiek tiek palaukite ir bandykite dar kartą."
+
+[fehler.500]
+titel = "Vidinė klaida"
+text = "Apdorojant jūsų užklausą įvyko klaida. Bandykite dar kartą vėliau."
+
+[fehler.503]
+titel = "Laikinai neprieinama"
+text = "PPC-Seal vykdomi priežiūros darbai arba paslauga perkrauta. Bandykite dar kartą po kelių minučių."

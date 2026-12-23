@@ -138,7 +138,7 @@ impl Speicher {
         c.batch_execute(SCHEMA).await.map_err(db)
     }
 
-    /// Prüft die Verbindung (für `/v1/gesund`).
+    /// Prüft die Verbindung (für `/v1/health`).
     pub async fn gesund(&self) -> Ergebnis<()> {
         let c = self.verbindung().await?;
         c.query_one("SELECT 1", &[]).await.map_err(db)?;

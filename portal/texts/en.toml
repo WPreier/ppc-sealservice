@@ -1,0 +1,188 @@
+# English texts of the portal. Every language needs exactly the same keys
+# (checked by the test in crates/portal-build).
+
+[sprache]
+name = "English"
+# true: Fassung ist maschinell übersetzt, Hinweis in der Fußzeile. Nach Prüfung durch
+# Muttersprachler auf false setzen.
+maschinell = true
+
+[sprachwahl]
+text = "Free, independently verifiable seals for your CRA documents."
+
+[allgemein]
+sprung = "Skip to content"
+logo_alt = "PPC – Penguin Power Communications, to the home page"
+sprachen_label = "Language"
+navigation_label = "Main navigation"
+fuss_label = "Legal and information"
+hinweis_einordnung = "PPC-Seal is a free, non-profit open source service. A PPC-Seal seal is not a qualified electronic seal under the eIDAS Regulation."
+mehr_einordnung = "Legal classification"
+quelltext = "Source code on GitHub"
+lizenz = "Code and documentation under Apache-2.0"
+in_vorbereitung = "This function is being prepared and will be available shortly."
+bis_dahin = "Until then, please contact us by email at"
+was_kommt = "What you will find here"
+uebersetzung_hinweis = "This language version was translated by machine and has not yet been reviewed by native speakers. In case of doubt, the German version applies."
+uebersetzung_link = "Go to the German version"
+rechtstext_hinweis = "This legal text is available in German and English only. The English translation is shown below; the German version is binding."
+
+[seiten.start]
+titel = "Free seals for CRA documents"
+kurz = "Home"
+beschreibung = "PPC-Seal seals hashes of your CRA documents free of charge in a public transparency log. Every proof can be verified without PPC."
+ueberschrift = "Provably unchanged: free seals for your CRA documents"
+einleitung = "PPC-Seal records that your SBOM, technical documentation, declaration of conformity or security reports existed exactly like this at a given time. Your files never leave your computer: the service only receives a hash."
+knopf_anmeldung = "Request a free account"
+knopf_login = "Sign in"
+unter_knoepfen = "For software developers acting in a professional capacity, worldwide. Every request is reviewed personally. Sign-in with a passkey only, no password."
+ablauf_titel = "How it works"
+vorteile_titel = "What PPC-Seal offers"
+fuerwen_titel = "Who is PPC-Seal for?"
+fuerwen_text = "For companies and sole traders who develop software and want to keep documents verifiably under the Cyber Resilience Act. Private individuals have no obligations under the CRA and cannot request an account. To register you need proof of your business that an authority can verify, such as an EU VAT number, an entry in a company or trade register, or an LEI."
+cra_titel = "CRA documents of PPC-Seal"
+cra_text = "PPC-Seal discloses its own documents too. You can download and verify them without an account."
+cra_link = "Go to the CRA documents"
+einordnung_titel = "Legal classification"
+einordnung_text = "PPC-Seal was developed and documented following the requirements of the Cyber Resilience Act and helps you meet its obligations. It is not a trust service under the eIDAS Regulation; a PPC-Seal seal is neither a qualified electronic seal nor a qualified time stamp."
+hilfe_titel = "Help and support"
+hilfe_text = "Technical questions or lost your passkey? We are happy to help:"
+
+[[seiten.start.ablauf]]
+titel = "1. Compute the hash"
+text = "You compute the SHA-256 hash of your file on your own computer. The file itself is never transferred."
+
+[[seiten.start.ablauf]]
+titel = "2. Seal"
+text = "PPC-Seal adds the hash to a public transparency log and signs its state every minute twice, with Ed25519 and the quantum-safe ML-DSA-65."
+
+[[seiten.start.ablauf]]
+titel = "3. Verify independently"
+text = "You receive a proof that anyone can verify with open tools, without having to trust PPC."
+
+[[seiten.start.vorteile]]
+titel = "Free of charge"
+text = "100 seals to start with and 10 more every month. Unused seals are kept."
+
+[[seiten.start.vorteile]]
+titel = "Your data stays with you"
+text = "Only the hash is transferred, never the content of your documents."
+
+[[seiten.start.vorteile]]
+titel = "Open and verifiable"
+text = "Source code under Apache-2.0, public log, open formats. Every proof can be verified without PPC."
+
+[[seiten.start.vorteile]]
+titel = "Secure sign-in"
+text = "Sign-in with a passkey and a confirmation code by email only. There is no password that could be stolen."
+
+[seiten.anmeldung]
+titel = "Request an account"
+kurz = "Request account"
+beschreibung = "Request a free PPC-Seal account. For software developers acting in a professional capacity, worldwide."
+einleitung = "With a free account you can seal your CRA documents with PPC-Seal. Every request is reviewed personally."
+punkte = [
+  "A form for companies and sole traders with all details that clearly identify your business.",
+  "Proof that an authority can verify, for example an EU VAT number, an entry in a company or trade register, or an LEI, with links to the official registers. No photo and no copy of an ID.",
+  "Confirmation of your email address, then personal review and activation.",
+]
+
+[seiten.login]
+titel = "Sign in"
+kurz = "Sign in"
+beschreibung = "Sign in to PPC-Seal with a passkey and a confirmation code by email, without a password."
+einleitung = "Signing in to PPC-Seal works without a password: with your passkey and a confirmation code by email."
+punkte = [
+  "Sign-in with a passkey (for example Windows Hello, Touch ID, a smartphone or a security key).",
+  "In addition, a confirmation code sent to your email address.",
+  "In your account: a list of all sealed documents with proofs, your quota, API access and the option to delete your account permanently.",
+]
+
+[seiten.support]
+titel = "Support"
+kurz = "Support"
+beschreibung = "Ask for technical support or request an MFA reset if you lost your passkey."
+einleitung = "Get help with PPC-Seal here, or request new access if you lost your passkey."
+punkte = [
+  "Request for technical support.",
+  "MFA reset if you no longer have a passkey. For security reasons, every reset is reviewed personally.",
+  "Confirmation of receipt with a case number by email.",
+]
+
+[seiten.cra]
+titel = "CRA documents of PPC-Seal"
+kurz = "CRA documents"
+beschreibung = "PPC-Seal's documents following the Cyber Resilience Act, free to download and verify."
+einleitung = "PPC-Seal voluntarily discloses its own documents following the requirements of the Cyber Resilience Act (Regulation (EU) 2024/2847). All files can be downloaded without an account."
+seals_note = "The SHA-256 hash of each file is listed here. PPC-Seal seals for these documents will follow shortly; each file will then have its proof next to it."
+tabelle_titel = "Documents for the current version"
+spalte_dokument = "Document"
+spalte_datei = "File"
+spalte_groesse = "Size"
+bytes = "bytes"
+weitere_titel = "Further documents"
+releases = "Releases with SBOM (CycloneDX), security report and checksums (GitHub)"
+sicherheitsbericht = "Current automatic security report (GitHub)"
+security_txt = "Contact for security reports (security.txt)"
+pruefen_titel = "Verify a file"
+pruefen_text = "Compute the SHA-256 hash of the downloaded file and compare it with the value in the table, on Windows in PowerShell or on Linux:"
+
+[seiten.cra.dokumente.security]
+titel = "Security policy"
+text = "Reporting vulnerabilities, manufacturer, coordinated disclosure"
+
+[seiten.cra.dokumente.changelog]
+titel = "Changelog"
+text = "All versions with who, what and when"
+
+[seiten.cra.dokumente.notice]
+titel = "Notices (NOTICE)"
+text = "Copyright, manufacturer, licence notices"
+
+[seiten.cra.dokumente.lizenz]
+titel = "Licence"
+text = "Apache License 2.0"
+
+[seiten.einordnung]
+titel = "Legal classification"
+kurz = "Legal classification"
+beschreibung = "What PPC-Seal is and what it is not: CRA, eIDAS and the Austrian NIS Act 2026."
+
+[seiten.impressum]
+titel = "Legal notice"
+kurz = "Legal notice"
+beschreibung = "Legal notice (Impressum) of PPC-Seal."
+
+[seiten.datenschutz]
+titel = "Privacy notice"
+kurz = "Privacy"
+beschreibung = "How PPC-Seal processes personal data."
+
+[seiten.nutzungsbedingungen]
+titel = "Terms of use"
+kurz = "Terms of use"
+beschreibung = "Terms of use for the free PPC-Seal service."
+
+[seiten.barrierefreiheit]
+titel = "Accessibility statement"
+kurz = "Accessibility"
+beschreibung = "How accessible PPC-Seal is and how to report barriers."
+
+[fehler]
+zur_startseite = "Go to the home page"
+
+[fehler.404]
+titel = "Page not found"
+text = "This page does not exist. The address may have changed."
+
+[fehler.429]
+titel = "Too many requests"
+text = "You sent a lot of requests in a short time. Please wait a moment and try again."
+
+[fehler.500]
+titel = "Internal error"
+text = "An error occurred while processing your request. Please try again later."
+
+[fehler.503]
+titel = "Temporarily unavailable"
+text = "PPC-Seal is under maintenance or overloaded. Please try again in a few minutes."

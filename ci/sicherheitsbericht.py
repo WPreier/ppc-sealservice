@@ -112,7 +112,7 @@ z.append(f"Erstellt {bericht['erstellt']} aus Commit `{bericht['commit'][:12]}`.
 z.append("")
 z.append("Grundlage: Cyber Resilience Act (Verordnung (EU) 2024/2847), Anhang I Teil II: Komponenten erfassen (SBOM), "
          "Schwachstellen erkennen, bewerten, zeitnah beheben und dokumentieren. Der Bericht entsteht automatisch; "
-         "die Bewertungen stammen aus `sicherheit/bewertungen.toml`.")
+         "die Bewertungen stammen aus `security/bewertungen.toml`.")
 z.append("")
 z.append("| Prüfung | Ergebnis |")
 z.append("|---|---|")

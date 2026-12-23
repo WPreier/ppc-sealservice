@@ -9,7 +9,8 @@ Applies to ppc-sealservice as well as to PPCShop and ShopPlan (rule by Wolfgang 
 * **Semantic versions** `MAJOR.MINOR.PATCH` in the workspace (`Cargo.toml`, `workspace.package.version`; all crates inherit them). Before 1.0.0: MINOR for new features or changed interfaces, PATCH for fixes, documentation and CI.
 * **Every change** that goes into `main` gets a new version and an entry in the [CHANGELOG](../../CHANGELOG.en.md) with who, what, when (and the request it comes from).
 * **Consistent:** The same number is in `Cargo.toml`, `Cargo.lock`, the topmost CHANGELOG entry (with date) and the header line of the README, each also in the English version (`CHANGELOG.en.md`, `README.en.md`). `ci/version.sh` checks this in CI on every push.
-* **Interfaces** carry their own version in the path (`/v1/…`) and in the format (`ppc-seal/1`, `ppc-nachweis/1`). An incompatible change needs `/v2/`; `/v1/` stays for at least 24 months.
+* **Interfaces** carry their own version in the path (`/v1/…`) and in the format (`ppc-seal/1`, `ppc-proof/1`). An incompatible change needs `/v2/`; `/v1/` stays for at least 24 months. One-time exception: with 0.4.0 the names in `/v1/` were changed to English before the public launch (request by Wolfgang Preier, 23.12.2026; old and new names in [api.md](api.md)).
+* **Names:** paths, headers, fields and error codes of the API and all folders have English names (since 0.4.0).
 * **Formats for the long term:** Log, tiles, checkpoints, seals and proofs must remain verifiable for 10 years. Old formats are never removed, only added to.
 * **Two languages:** Every document exists in German and English (`docs/x.md` and `docs/en/x.md`, otherwise `X.md` and `X.en.md`); German prevails. A test requires both versions and checks all links (see [sprachen.md](sprachen.md)).
 * **Documentation** is in the repository (`docs/`), is updated with the same change and is under Apache-2.0 like the code (up to 0.1.4: CC0).
@@ -65,4 +66,4 @@ git bundle create ppc-sealservice-X.Y.Z.bundle --all
 git bundle verify ppc-sealservice-X.Y.Z.bundle
 ```
 
-Stored in the Google Drive folder **ppc-sealservice** (file `ppc-sealservice-X.Y.Z.bundle`, older ones are kept) and in the project files (`sicherung/`). To restore: `git clone .\ppc-sealservice-X.Y.Z.bundle ppc-sealservice`.
+Stored in the Google Drive folder **ppc-sealservice** (file `ppc-sealservice-X.Y.Z.bundle`, older ones are kept) and in the project files (`backup/`). To restore: `git clone .\ppc-sealservice-X.Y.Z.bundle ppc-sealservice`.

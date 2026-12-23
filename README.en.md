@@ -2,7 +2,7 @@
 
 *Deutsch: [README.md](README.md)*
 
-**Version 0.3.1 · Service `seals.ppc.at` · Apache-2.0 (code and documentation)**
+**Version 0.4.0 · Service `seals.ppc.at` · Apache-2.0 (code and documentation)**
 
 **Setting up a server:** [Installation](docs/en/installation.md) · [Restart](docs/en/neustart.md) · [Troubleshooting](docs/en/fehlersuche.md) · [Configuration files](deploy/README.en.md)
 
@@ -14,7 +14,7 @@ Manufacturer: **Wolfgang Preier**, Penguin Power Communication (PPC), Sportplatz
 
 | Part | Content | Status |
 |---|---|---|
-| D1 Core | Log (`seal-log`), storage, API `POST /v1/hashes`, `GET /v1/nachweis/{hash}`, tenants, daily seal | **first part finished (0.2.0):** program `seal-api` with API v1, tenants with HMAC, storage in PostgreSQL, public log (C2SP tlog-tiles), checkpoints with Ed25519 + ML-DSA-65, proofs. **Open:** daily seal with qualified timestamp, WORM, signing VM |
+| D1 Core | Log (`seal-log`), storage, API `POST /v1/hashes`, `GET /v1/proof/{hash}`, tenants, daily seal | **first part finished (0.2.0):** program `seal-api` with API v1, tenants with HMAC, storage in PostgreSQL, public log (C2SP tlog-tiles), checkpoints with Ed25519 + ML-DSA-65, proofs. **Open:** daily seal with qualified timestamp, WORM, signing VM |
 | D2 Verification | `seal-verify` and test vectors | open |
 | D3 Free anchors | Sigstore Rekor, OpenTimestamps | open |
 | D4 Operation | VM, monitoring, status page, witnesses | open |
@@ -25,7 +25,7 @@ Manufacturer: **Wolfgang Preier**, Penguin Power Communication (PPC), Sportplatz
 | Crate | Path | Purpose |
 |---|---|---|
 | `seal-log` | `crates/seal-log` | Merkle tree, inclusion and consistency proofs, tile paths and contents, checkpoint text, growing tree for operation |
-| `portal-bau` | `crates/portal-bau` | Program `portal-bau`: builds the web pages of the portal from `portal/` (templates, language files, Markdown) into `portal/dist/` |
+| `portal-build` | `crates/portal-build` | Program `portal-build`: builds the web pages of the portal from `portal/` (templates, language files, Markdown) into `portal/dist/` |
 | `seal-api` | `crates/seal-api` | Program `seal-api` (service and administration commands, `seal-api hilfe`): API v1, authentication, PostgreSQL, public log, signed checkpoints |
 
 Reused from [PPCShop](https://github.com/WPreier/PPCShop) (via Git with a pinned version, once needed): `ppc-siegel`, `ppc-signer`, `ppc-zeitstempel`, `ppc-worm`.
@@ -71,8 +71,8 @@ The configuration files in detail:
 * [CONTRIBUTING.en.md](CONTRIBUTING.en.md): rules for contributions
 * [SECURITY.en.md](SECURITY.en.md): reporting vulnerabilities, manufacturer under the CRA
 * [docs/en/sicherheitsaudit.md](docs/en/sicherheitsaudit.md): security report and audit under the CRA
-* [sicherheit/audits/README.en.md](sicherheit/audits/README.en.md): where the audits are kept
-* [sicherheit/bewertungen.toml](sicherheit/bewertungen.toml): assessment of reported vulnerabilities (basis for VEX)
+* [security/audits/README.en.md](security/audits/README.en.md): where the audits are kept
+* [security/bewertungen.toml](security/bewertungen.toml): assessment of reported vulnerabilities (basis for VEX)
 * [Current security report](https://github.com/WPreier/ppc-sealservice/blob/sicherheitsberichte/aktuell.md) (automatic, in German, branch `sicherheitsberichte`)
 
 ### Legal

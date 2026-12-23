@@ -2,32 +2,32 @@
 
 *English: [portal.md](en/portal.md)*
 
-Stand 0.3.1 (23.12.2026), Stufe 1 aus dem [Plan](portal-plan.md). Das Portal sind die Webseiten unter `https://seals.ppc.at/`: anonyme Einstiegsseite, rechtliche Seiten und CRA-Dokumente in 22 Sprachen ([sprachen.md](sprachen.md)). Anmeldung, Login und Support sind als Seiten vorhanden, die Funktionen folgen ab Stufe 2 (0.4.0).
+Stand 0.4.0 (23.12.2026), Stufe 1 aus dem [Plan](portal-plan.md). Das Portal sind die Webseiten unter `https://seals.ppc.at/`: anonyme Einstiegsseite, rechtliche Seiten und CRA-Dokumente in 22 Sprachen ([sprachen.md](sprachen.md)). Anmeldung, Login und Support sind als Seiten vorhanden, die Funktionen folgen ab Stufe 2 (0.5.0).
 
 ## Aufbau
 
 ```
 portal/
 ├── seiten.toml            Seiten (Pfad, Vorlage), Fehlerseiten, CRA-Dokumente aus dem Repository
-├── texte/<sprache>.toml   alle kurzen Texte, eine Datei je Sprache (22 Sprachen)
-├── inhalt/de/, inhalt/en/ lange Texte in Markdown (Rechtliche Einordnung, Impressum, Datenschutz,
+├── texts/<sprache>.toml   alle kurzen Texte, eine Datei je Sprache (22 Sprachen)
+├── content/<sprache>/     lange Texte in Markdown (Rechtliche Einordnung, Impressum, Datenschutz,
 │                          Nutzungsbedingungen, Barrierefreiheit)
-├── vorlagen/              HTML-Vorlagen (minijinja), security.txt, robots.txt
+├── templates/             HTML-Vorlagen (minijinja), security.txt, robots.txt
 ├── assets/                portal.css, Logo (SVG hell/dunkel, PNG), favicon.svg
 ├── tests/                 Browser-Prüfungen (Node.js, Playwright, axe-core, html-validate)
-└── dist/                  Ergebnis von portal-bau (nicht im Repository)
+└── dist/                  Ergebnis von portal-build (nicht im Repository)
 ```
 
-Das Programm [`portal-bau`](../crates/portal-bau) (Rust) baut daraus `portal/dist/`:
+Das Programm [`portal-build`](../crates/portal-build) (Rust) baut daraus `portal/dist/`:
 
 | Pfad | Inhalt |
 |---|---|
 | `/` | Sprachwahl (22 Sprachen) |
 | `/de/`, `/en/`, `/fr/` … | Startseite |
-| `/<sprache>/anmeldung/`, `login/`, `support/` | Seiten „in Vorbereitung“ mit Kontaktadresse (Funktion ab 0.4.0) |
+| `/<sprache>/registration/`, `login/`, `support/` | Seiten „in Vorbereitung“ mit Kontaktadresse (Funktion ab 0.5.0) |
 | `/<sprache>/cra/` | CRA-Dokumente mit Größe und SHA-256; die Dateien selbst unter `/cra/` |
-| `/<sprache>/einordnung/`, `impressum/`, `datenschutz/`, `nutzungsbedingungen/`, `barrierefreiheit/` | rechtliche Seiten; Text auf Deutsch und Englisch, in den anderen Sprachen der englische Text mit Hinweis |
-| `/<sprache>/fehler/404.html` usw. | Fehlerseiten für nginx und Apache |
+| `/<sprache>/classification/`, `imprint/`, `privacy/`, `terms/`, `accessibility/` | rechtliche Seiten; Text auf Deutsch und Englisch, in den anderen Sprachen der englische Text mit Hinweis |
+| `/<sprache>/error/404.html` usw. | Fehlerseiten für nginx und Apache |
 | `/.well-known/security.txt` | Kontakt für Sicherheitsmeldungen nach RFC 9116, läuft 180 Tage nach dem Bauen ab |
 | `/assets/` | CSS, Logo, Favicon |
 
@@ -45,11 +45,11 @@ Die Herstellerangaben im Impressum und in der Fußzeile kommen aus `[workspace.m
 Im Wurzelverzeichnis des Repositorys:
 
 ```powershell
-cargo run -p portal-bau
-cargo test -p portal-bau
+cargo run -p portal-build
+cargo test -p portal-build
 ```
 
-`portal-bau` meldet `323 Dateien nach portal/dist geschrieben.` Die Seiten lassen sich ohne Server ansehen, aber die Links beginnen mit `/`; besser über einen kleinen lokalen Server, z. B. mit Python: `python -m http.server 8000 --directory portal/dist`, dann `http://localhost:8000/de/`.
+`portal-build` meldet `323 Dateien nach portal/dist geschrieben.` Die Seiten lassen sich ohne Server ansehen, aber die Links beginnen mit `/`; besser über einen kleinen lokalen Server, z. B. mit Python: `python -m http.server 8000 --directory portal/dist`, dann `http://localhost:8000/de/`.
 
 Die Rust-Tests prüfen: gleiche Schlüssel in allen Sprachdateien, alle Markdown-Texte auf Deutsch und Englisch, jede Seite mit allen Sprachen verlinkt, Kennzeichnung maschineller Übersetzungen, Sprachliste in nginx und Apache, jedes Dokument auf Deutsch und Englisch mit gültigen Links, kein `<script>`, kein Inline-Stil, kein Ereignis-Attribut, keine fremden Ressourcen, genau eine `h1`, `lang`, Sprungmarke und Sprungziel, `alt` und Größe bei Bildern, eindeutige `id`, alle internen Links erreichbar, `security.txt` nach RFC 9116, SHA-256 der CRA-Dokumente auf der Seite, und dass die CSP in sedat, nginx und Apache wortgleich ist.
 
@@ -66,13 +66,13 @@ Geprüft werden alle Seiten: HTML mit html-validate (Regeln `recommended` und `a
 
 ## Texte ändern, neue Sprache
 
-* **Text ändern:** in `portal/texte/<sprache>.toml` (immer in allen Sprachen) bzw. `portal/inhalt/<sprache>/<seite>.md` (Deutsch und Englisch). Danach `cargo test -p portal-bau`.
+* **Text ändern:** in `portal/texts/<sprache>.toml` (immer in allen Sprachen) bzw. `portal/content/<sprache>/<seite>.md` (Deutsch und Englisch). Danach `cargo test -p portal-build`.
 * **Neue Seite:** Eintrag in `portal/seiten.toml`, Texte unter `[seiten.<id>]` in jeder Sprachdatei, bei `inhalt = true` eine Markdown-Datei auf Deutsch und Englisch.
 * **Neue Sprache, Übersetzung prüfen und freigeben:** siehe [sprachen.md](sprachen.md).
 
 ## Auslieferung
 
-Gebaut wird auf dem Server als `sealsadmin` in `/opt/ppc-sealservice`, veröffentlicht mit [`seal-portal-veroeffentlichen`](../deploy/portal/seal-portal-veroeffentlichen) nach `/var/www/seals` (siehe [installation.md](installation.md), Abschnitt 10a). Das Skript tauscht das Verzeichnis in einem Schritt aus, behält die vorige Fassung als `/var/www/seals.alt` und lädt Seda neu.
+Gebaut wird auf dem Server als `sealsadmin` in `/opt/ppc-sealservice`, veröffentlicht mit [`seal-portal-veroeffentlichen`](../deploy/portal/seal-portal-veroeffentlichen) nach `/var/www/seals` (siehe [installation.md](installation.md), Abschnitt 10a). Das Skript tauscht das Verzeichnis in einem Schritt aus, behält die vorige Fassung als `/var/www/seals.old` und lädt Seda neu.
 
 | Eingang | Wer liefert `/var/www/seals` aus | Konfiguration |
 |---|---|---|

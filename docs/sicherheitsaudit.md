@@ -8,14 +8,14 @@ Stand 0.1.0 (9.12.2026), übernommen aus PPCShop. Grundlage: Cyber Resilience Ac
 
 | Ebene | Was | Wann | Wo online |
 |---|---|---|---|
-| **Sicherheitsbericht** (automatisch) | Komponenten, Schwachstellen (RustSec), nicht gepflegte und zurückgezogene Pakete, Lizenzen, Geheimnissuche, eigene Bewertungen; Ampel GRÜN/ORANGE/ROT | wöchentlich (montags), nach jedem Merge in `main`, von Hand | Zweig [`sicherheitsberichte`](https://github.com/WPreier/ppc-sealservice/tree/sicherheitsberichte): `aktuell.md`, Verlauf unter `berichte/JJJJ/` (Markdown + JSON); zusätzlich als Artefakt am CI-Lauf; später auf `/offen/` |
-| **Sicherheitsaudit** (Mensch + Werkzeuge) | Prüfung gegen CRA Anhang I mit der Liste in Abschnitt 3, Selbstangriff (Kap. 32), Durchsicht der Bewertungen | vor jeder Stufe (Abnahme), vor jedem Release mit Sicherheitsbezug, mindestens jährlich | `sicherheit/audits/JJJJ-MM-TT.md` im Repository (öffentlich), Ergebnis im CHANGELOG |
+| **Sicherheitsbericht** (automatisch) | Komponenten, Schwachstellen (RustSec), nicht gepflegte und zurückgezogene Pakete, Lizenzen, Geheimnissuche, eigene Bewertungen; Ampel GRÜN/ORANGE/ROT | wöchentlich (montags), nach jedem Merge in `main`, von Hand | Zweig [`sicherheitsberichte`](https://github.com/WPreier/ppc-sealservice/tree/sicherheitsberichte): `aktuell.md`, Verlauf unter `reports/JJJJ/` (Markdown + JSON); zusätzlich als Artefakt am CI-Lauf; später auf `/offen/` |
+| **Sicherheitsaudit** (Mensch + Werkzeuge) | Prüfung gegen CRA Anhang I mit der Liste in Abschnitt 3, Selbstangriff (Kap. 32), Durchsicht der Bewertungen | vor jeder Stufe (Abnahme), vor jedem Release mit Sicherheitsbezug, mindestens jährlich | `security/audits/JJJJ-MM-TT.md` im Repository (öffentlich), Ergebnis im CHANGELOG |
 
 ## 2 Sicherheitsbericht
 
-* Erzeugen: `ci/sicherheitsbericht.sh` (braucht `cargo-deny`), Ergebnis in `ziel/sicherheitsbericht/bericht.{md,json}`.
+* Erzeugen: `ci/sicherheitsbericht.sh` (braucht `cargo-deny`), Ergebnis in `build/security-report/bericht.{md,json}`.
 * Arbeitsablauf: `.github/workflows/sicherheitsbericht.yml` legt jeden Bericht auf dem Zweig `sicherheitsberichte` ab. Der Zweig wird nur ergänzt, nie umgeschrieben; die Git-Historie ist der Nachweis.
-* Bewertungen: Jede Meldung bekommt in `sicherheit/bewertungen.toml` einen Status (`betroffen`, `nicht_betroffen`, `behoben`, `in_arbeit`) mit Begründung und Frist. Das ist die Grundlage für VEX (Kap. 46).
+* Bewertungen: Jede Meldung bekommt in `security/bewertungen.toml` einen Status (`betroffen`, `nicht_betroffen`, `behoben`, `in_arbeit`) mit Begründung und Frist. Das ist die Grundlage für VEX (Kap. 46).
 * Ampel und Fristen:
 
 | Ampel | Bedeutung | Frist |
@@ -55,7 +55,7 @@ Ergebnis je Punkt: erfüllt / teilweise / offen, mit Beleg (Commit, Test, Berich
 
 ```
 # Sicherheitsaudit <Produkt> <Version> – <Datum>
-Prüfer: <Name>  ·  Commit: <hash>  ·  Sicherheitsbericht: <Link auf berichte/…>
+Prüfer: <Name>  ·  Commit: <hash>  ·  Sicherheitsbericht: <Link auf reports/…>
 | Nr. | Ergebnis | Beleg | Maßnahme / Frist |
 | A-01 | … | … | … |
 Selbstangriff (Kap. 32): durchgeführte Szenarien, Funde

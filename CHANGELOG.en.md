@@ -4,6 +4,21 @@
 
 Every change gets a new version number (see [docs/en/versionierung.md](docs/en/versionierung.md)) and an entry here with who, what and when. Dates are day.month.year, times Vienna time; quotations are translated.
 
+## [0.4.0] (23.12.2026)
+
+Who: Claude (Anthropic) on behalf of Wolfgang Preier (request 23.12.2026, 19:34: "Please rewrite all APIs in English and all folder names used in English"). What: API and folder names in English. **Not backward compatible:** the German names of the API are no longer accepted; old and new names in `docs/en/api.md`, installing on the server in `docs/en/installation.md`, section 12.
+
+* **API, paths:** `/v1/proof/{hash}` (previously `/v1/nachweis/{hash}`), `/v1/health` (`/v1/gesund`), `/seals/` (`/siegel/`), `/keys/` (`/schluessel/`).
+* **API, headers:** `PPC-Time` (previously `PPC-Zeit`), `PPC-Signature` (`PPC-Signatur`); `seal-api headers` prints the new headers.
+* **API, fields and values:** all JSON fields, status values and error codes (`code`) in English, proof format `ppc-proof/1` (previously `ppc-nachweis/1`). Messages in all 22 languages use the new names.
+* **Unchanged:** the way the signature is computed, database, signing keys, tenants, leaves, tiles, checkpoints, settings (`SEAL_…`) and administration commands (German and English).
+* **Entry points:** sedat (routes, health check), nginx and Apache changed to the new paths.
+* **Folders in the repository:** `crates/portal-build` (previously `portal-bau`; the program has the new name too), `crates/seal-api/texts` (`texte`), `portal/content` (`inhalt`), `portal/texts` (`texte`), `portal/templates` (`vorlagen`), `security` (`sicherheit`), build results `build/sbom`, `build/security-report`, `build/release` (`ziel/…`).
+* **Folders of the web pages**, and with them the addresses: `registration/`, `classification/`, `imprint/`, `privacy/`, `terms/`, `accessibility/`, `error/` (previously `anmeldung/`, `einordnung/`, `impressum/`, `datenschutz/`, `nutzungsbedingungen/`, `barrierefreiheit/`, `fehler/`), the same in every language.
+* **Other folders:** previous version of the portal `/var/www/seals.old` (previously `seals.alt`), history on the branch `sicherheitsberichte` under `reports/` (`berichte/`), new backups in the project files under `backup/` (`sicherung/`).
+* **Tests:** all Rust tests with PostgreSQL 16, trial run of `seal-api` (submission, proof, all paths; old paths return `404`), all 309 pages in the browser, nginx 1.24 (without `http2 on`) and Apache 2.4 with the new paths.
+* **Portal plan:** stages 2 to 7 move on by one version (0.5.0 to 0.10.0).
+
 ## [0.3.1] (23.12.2026)
 
 Who: Claude (Anthropic) on behalf of Wolfgang Preier (request 23.12.2026, 00:34: complete app in English, all user interfaces in all living EU languages with more than 1 million native speakers without Greek and Bulgarian, German and English stay, link and document everything). What: 22 languages, programs and documentation in English.
@@ -199,6 +214,7 @@ Who: Claude (Anthropic) on behalf of Wolfgang Preier (decision O-102, 9.12.2026,
 * Documentation: architecture, API v1 (draft), log format, versioning, security audit.
 * Security report under the CRA (`ci/sicherheitsbericht.sh`), weekly and after every merge, online on the branch `sicherheitsberichte`; CI for format, Clippy, tests, cargo deny.
 
+[0.4.0]: https://github.com/WPreier/ppc-sealservice/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/WPreier/ppc-sealservice/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/WPreier/ppc-sealservice/compare/v0.2.3...v0.3.0
 [0.2.3]: https://github.com/WPreier/ppc-sealservice/compare/v0.2.2...v0.2.3

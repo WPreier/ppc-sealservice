@@ -1,0 +1,188 @@
+# Danish texts of the portal (machine translation, see docs/en/sprachen.md). Every
+# language needs exactly the same keys (checked by the test in crates/portal-build).
+
+[sprache]
+name = "Dansk"
+# true: machine translation, shows a note in the footer. Set to false after review by a
+# native speaker.
+maschinell = true
+
+[sprachwahl]
+text = "Gratis segl til dine CRA-dokumenter, som kan kontrolleres uafhængigt."
+
+[allgemein]
+sprung = "Gå til indholdet"
+logo_alt = "PPC – Penguin Power Communications, til forsiden"
+sprachen_label = "Sprog"
+navigation_label = "Hovednavigation"
+fuss_label = "Juridisk og generel information"
+hinweis_einordnung = "PPC-Seal er en gratis open source-tjeneste uden fortjeneste for øje. Et segl fra PPC-Seal er ikke et kvalificeret elektronisk segl efter eIDAS-forordningen."
+mehr_einordnung = "Juridisk klassificering"
+quelltext = "Kildekode på GitHub"
+lizenz = "Kode og dokumentation under Apache-2.0"
+in_vorbereitung = "Denne funktion er under forberedelse og bliver snart tilgængelig."
+bis_dahin = "Indtil da kan du kontakte os via e-mail på"
+was_kommt = "Det kan du forvente her"
+uebersetzung_hinweis = "Denne sprogversion er maskinoversat og endnu ikke gennemgået af modersmålstalende. I tvivlstilfælde gælder den tyske version."
+uebersetzung_link = "Gå til den tyske version"
+rechtstext_hinweis = "Denne juridiske tekst findes kun på tysk og engelsk. Nedenfor vises den engelske oversættelse; den tyske version er bindende."
+
+[seiten.start]
+titel = "Gratis segl til CRA-dokumenter"
+kurz = "Forside"
+beschreibung = "PPC-Seal forsegler gratis hashværdier af dine CRA-dokumenter i en offentlig transparenslog. Ethvert bevis kan kontrolleres uden PPC."
+ueberschrift = "Beviseligt uændret: gratis segl til dine CRA-dokumenter"
+einleitung = "PPC-Seal fastholder, at din SBOM, tekniske dokumentation, overensstemmelseserklæring eller dine sikkerhedsrapporter forelå præcis sådan på et bestemt tidspunkt. Dine filer forlader aldrig din computer: tjenesten modtager kun en hashværdi."
+knopf_anmeldung = "Ansøg om en gratis konto"
+knopf_login = "Log ind"
+unter_knoepfen = "Til softwareudviklere, der handler erhvervsmæssigt, i hele verden. Hver ansøgning gennemgås personligt. Login kun med adgangsnøgle (passkey), uden adgangskode."
+ablauf_titel = "Sådan fungerer det"
+vorteile_titel = "Det tilbyder PPC-Seal"
+fuerwen_titel = "Hvem er PPC-Seal til?"
+fuerwen_text = "Til virksomheder og enkeltmandsvirksomheder, der udvikler software og vil opbevare dokumenter på en måde, der kan bevises efter forordningen om cyberrobusthed (CRA). Privatpersoner har ingen forpligtelser efter CRA og kan ikke ansøge om en konto. Til registreringen skal du bruge et bevis for din virksomhed, som kan kontrolleres hos en myndighed, for eksempel et EU-momsnummer, en registrering i virksomhedsregisteret eller et LEI."
+cra_titel = "CRA-dokumenter fra PPC-Seal"
+cra_text = "PPC-Seal offentliggør også sine egne dokumenter. Du kan downloade og kontrollere dem uden konto."
+cra_link = "Til CRA-dokumenterne"
+einordnung_titel = "Juridisk klassificering"
+einordnung_text = "PPC-Seal er udviklet og dokumenteret efter kravene i forordningen om cyberrobusthed og hjælper dig med forpligtelserne i den. Det er ikke en tillidstjeneste efter eIDAS-forordningen; et segl fra PPC-Seal er hverken et kvalificeret elektronisk segl eller et kvalificeret tidsstempel."
+hilfe_titel = "Hjælp og support"
+hilfe_text = "Tekniske spørgsmål, eller har du mistet din adgangsnøgle? Vi hjælper dig gerne:"
+
+[[seiten.start.ablauf]]
+titel = "1. Beregn hashværdien"
+text = "Du beregner SHA-256-hashværdien af din fil på din egen computer. Selve filen bliver aldrig overført."
+
+[[seiten.start.ablauf]]
+titel = "2. Forsegl"
+text = "PPC-Seal indfører hashværdien i en offentlig transparenslog og signerer loggens tilstand dobbelt hvert minut, med Ed25519 og det kvantesikre ML-DSA-65."
+
+[[seiten.start.ablauf]]
+titel = "3. Kontrollér uafhængigt"
+text = "Du får et bevis, som alle kan kontrollere med åbne værktøjer uden at skulle stole på PPC."
+
+[[seiten.start.vorteile]]
+titel = "Gratis"
+text = "100 segl til at begynde med og 10 mere hver måned. Ubrugte segl bevares."
+
+[[seiten.start.vorteile]]
+titel = "Dine data bliver hos dig"
+text = "Kun hashværdien overføres, aldrig indholdet af dine dokumenter."
+
+[[seiten.start.vorteile]]
+titel = "Åbent og kontrollerbart"
+text = "Kildekode under Apache-2.0, offentlig log, åbne formater. Ethvert bevis kan kontrolleres uden PPC."
+
+[[seiten.start.vorteile]]
+titel = "Sikkert login"
+text = "Login kun med adgangsnøgle og bekræftelseskode via e-mail. Der er ingen adgangskode, der kan stjæles."
+
+[seiten.anmeldung]
+titel = "Ansøg om konto"
+kurz = "Ansøg om konto"
+beschreibung = "Ansøg om en gratis konto til PPC-Seal. Til softwareudviklere, der handler erhvervsmæssigt, i hele verden."
+einleitung = "Med en gratis konto forsegler du dine CRA-dokumenter hos PPC-Seal. Hver ansøgning gennemgås personligt."
+punkte = [
+  "En formular til virksomheder og enkeltmandsvirksomheder med alle oplysninger, der entydigt identificerer din virksomhed.",
+  "Et bevis, der kan kontrolleres hos en myndighed, for eksempel et EU-momsnummer, en registrering i virksomhedsregisteret eller et LEI, med links til de officielle registre. Intet foto og ingen kopi af legitimation.",
+  "Bekræftelse af din e-mailadresse, derefter personlig gennemgang og aktivering.",
+]
+
+[seiten.login]
+titel = "Log ind"
+kurz = "Log ind"
+beschreibung = "Login på PPC-Seal med adgangsnøgle og bekræftelseskode via e-mail, uden adgangskode."
+einleitung = "Login på PPC-Seal fungerer uden adgangskode: med din adgangsnøgle og en bekræftelseskode via e-mail."
+punkte = [
+  "Login med adgangsnøgle (for eksempel Windows Hello, Touch ID, smartphone eller sikkerhedsnøgle).",
+  "Derudover en bekræftelseskode til din e-mailadresse.",
+  "På kontoen: liste over alle forseglede dokumenter med beviser, kvote, API-adgang og mulighed for at slette kontoen permanent.",
+]
+
+[seiten.support]
+titel = "Support"
+kurz = "Support"
+beschreibung = "Bed om teknisk support eller en MFA-nulstilling, hvis du har mistet din adgangsnøgle."
+einleitung = "Her får du hjælp til PPC-Seal eller anmoder om ny adgang, hvis du har mistet din adgangsnøgle."
+punkte = [
+  "Anmodning om teknisk support.",
+  "MFA-nulstilling, hvis du ikke længere har en adgangsnøgle. Af sikkerhedsgrunde gennemgås hver nulstilling personligt.",
+  "Kvittering for modtagelse med sagsnummer via e-mail.",
+]
+
+[seiten.cra]
+titel = "CRA-dokumenter fra PPC-Seal"
+kurz = "CRA-dokumenter"
+beschreibung = "PPC-Seals dokumenter efter kravene i forordningen om cyberrobusthed, frit tilgængelige til download og kontrol."
+einleitung = "PPC-Seal offentliggør frivilligt sine egne dokumenter efter kravene i forordningen om cyberrobusthed (forordning (EU) 2024/2847). Alle filer kan downloades uden konto."
+seals_note = "Her står SHA-256-hashværdien for hver fil. PPC-Seals segl til disse dokumenter følger snart; så ligger beviset også ved siden af hver fil."
+tabelle_titel = "Dokumenter til den aktuelle version"
+spalte_dokument = "Dokument"
+spalte_datei = "Fil"
+spalte_groesse = "Størrelse"
+bytes = "byte"
+weitere_titel = "Flere dokumenter"
+releases = "Versioner med SBOM (CycloneDX), sikkerhedsrapport og kontrolsummer (GitHub)"
+sicherheitsbericht = "Aktuel automatisk sikkerhedsrapport (GitHub)"
+security_txt = "Kontakt til sikkerhedsmeldinger (security.txt)"
+pruefen_titel = "Kontrollér en fil"
+pruefen_text = "Beregn SHA-256-hashværdien af den downloadede fil, og sammenlign den med værdien i tabellen, i Windows med PowerShell eller i Linux:"
+
+[seiten.cra.dokumente.security]
+titel = "Sikkerhedspolitik"
+text = "Rapportering af sårbarheder, fabrikant, koordineret offentliggørelse"
+
+[seiten.cra.dokumente.changelog]
+titel = "Ændringslog"
+text = "Alle versioner med hvem, hvad og hvornår"
+
+[seiten.cra.dokumente.notice]
+titel = "Bemærkninger (NOTICE)"
+text = "Ophavsret, fabrikant, licensbemærkninger"
+
+[seiten.cra.dokumente.lizenz]
+titel = "Licens"
+text = "Apache License 2.0"
+
+[seiten.einordnung]
+titel = "Juridisk klassificering"
+kurz = "Juridisk klassificering"
+beschreibung = "Hvad PPC-Seal er og ikke er: CRA, eIDAS og den østrigske lov NISG 2026."
+
+[seiten.impressum]
+titel = "Juridiske oplysninger"
+kurz = "Juridiske oplysninger"
+beschreibung = "Juridiske oplysninger (Impressum) om PPC-Seal."
+
+[seiten.datenschutz]
+titel = "Databeskyttelse"
+kurz = "Databeskyttelse"
+beschreibung = "Sådan behandler PPC-Seal personoplysninger."
+
+[seiten.nutzungsbedingungen]
+titel = "Brugsvilkår"
+kurz = "Brugsvilkår"
+beschreibung = "Brugsvilkår for den gratis tjeneste PPC-Seal."
+
+[seiten.barrierefreiheit]
+titel = "Tilgængelighedserklæring"
+kurz = "Tilgængelighed"
+beschreibung = "Hvor tilgængelig PPC-Seal er, og hvordan du melder barrierer til os."
+
+[fehler]
+zur_startseite = "Til forsiden"
+
+[fehler.404]
+titel = "Siden blev ikke fundet"
+text = "Denne side findes ikke. Adressen kan være ændret."
+
+[fehler.429]
+titel = "For mange anmodninger"
+text = "Du har sendt meget mange anmodninger på kort tid. Vent et øjeblik, og prøv igen."
+
+[fehler.500]
+titel = "Intern fejl"
+text = "Der opstod en fejl under behandlingen af din anmodning. Prøv igen senere."
+
+[fehler.503]
+titel = "Midlertidigt utilgængelig"
+text = "PPC-Seal er under vedligeholdelse eller overbelastet. Prøv igen om et par minutter."

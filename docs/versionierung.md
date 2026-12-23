@@ -9,7 +9,8 @@ Gilt für ppc-sealservice wie für PPCShop und ShopPlan (Vorgabe Wolfgang Preier
 * **Semantische Versionen** `MAJOR.MINOR.PATCH` im Workspace (`Cargo.toml`, `workspace.package.version`; alle Crates erben sie). Vor 1.0.0: MINOR für neue Funktionen oder geänderte Schnittstellen, PATCH für Korrekturen, Doku und CI.
 * **Jede Änderung**, die in `main` kommt, bekommt eine neue Version und einen Eintrag im [CHANGELOG](../CHANGELOG.md) mit Wer, Was, Wann (und dem Auftrag, aus dem sie kommt).
 * **Einheitlich:** Dieselbe Nummer steht in `Cargo.toml`, `Cargo.lock`, im obersten CHANGELOG-Eintrag (mit Datum) und in der Kopfzeile des README, jeweils auch in der englischen Fassung (`CHANGELOG.en.md`, `README.en.md`). `ci/version.sh` prüft das in der CI bei jedem Push.
-* **Schnittstellen** tragen eine eigene Version im Pfad (`/v1/…`) und im Format (`ppc-seal/1`, `ppc-nachweis/1`). Eine inkompatible Änderung braucht `/v2/`; `/v1/` bleibt mindestens 24 Monate.
+* **Schnittstellen** tragen eine eigene Version im Pfad (`/v1/…`) und im Format (`ppc-seal/1`, `ppc-proof/1`). Eine inkompatible Änderung braucht `/v2/`; `/v1/` bleibt mindestens 24 Monate. Einmalige Ausnahme: Mit 0.4.0 wurden die Namen in `/v1/` vor dem öffentlichen Start auf Englisch umgestellt (Auftrag Wolfgang Preier, 23.12.2026; Zuordnung alt/neu in [api.md](api.md)).
+* **Namen:** Pfade, Köpfe, Felder und Fehlercodes der API sowie alle Ordner heißen englisch (ab 0.4.0).
 * **Formate auf Dauer:** Log, Kacheln, Checkpoints, Siegel und Nachweise müssen 10 Jahre prüfbar bleiben. Alte Formate werden nie entfernt, nur ergänzt.
 * **Zwei Sprachen:** Jedes Dokument gibt es auf Deutsch und Englisch (`docs/x.md` und `docs/en/x.md`, sonst `X.md` und `X.en.md`); Deutsch gilt. Ein Test verlangt beide Fassungen und prüft alle Links (siehe [sprachen.md](sprachen.md)).
 * **Dokumentation** liegt im Repository (`docs/`), wird mit derselben Änderung angepasst und steht wie der Code unter Apache-2.0 (bis 0.1.4: CC0).
@@ -65,4 +66,4 @@ git bundle create ppc-sealservice-X.Y.Z.bundle --all
 git bundle verify ppc-sealservice-X.Y.Z.bundle
 ```
 
-Ablage im Google-Drive-Ordner **ppc-sealservice** (Datei `ppc-sealservice-X.Y.Z.bundle`, ältere bleiben liegen) und in den Projektdateien (`sicherung/`). Wiederherstellen: `git clone .\ppc-sealservice-X.Y.Z.bundle ppc-sealservice`.
+Ablage im Google-Drive-Ordner **ppc-sealservice** (Datei `ppc-sealservice-X.Y.Z.bundle`, ältere bleiben liegen) und in den Projektdateien (`backup/`). Wiederherstellen: `git clone .\ppc-sealservice-X.Y.Z.bundle ppc-sealservice`.

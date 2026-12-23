@@ -26,7 +26,7 @@ Internet ──HTTPS──▶ sedat (TLS mit öffentlichem Zertifikat, Ratenbegr
                       ├── /de/ /en/ /assets/   → Seda
                       ├── /cra/                → Seda (Dokumente + Nachweise)
                       ├── /portal/api/         → seal-portal 127.0.0.1:8093 (neu)
-                      └── /v1/ /log/ /schluessel/ /siegel/ → seal-api 127.0.0.1:8092 (besteht)
+                      └── /v1/ /log/ /keys/ /seals/ → seal-api 127.0.0.1:8092 (besteht)
 
 seal-portal ──HMAC v2──▶ M-Con 127.0.0.1:8687 (POST /v1/messages; Zustellung, SPF/DKIM und Warteschlange sind Sache von M-Con)
 seal-portal ──SQL (eigene Rolle)──▶ PostgreSQL (Schema portal; liest Einträge von seal-api nur lesend)
@@ -36,7 +36,7 @@ seal-api    ──SQL──▶ PostgreSQL (prüft Kontingent beim Einreichen)
 * **TLS nur außen:** Das öffentliche Zertifikat liegt ausschließlich bei sedat. Intern laufen alle Dienste nur auf `127.0.0.1`; jede interne Schnittstelle ist mit geheimen Schlüsseln abgesichert: seal-api (HMAC je Mandant, besteht), M-Con (HMAC v2, `key_id` `seal-portal`), PostgreSQL (eigene Rolle je Dienst mit Passwort aus Datei, Socket statt TCP). Geheimnisse liegen unter `/etc/seal/` (root, 0600) und kommen über systemd `LoadCredential` in die Dienste, nie in Umgebungsvariablen oder ins Repository.
 * **seal-portal** wird ein eigenes Programm (neues Crate `crates/seal-portal`, Rust, axum wie seal-api). Grund: Das öffentliche Formular ist die größte Angriffsfläche und soll den Log-Schreiber `seal-api` nicht berühren. Eigener Systembenutzer `portal`, eigene DB-Rolle mit minimalen Rechten.
 * **Seda** liefert alle Seiten aus dem RAM; sie werden beim Bauen aus Vorlagen und Sprachdateien erzeugt (Abschnitt 4). Seda nimmt nur `GET`/`HEAD` an; Formulare gehen per `POST` an `/portal/api/…`, die Antwort ist eine Weiterleitung (303) auf eine statische Bestätigungs- oder Fehlerseite. So funktionieren Anmeldung und Support auch ohne JavaScript.
-* **Startseite bisher:** `seal-api` liefert `/` selbst aus. Mit Stufe 1 übernimmt Seda `/`; seal-api behält nur `/v1/`, `/log/`, `/schluessel/`, `/siegel/`. nginx und Apache bekommen die gleiche Aufteilung (statisches Verzeichnis statt Seda).
+* **Startseite bisher:** `seal-api` liefert `/` selbst aus. Mit Stufe 1 übernimmt Seda `/`; seal-api behält nur `/v1/`, `/log/`, `/keys/`, `/seals/`. nginx und Apache bekommen die gleiche Aufteilung (statisches Verzeichnis statt Seda).
 
 ## 3. Abläufe
 
@@ -97,7 +97,7 @@ Die Liste der Prüfstellen erscheint im Formular als Auswahl je Land mit direkte
 
 ### 3.5 Kontobereich
 
-* **Versiegelte Dokumente:** Tabelle mit Hash (SHA-256), Bezug (vom Kunden vergebener Name), Log-Jahr und Index, Zeitpunkt der Aufnahme, Checkpoint, Tagessiegel (sobald D1 zweiter Teil fertig ist), Status, Download des Nachweises (`ppc-nachweis/1`, JSON). Filter nach Zeitraum, Export als CSV und JSON. Seitenweise, ohne JavaScript bedienbar.
+* **Versiegelte Dokumente:** Tabelle mit Hash (SHA-256), Bezug (vom Kunden vergebener Name), Log-Jahr und Index, Zeitpunkt der Aufnahme, Checkpoint, Tagessiegel (sobald D1 zweiter Teil fertig ist), Status, Download des Nachweises (`ppc-proof/1`, JSON). Filter nach Zeitraum, Export als CSV und JSON. Seitenweise, ohne JavaScript bedienbar.
 * **Neues Dokument versiegeln** direkt im Browser: Datei wählen, der Hash wird lokal mit WebCrypto berechnet, **die Datei verlässt den Rechner nicht**; nur der Hash geht an den Dienst. (Vorschlag, siehe V3.)
 * **API-Zugang:** Mandanten-ID, HMAC-Schlüssel neu erzeugen (wird nur einmal angezeigt), Link auf `docs/api.md`.
 * **Kontingent:** aktuelles Guthaben, bisher verbraucht, nächste Gutschrift.
@@ -108,7 +108,7 @@ Die Liste der Prüfstellen erscheint im Formular als Auswahl je Land mit direkte
 * Jeder Hash, der neu in das Log eingetragen wird, ist ein **Siegel**. Bereits vorhandene Hashes zählen nicht.
 * **Guthaben:** 100 bei der Freigabe des Kontos, dazu **10 am Ersten jedes Monats**, ohne Obergrenze angespart (kumulativ). Beispiel: Wer 5 Jahre nichts versiegelt, hat danach 100 + 5 × 12 × 10 = 700 Siegel frei. Der Zweck ist nur, Unsinn im Log zu verhindern.
 * Umsetzung ohne Zeitgeber: Guthaben = 100 + 10 × (Anzahl Monatsersten seit der Freigabe) + Sondergutschriften − verbrauchte Siegel; berechnet beim Einreichen.
-* Geprüft wird in `seal-api` beim `POST /v1/hashes` in derselben Datenbanktransaktion wie das Eintragen; reicht das Guthaben nicht für alle neuen Hashes der Anfrage, wird **keiner** eingetragen und die API antwortet `429` mit dem Fehlercode `kontingent_erschoepft` und dem aktuellen Guthaben (in `docs/api.md` beschrieben). Der Kontobereich nutzt denselben Weg.
+* Geprüft wird in `seal-api` beim `POST /v1/hashes` in derselben Datenbanktransaktion wie das Eintragen; reicht das Guthaben nicht für alle neuen Hashes der Anfrage, wird **keiner** eingetragen und die API antwortet `429` mit dem Fehlercode `quota_exhausted` und dem aktuellen Guthaben (in `docs/api.md` beschrieben). Der Kontobereich nutzt denselben Weg.
 * Sondergutschriften setzt Wolfgang mit `seal-portal konto gutschrift <konto> <anzahl> <grund>`; sie werden protokolliert.
 
 ### 3.7 CRA-Dokumente mit Siegel
@@ -122,7 +122,7 @@ Die Liste der Prüfstellen erscheint im Formular als Auswahl je Land mit direkte
 
 * **Aufbau:** `/` leitet anhand von `Accept-Language` nicht automatisch um, sondern zeigt eine schlanke Sprachwahl mit Englisch als Rückfall (statisch, keine Logik nötig); Seiten unter `/de/…` und `/en/…`, gleiche Pfade in jeder Sprache, `hreflang`-Verweise, Sprachumschalter auf jeder Seite.
 * **Seiten je Sprache:** Start, Anmeldung, Anmeldung-Bestätigung, Login, Konto (Dokumente, API, Kontingent, Löschen), Support, CRA-Dokumente, Impressum, Datenschutz, Nutzungsbedingungen, Barrierefreiheit, Fehlerseiten (404, 429, 500).
-* **Mehrsprachigkeit vorbereitet:** Vorlagen in `portal/vorlagen/`, Texte je Sprache in `portal/texte/de.toml` und `en.toml`; ein kleines Bauprogramm (`seal-portal bauen` oder eigenes Crate) erzeugt das fertige Verzeichnis `portal/dist/`. Eine neue Sprache ist eine neue Textdatei. Ein Test prüft, dass jede Sprache jeden Schlüssel hat. Texte des Servers (E-Mails, Fehlermeldungen) liegen in denselben Dateien.
+* **Mehrsprachigkeit vorbereitet:** Vorlagen in `portal/templates/`, Texte je Sprache in `portal/texts/de.toml` und `en.toml`; ein kleines Bauprogramm (`seal-portal bauen` oder eigenes Crate) erzeugt das fertige Verzeichnis `portal/dist/`. Eine neue Sprache ist eine neue Textdatei. Ein Test prüft, dass jede Sprache jeden Schlüssel hat. Texte des Servers (E-Mails, Fehlermeldungen) liegen in denselben Dateien.
 * **Gestaltung:** Logo als SVG (`portal/assets/ppc-logo.svg`, nachgezeichnet aus `Logo1.jpg` in Google Drive `ppc-sealservice/images`), Farben aus dem Logo: Schwarz, Weiß, Gelb `#FFBE00` (für Akzente, nicht für Text auf Weiß, weil der Kontrast nicht reicht). Systemschriften, kein Schriften-Download. Eine CSS-Datei, hell und dunkel nach `prefers-color-scheme`, mobil zuerst.
 * **Barrierefreiheit (WCAG 2.2 AA, EN 301 549):** semantisches HTML, Sprungmarke „Zum Inhalt“, sichtbarer Fokus, alle Felder mit `<label>`, Fehlermeldungen am Feld und gesammelt oben mit `aria-describedby`, `autocomplete`-Attribute, Kontrast mindestens 4,5:1, Bedienung nur mit Tastatur, Zoom bis 400 %, `prefers-reduced-motion`, Alternativtext für das Logo, keine Zeitlimits ohne Hinweis, Proof-of-Work ohne Bilderrätsel. Erklärung zur Barrierefreiheit als eigene Seite.
 
@@ -196,18 +196,18 @@ Anmerkungen zur Formulierung (warum sie vom Wortlaut der Vorgabe abweicht):
 
 ## 8. Stufen
 
-Jede Stufe ist ein prüfbarer Schritt: eigene Version, CHANGELOG, Commit direkt in `main`, Tag (pusht Wolfgang), Sicherung als Git-Bundle in Google Drive `ppc-sealservice` und in `sicherung/`. Eine Stufe beginnt erst, wenn die vorige abgenommen ist.
+Jede Stufe ist ein prüfbarer Schritt: eigene Version, CHANGELOG, Commit direkt in `main`, Tag (pusht Wolfgang), Sicherung als Git-Bundle in Google Drive `ppc-sealservice` und in `backup/`. Eine Stufe beginnt erst, wenn die vorige abgenommen ist.
 
 | Stufe | Version | Inhalt | Abnahme |
 |---|---|---|---|
 | 0 | 0.2.1, 0.2.2 | Dieser Plan; 0.2.2 mit Wolfgangs Entscheidungen und dem Logo als SVG | Wolfgang gibt Plan frei |
 | 1 ✓ | 0.3.0 | **Fertig 18.12.2026** ([portal.md](portal.md)). Statische Seiten DE/EN: Start, Impressum, Datenschutz, Nutzungsbedingungen, Rechtliche Einordnung (5.3), Barrierefreiheit, Fehlerseiten, CRA-Bereich (noch ohne Siegel); Bauprogramm für Vorlagen und Texte; Seda-Site, sedat-Routen, Sicherheitsköpfe; nginx/Apache gleichgezogen | Seiten im Browser, alle Tests grün |
-| 2 | 0.4.0 | `seal-portal` Grundgerüst, Datenbankschema, Anmeldeformular mit ALTCHA, Double-Opt-in über M-Con, Prüfbefehle für Wolfgang | Probe-Anmeldung bis zur Freigabe |
-| 3 | 0.5.0 | Einladung, Passkey anlegen, Login mit Passkey plus E-Mail-Code, Sitzungen | Login mit zwei Geräten |
-| 4 | 0.6.0 | Kontobereich: Dokumentliste, Nachweis-Download, Export, API-Schlüssel, Kontingent in `seal-api`, Versiegeln im Browser, Konto löschen | Ablauf von Anmeldung bis Löschung |
-| 5 | 0.7.0 | Supportseite, MFA-Reset-Ablauf | Reset an einem Testkonto |
-| 6 | 0.8.0 | CRA-Dokumente versiegeln (Mandant `ppc-seal-selbst`), Nachweise neben den Dateien, `security.txt` | Nachweis eines Dokuments von außen geprüft |
-| 7 | 0.9.0 | Inbetriebnahme auf kmbhelp: Installationsdoku, Neustart, Fehlersuche, externe Prüfungen (Abschnitt 9.2), Behebung der Funde | Alle externen Prüfungen bestanden |
+| 2 | 0.5.0 | `seal-portal` Grundgerüst, Datenbankschema, Anmeldeformular mit ALTCHA, Double-Opt-in über M-Con, Prüfbefehle für Wolfgang | Probe-Anmeldung bis zur Freigabe |
+| 3 | 0.6.0 | Einladung, Passkey anlegen, Login mit Passkey plus E-Mail-Code, Sitzungen | Login mit zwei Geräten |
+| 4 | 0.7.0 | Kontobereich: Dokumentliste, Nachweis-Download, Export, API-Schlüssel, Kontingent in `seal-api`, Versiegeln im Browser, Konto löschen | Ablauf von Anmeldung bis Löschung |
+| 5 | 0.8.0 | Supportseite, MFA-Reset-Ablauf | Reset an einem Testkonto |
+| 6 | 0.9.0 | CRA-Dokumente versiegeln (Mandant `ppc-seal-selbst`), Nachweise neben den Dateien, `security.txt` | Nachweis eines Dokuments von außen geprüft |
+| 7 | 0.10.0 | Inbetriebnahme auf kmbhelp: Installationsdoku, Neustart, Fehlersuche, externe Prüfungen (Abschnitt 9.2), Behebung der Funde | Alle externen Prüfungen bestanden |
 
 ## 9. Tests
 
@@ -219,7 +219,7 @@ Jede Stufe ist ein prüfbarer Schritt: eigene Version, CHANGELOG, Commit direkt 
 * Ende-zu-Ende mit Playwright: Anmeldung inkl. Bestätigungsmail (M-Con im Testmodus bzw. Attrappe), Freigabe per Befehl, Passkey mit virtuellem WebAuthn-Gerät, E-Mail-Code, Dokument versiegeln, Nachweis laden, Kontingent erschöpft, Support, MFA-Reset, Konto löschen.
 * Sicherheit: Tests für CSRF, Sitzungsablauf, Ratenbegrenzung, falsche Codes, Wiederverwendung von Token, Formularfelder mit Steuerzeichen und überlangen Eingaben.
 
-### 9.2 Extern (vor der Freigabe, Ergebnis in `docs/pruefberichte/`)
+### 9.2 Extern (vor der Freigabe, Ergebnis in `docs/test-reports/`)
 
 * TLS: SSL Labs (Ziel A+), `testssl.sh`.
 * Köpfe: Mozilla HTTP Observatory (Ziel A+), securityheaders.com.

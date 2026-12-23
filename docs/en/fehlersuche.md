@@ -2,7 +2,7 @@
 
 *Deutsch: [fehlersuche.md](../fehlersuche.md)*
 
-As of 0.3.1 (23.12.2026). Applies to a server set up according to [installation.md](installation.md). Restarting: [neustart.md](neustart.md).
+As of 0.4.0 (23.12.2026). Applies to a server set up according to [installation.md](installation.md). Restarting: [neustart.md](neustart.md).
 
 Commands on the server are Bash (as `sealsadmin`, with `sudo`); commands on the Windows PC are PowerShell. The service `seal-api` exists since version 0.2.0; on a server where it is not set up yet (section 10 of the installation), leave out lines with `seal-api`.
 
@@ -23,7 +23,7 @@ free -h
 uptime
 chronyc tracking | grep -E 'Leap status|System time'
 curl -sSI https://seals.ppc.at/ | head -1
-curl -fsS http://127.0.0.1:8092/v1/gesund
+curl -fsS http://127.0.0.1:8092/v1/health
 journalctl -p err --since "1 hour ago" --no-pager
 ```
 
@@ -126,10 +126,10 @@ sudo tail -n 50 /var/log/nginx/error.log
 |---|---|
 | `nginx -t` reports errors | Correct the line named in the message in `/etc/nginx/sites-available/seals.ppc.at`, then `sudo systemctl reload nginx`. For comparison: [`deploy/nginx/seals.ppc.at`](../../deploy/nginx/seals.ppc.at). |
 | `bind() to 0.0.0.0:80 failed (98: Address already in use)` | Another entry point is still running (see above). |
-| `403 Forbidden` or `404` on `/` | Portal not published: `ls /var/www/seals/de/index.html`; if it is missing, as `sealsadmin` in `/opt/ppc-sealservice` run `cargo run --locked --release -p portal-bau`, then `sudo seal-portal-veroeffentlichen /opt/ppc-sealservice/portal/dist`. |
+| `403 Forbidden` or `404` on `/` | Portal not published: `ls /var/www/seals/de/index.html`; if it is missing, as `sealsadmin` in `/opt/ppc-sealservice` run `cargo run --locked --release -p portal-build`, then `sudo seal-portal-veroeffentlichen /opt/ppc-sealservice/portal/dist`. |
 | Portal without styling (only black text) | CSS blocked or missing: in the browser (F12, console) look for "Content Security Policy"; `curl -sSI https://seals.ppc.at/assets/portal.css` must show `200` and `text/css`. With nginx, `/etc/nginx/snippets/ppc-seal-portal.conf` must match the version in `deploy/nginx/`. |
 | sedat: `503` on `/`, API works | Seda does not serve the site `ppcseal`: `systemctl status seda`, `curl -sSI http://127.0.0.1:8094/de/`. If the block from `deploy/seda/ppc-seal.toml` is missing in `/etc/seda/seda.toml`, add it and run `sudo systemctl restart seda` (a new site needs a restart). `journalctl -u seda -n 50` shows errors while loading, such as symbolic links in `/var/www/seals`. |
-| `seal-portal-veroeffentlichen`: "portal/dist/… fehlt" (missing) | Portal not built: `cargo run --locked --release -p portal-bau` as `sealsadmin` in `/opt/ppc-sealservice`. If `portal-bau` reports "texte/en.toml passt nicht zu texte/de.toml" (does not match), a text is missing in one language (the output names the keys). |
+| `seal-portal-veroeffentlichen`: "portal/dist/… fehlt" (missing) | Portal not built: `cargo run --locked --release -p portal-build` as `sealsadmin` in `/opt/ppc-sealservice`. If `portal-build` reports "texts/en.toml passt nicht zu texts/de.toml" (does not match), a text is missing in one language (the output names the keys). |
 | `security.txt` expired (checking tools report "expired") | Rebuild and publish the portal (section 10a in [installation.md](installation.md)); `Expires` is then again 180 days in the future. |
 | `connect() failed (111: Connection refused) while connecting to upstream` | `seal-api` is not running or does not listen on `127.0.0.1:8092`: `systemctl status seal-api`, `sudo ss -tlnp \| grep 8092`. |
 | `cannot load certificate "/etc/letsencrypt/live/seals.ppc.at/fullchain.pem"` | Certificate missing; nginx starts only once it exists. Fetch the certificate as in [installation.md](installation.md), section 9A (stop nginx first). |
@@ -171,7 +171,7 @@ echo ready | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock
 echo selftest | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock
 echo upstreams | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock
 echo bans | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock
-curl -sS -H 'Host: seals.ppc.at' http://127.0.0.1:8088/v1/gesund
+curl -sS -H 'Host: seals.ppc.at' http://127.0.0.1:8088/v1/health
 ```
 
 The commands at the admin socket: `health` (is the process alive), `ready` (ready, no deviation since the start), `selftest` (all checks with `PASS`/`FAIL`), `status`, `upstreams` (state of `seal-api`), `bans` and `unban IP` (bans), `cert` (certificate), `reload`. Through `127.0.0.1:8088`, sedat can be reached locally without TLS.
@@ -187,7 +187,7 @@ The commands at the admin socket: `health` (is the process alive), `ready` (read
 | `socat: … No such file or directory` | sedat is not running, or `admin_socket` in the configuration points elsewhere. |
 | `selftest` reports `FAIL restart_required` | A change needs a restart instead of a reload: `sudo systemctl restart sedat` (see [neustart.md](neustart.md)). |
 | `ready` reports `ERR not_ready` | The running configuration differs from the one at the start; restart. |
-| `upstream health: down` in the journal, response `503 all upstreams down` | `seal-api` is not running or `/v1/gesund` does not answer with 2xx (e.g. `503` because the database is not reachable): `curl -sS http://127.0.0.1:8092/v1/gesund`. |
+| `upstream health: down` in the journal, response `503 all upstreams down` | `seal-api` is not running or `/v1/health` does not answer with 2xx (e.g. `503` because the database is not reachable): `curl -sS http://127.0.0.1:8092/v1/health`. |
 | Customer gets `429 Too Many Requests` | Rate limiting applies (100/s per IP, route 20/s). If the need is legitimate, raise `rate_limit_per_ip` in the configuration and reload. |
 | Customer gets no response any more, `bans` lists their IP | Banned after repeated violations (10 min, extended by further requests). To lift: `echo "unban IP-ADRESSE" \| sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock`. |
 | Process is ended by systemd, `status=9/KILL` or `oom-kill` | Memory limit `MemoryMax=512M` of the unit reached. Lower `max_connections` or raise the limit (formula in [sedat docs/OPERATIONS.md](https://github.com/WPreier/sedat/blob/main/docs/OPERATIONS.md)). |
@@ -246,12 +246,12 @@ sudo -u seal test -w /var/lib/seal && echo writable
 
 ### Customers get errors from the API
 
-The response contains `{"fehler": "…", "code": "…"}` with the reason. `fehler` is in the customer's language (header `Accept-Language`), `code` is the same in every language; table in [api.md](api.md), "Language of messages". On the server, `journalctl -u seal-api -n 50 --no-pager` shows every accepted submission (`… neue Hashes von NAME`, new hashes from NAME) and every checkpoint.
+The response contains `{"error": "…", "code": "…"}` with the reason. `error` is in the customer's language (header `Accept-Language`), `code` is the same in every language; table in [api.md](api.md), "Language of messages". On the server, `journalctl -u seal-api -n 50 --no-pager` shows every accepted submission (`… neue Hashes von NAME`, new hashes from NAME) and every checkpoint.
 
 | Response | Cause and solution |
 |---|---|
 | `401` `Kopf PPC-… fehlt` (header missing) | Authentication missing; for the headers see [api.md](api.md), "Authentication". |
-| `401` `PPC-Zeit außerhalb des Zeitfensters` (time outside the window) | The clock of the customer or the server is off by more than 120 s (section "Clock is wrong"). |
+| `401` `PPC-Time außerhalb des Zeitfensters` (time outside the window) | The clock of the customer or the server is off by more than 120 s (section "Clock is wrong"). |
 | `401` `PPC-Nonce schon verwendet` (nonce already used) | The same headers were sent twice; create new headers for every request (call `seal-api kopf` again). |
 | `401` `Anmeldung abgelehnt` (authentication rejected) | Identifier unknown, tenant blocked (`sudo -u seal seal-api mandant liste`, column AKTIV) or signature wrong (wrong key, body changed after signing, path written differently). |
 | `400` | The body is not valid JSON or a hash does not have exactly 64 hex characters. |
@@ -304,7 +304,7 @@ timedatectl
 | large deviation after the start | Set it once immediately: `sudo chronyc makestep`. |
 | `NTP service: inactive` in `timedatectl` | chrony is not running: `sudo systemctl enable --now chrony`. |
 
-`seal-api` accepts requests only if the customer's clock deviates by at most 120 s from the server's; otherwise `401` with "PPC-Zeit außerhalb des Zeitfensters" (time outside the window). If the server is off by more than one second, set the clock right; for the daily seals (D1, second part) this is mandatory.
+`seal-api` accepts requests only if the customer's clock deviates by at most 120 s from the server's; otherwise `401` with "PPC-Time außerhalb des Zeitfensters" (time outside the window). If the server is off by more than one second, set the clock right; for the daily seals (D1, second part) this is mandatory.
 
 ### Updates hang or are missing
 

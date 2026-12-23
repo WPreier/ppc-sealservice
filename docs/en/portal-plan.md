@@ -26,7 +26,7 @@ Internet ──HTTPS──▶ sedat (TLS with public certificate, rate limiting,
                       ├── /de/ /en/ /assets/   → Seda
                       ├── /cra/                → Seda (documents + proofs)
                       ├── /portal/api/         → seal-portal 127.0.0.1:8093 (new)
-                      └── /v1/ /log/ /schluessel/ /siegel/ → seal-api 127.0.0.1:8092 (exists)
+                      └── /v1/ /log/ /keys/ /seals/ → seal-api 127.0.0.1:8092 (exists)
 
 seal-portal ──HMAC v2──▶ M-Con 127.0.0.1:8687 (POST /v1/messages; delivery, SPF/DKIM and queue are up to M-Con)
 seal-portal ──SQL (own role)──▶ PostgreSQL (schema portal; reads entries of seal-api read-only)
@@ -36,7 +36,7 @@ seal-api    ──SQL──▶ PostgreSQL (checks the quota on submission)
 * **TLS only outside:** The public certificate is held exclusively by sedat. Internally all services run only on `127.0.0.1`; every internal interface is secured with secret keys: seal-api (HMAC per tenant, exists), M-Con (HMAC v2, `key_id` `seal-portal`), PostgreSQL (own role per service with password from a file, socket instead of TCP). Secrets are under `/etc/seal/` (root, 0600) and reach the services through systemd `LoadCredential`, never through environment variables or the repository.
 * **seal-portal** becomes a separate program (new crate `crates/seal-portal`, Rust, axum like seal-api). Reason: the public form is the largest attack surface and must not touch the log writer `seal-api`. Own system user `portal`, own DB role with minimal rights.
 * **Seda** serves all pages from RAM; they are generated from templates and language files during the build (section 4). Seda accepts only `GET`/`HEAD`; forms go by `POST` to `/portal/api/…`, the response is a redirect (303) to a static confirmation or error page. This way application and support also work without JavaScript.
-* **Home page so far:** `seal-api` serves `/` itself. With stage 1, Seda takes over `/`; seal-api keeps only `/v1/`, `/log/`, `/schluessel/`, `/siegel/`. nginx and Apache get the same split (static directory instead of Seda).
+* **Home page so far:** `seal-api` serves `/` itself. With stage 1, Seda takes over `/`; seal-api keeps only `/v1/`, `/log/`, `/keys/`, `/seals/`. nginx and Apache get the same split (static directory instead of Seda).
 
 ## 3. Processes
 
@@ -97,7 +97,7 @@ The list of places to check appears in the form as a choice per country with a d
 
 ### 3.5 Account area
 
-* **Sealed documents:** table with hash (SHA-256), reference (name given by the customer), log year and index, time of inclusion, checkpoint, daily seal (as soon as D1 second part is finished), status, download of the proof (`ppc-nachweis/1`, JSON). Filter by period, export as CSV and JSON. Page by page, usable without JavaScript.
+* **Sealed documents:** table with hash (SHA-256), reference (name given by the customer), log year and index, time of inclusion, checkpoint, daily seal (as soon as D1 second part is finished), status, download of the proof (`ppc-proof/1`, JSON). Filter by period, export as CSV and JSON. Page by page, usable without JavaScript.
 * **Seal a new document** directly in the browser: choose a file, the hash is computed locally with WebCrypto, **the file does not leave the computer**; only the hash goes to the service. (Proposal, see V3.)
 * **API access:** tenant ID, generate a new HMAC key (shown only once), link to `docs/api.md`.
 * **Quota:** current balance, used so far, next credit.
@@ -108,7 +108,7 @@ The list of places to check appears in the form as a choice per country with a d
 * Every hash newly entered in the log is one **seal**. Hashes that already exist do not count.
 * **Balance:** 100 on approval of the account, plus **10 on the first of every month**, saved up without an upper limit (cumulative). Example: if you seal nothing for 5 years, you then have 100 + 5 × 12 × 10 = 700 seals available. The purpose is only to prevent nonsense in the log.
 * Implementation without a timer: balance = 100 + 10 × (number of firsts of the month since approval) + special credits − used seals; computed on submission.
-* It is checked in `seal-api` on `POST /v1/hashes` in the same database transaction as the entry; if the balance is not enough for all new hashes of the request, **none** is entered and the API answers `429` with the error code `kontingent_erschoepft` (quota exhausted) and the current balance (described in `docs/api.md`). The account area uses the same way.
+* It is checked in `seal-api` on `POST /v1/hashes` in the same database transaction as the entry; if the balance is not enough for all new hashes of the request, **none** is entered and the API answers `429` with the error code `quota_exhausted` (quota exhausted) and the current balance (described in `docs/api.md`). The account area uses the same way.
 * Wolfgang sets special credits with `seal-portal konto gutschrift <konto> <anzahl> <grund>` (account, number, reason); they are logged.
 
 ### 3.7 CRA documents with seal
@@ -122,7 +122,7 @@ The list of places to check appears in the form as a choice per country with a d
 
 * **Structure:** `/` does not redirect automatically based on `Accept-Language` but shows a slim language selection with English as the fallback (static, no logic needed); pages under `/de/…` and `/en/…`, the same paths in every language, `hreflang` links, language switcher on every page.
 * **Pages per language:** home, application, application confirmation, login, account (documents, API, quota, deletion), support, CRA documents, legal notice, privacy, terms of use, accessibility, error pages (404, 429, 500).
-* **Multilingualism prepared:** templates in `portal/vorlagen/`, texts per language in `portal/texte/de.toml` and `en.toml`; a small build program (`seal-portal bauen` or its own crate) generates the finished directory `portal/dist/`. A new language is a new text file. A test checks that every language has every key. Texts of the server (e-mails, error messages) are in the same files.
+* **Multilingualism prepared:** templates in `portal/templates/`, texts per language in `portal/texts/de.toml` and `en.toml`; a small build program (`seal-portal bauen` or its own crate) generates the finished directory `portal/dist/`. A new language is a new text file. A test checks that every language has every key. Texts of the server (e-mails, error messages) are in the same files.
 * **Design:** logo as SVG (`portal/assets/ppc-logo.svg`, traced from `Logo1.jpg` in Google Drive `ppc-sealservice/images`), colours from the logo: black, white, yellow `#FFBE00` (for accents, not for text on white because the contrast is not enough). System fonts, no font download. One CSS file, light and dark by `prefers-color-scheme`, mobile first.
 * **Accessibility (WCAG 2.2 AA, EN 301 549):** semantic HTML, skip link "Skip to content", visible focus, all fields with `<label>`, error messages at the field and collected at the top with `aria-describedby`, `autocomplete` attributes, contrast at least 4.5:1, operation with the keyboard only, zoom up to 400 %, `prefers-reduced-motion`, alternative text for the logo, no time limits without notice, proof of work without picture puzzles. Accessibility statement as its own page.
 
@@ -196,18 +196,18 @@ Notes on the wording (why it deviates from the wording of the rule):
 
 ## 8. Stages
 
-Each stage is a verifiable step: own version, CHANGELOG, commit directly to `main`, tag (pushed by Wolfgang), backup as a Git bundle in Google Drive `ppc-sealservice` and in `sicherung/`. A stage begins only when the previous one has been accepted.
+Each stage is a verifiable step: own version, CHANGELOG, commit directly to `main`, tag (pushed by Wolfgang), backup as a Git bundle in Google Drive `ppc-sealservice` and in `backup/`. A stage begins only when the previous one has been accepted.
 
 | Stage | Version | Content | Acceptance |
 |---|---|---|---|
 | 0 | 0.2.1, 0.2.2 | This plan; 0.2.2 with Wolfgang's decisions and the logo as SVG | Wolfgang approves the plan |
 | 1 ✓ | 0.3.0 | **Finished 18.12.2026** ([portal.md](portal.md)). Static pages DE/EN: home, legal notice, privacy, terms of use, legal classification (5.3), accessibility, error pages, CRA area (still without seal); build program for templates and texts; Seda site, sedat routes, security headers; nginx/Apache brought in line | Pages in the browser, all tests green |
-| 2 | 0.4.0 | `seal-portal` skeleton, database schema, application form with ALTCHA, double opt-in through M-Con, checking commands for Wolfgang | Trial application up to approval |
-| 3 | 0.5.0 | Invitation, create passkey, login with passkey plus e-mail code, sessions | Login with two devices |
-| 4 | 0.6.0 | Account area: document list, proof download, export, API key, quota in `seal-api`, sealing in the browser, delete account | Flow from application to deletion |
-| 5 | 0.7.0 | Support page, MFA reset process | Reset on a test account |
-| 6 | 0.8.0 | Seal CRA documents (tenant `ppc-seal-selbst`), proofs next to the files, `security.txt` | Proof of a document checked from outside |
-| 7 | 0.9.0 | Going live on kmbhelp: installation documentation, restart, troubleshooting, external checks (section 9.2), fixing the findings | All external checks passed |
+| 2 | 0.5.0 | `seal-portal` skeleton, database schema, application form with ALTCHA, double opt-in through M-Con, checking commands for Wolfgang | Trial application up to approval |
+| 3 | 0.6.0 | Invitation, create passkey, login with passkey plus e-mail code, sessions | Login with two devices |
+| 4 | 0.7.0 | Account area: document list, proof download, export, API key, quota in `seal-api`, sealing in the browser, delete account | Flow from application to deletion |
+| 5 | 0.8.0 | Support page, MFA reset process | Reset on a test account |
+| 6 | 0.9.0 | Seal CRA documents (tenant `ppc-seal-selbst`), proofs next to the files, `security.txt` | Proof of a document checked from outside |
+| 7 | 0.10.0 | Going live on kmbhelp: installation documentation, restart, troubleshooting, external checks (section 9.2), fixing the findings | All external checks passed |
 
 ## 9. Tests
 
@@ -219,7 +219,7 @@ Each stage is a verifiable step: own version, CHANGELOG, commit directly to `mai
 * End to end with Playwright: application including confirmation mail (M-Con in test mode or a dummy), approval by command, passkey with a virtual WebAuthn device, e-mail code, seal a document, load the proof, quota exhausted, support, MFA reset, delete account.
 * Security: tests for CSRF, session expiry, rate limiting, wrong codes, reuse of tokens, form fields with control characters and overlong inputs.
 
-### 9.2 External (before the release, results in `docs/pruefberichte/`)
+### 9.2 External (before the release, results in `docs/test-reports/`)
 
 * TLS: SSL Labs (goal A+), `testssl.sh`.
 * Headers: Mozilla HTTP Observatory (goal A+), securityheaders.com.

@@ -4,6 +4,21 @@
 
 Jede Änderung bekommt eine neue Versionsnummer (siehe [docs/versionierung.md](docs/versionierung.md)) und hier einen Eintrag mit Wer, Was und Wann.
 
+## [0.4.0] (23.12.2026)
+
+Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Auftrag 23.12.2026, 19:34: „Schreibe bitte alle API auf Englisch und alle verwendeten ordnernamen auf Englisch um“). Was: API und Ordnernamen auf Englisch. **Nicht abwärtskompatibel:** Die deutschen Namen der API gelten nicht mehr; Zuordnung alt/neu in `docs/api.md`, Einspielen auf dem Server in `docs/installation.md`, Abschnitt 12.
+
+* **API, Pfade:** `/v1/proof/{hash}` (bisher `/v1/nachweis/{hash}`), `/v1/health` (`/v1/gesund`), `/seals/` (`/siegel/`), `/keys/` (`/schluessel/`).
+* **API, Köpfe:** `PPC-Time` (bisher `PPC-Zeit`), `PPC-Signature` (`PPC-Signatur`); `seal-api kopf` gibt die neuen Köpfe aus.
+* **API, Felder und Werte:** alle JSON-Felder, Statuswerte und Fehlercodes (`code`) englisch, Format des Nachweises `ppc-proof/1` (bisher `ppc-nachweis/1`). Meldungen in allen 22 Sprachen nennen die neuen Namen.
+* **Unverändert:** Rechenverfahren der Signatur, Datenbank, Signaturschlüssel, Mandanten, Blätter, Kacheln, Checkpoints, Einstellungen (`SEAL_…`) und Verwaltungsbefehle (deutsch und englisch).
+* **Eingänge:** sedat (Routen, Gesundheitsprüfung), nginx und Apache auf die neuen Pfade umgestellt.
+* **Ordner im Repository:** `crates/portal-build` (bisher `portal-bau`, auch das Programm heißt so), `crates/seal-api/texts` (`texte`), `portal/content` (`inhalt`), `portal/texts` (`texte`), `portal/templates` (`vorlagen`), `security` (`sicherheit`), Bau-Ergebnisse `build/sbom`, `build/security-report`, `build/release` (`ziel/…`).
+* **Ordner der Webseiten**, damit auch die Adressen: `registration/`, `classification/`, `imprint/`, `privacy/`, `terms/`, `accessibility/`, `error/` (bisher `anmeldung/`, `einordnung/`, `impressum/`, `datenschutz/`, `nutzungsbedingungen/`, `barrierefreiheit/`, `fehler/`), in jeder Sprache gleich.
+* **Weitere Ordner:** vorige Fassung des Portals `/var/www/seals.old` (bisher `seals.alt`), Verlauf auf dem Zweig `sicherheitsberichte` unter `reports/` (`berichte/`), neue Sicherungen in den Projektdateien unter `backup/` (`sicherung/`).
+* **Tests:** alle Rust-Tests mit PostgreSQL 16, Probelauf von `seal-api` (Einreichen, Nachweis, alle Pfade; alte Pfade liefern `404`), alle 309 Seiten im Browser, nginx 1.24 (ohne `http2 on`) und Apache 2.4 mit den neuen Pfaden.
+* **Portal-Plan:** Die Stufen 2 bis 7 rücken um eine Version weiter (0.5.0 bis 0.10.0).
+
 ## [0.3.1] (23.12.2026)
 
 Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Auftrag 23.12.2026, 00:34: komplette App auf Englisch, alle Benutzer-Oberflächen in allen lebenden EU-Sprachen mit mehr als 1 Million Muttersprachlern ohne Griechisch und Bulgarisch, Deutsch und Englisch bleiben, alles verlinken und dokumentieren). Was: 22 Sprachen, Programme und Doku auf Englisch.
@@ -199,6 +214,7 @@ Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung O-102, 9.12
 * Dokumentation: Architektur, API v1 (Entwurf), Log-Format, Versionierung, Sicherheitsaudit.
 * Sicherheitsbericht nach CRA (`ci/sicherheitsbericht.sh`), wöchentlich und nach jedem Merge, online auf dem Zweig `sicherheitsberichte`; CI für Format, Clippy, Tests, cargo deny.
 
+[0.4.0]: https://github.com/WPreier/ppc-sealservice/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/WPreier/ppc-sealservice/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/WPreier/ppc-sealservice/compare/v0.2.3...v0.3.0
 [0.2.3]: https://github.com/WPreier/ppc-sealservice/compare/v0.2.2...v0.2.3

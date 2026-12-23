@@ -2,13 +2,13 @@
 # Stückliste (SBOM) nach CycloneDX für jedes Crate im Workspace
 # (CRA Anhang I Teil II Nr. 1, Prüfliste B-01 in docs/sicherheitsaudit.md).
 #
-# Erzeugt ziel/lieferkette/<crate>.cdx.json mit Herstellerangaben (aus Cargo.toml,
+# Erzeugt build/sbom/<crate>.cdx.json mit Herstellerangaben (aus Cargo.toml,
 # [workspace.metadata.hersteller]) und SHA256SUMS darüber.
 # Braucht cargo-cyclonedx (cargo install --locked cargo-cyclonedx).
 # In der CI läuft das im Job „Lieferkette“; das Ergebnis liegt als Artefakt am Lauf.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-AUS=ziel/lieferkette
+AUS=build/sbom
 rm -rf "$AUS"
 mkdir -p "$AUS"
 
