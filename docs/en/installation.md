@@ -2,7 +2,7 @@
 
 *Deutsch: [installation.md](../installation.md)*
 
-As of 0.4.0 (23.12.2026). Goal: a server for `seals.ppc.at`, starting from a freshly installed **Debian 13 "trixie"** (base system and SSH server only, nothing else). Related guides: [neustart.md](neustart.md) (restart), [fehlersuche.md](fehlersuche.md) (troubleshooting).
+As of 0.4.1 (23.12.2026). Goal: a server for `seals.ppc.at`, starting from a freshly installed **Debian 13 "trixie"** (base system and SSH server only, nothing else). Related guides: [neustart.md](neustart.md) (restart), [fehlersuche.md](fehlersuche.md) (troubleshooting).
 
 ## Important first: what runs today
 
@@ -558,7 +558,7 @@ What to do in case of an error is described in [fehlersuche.md](fehlersuche.md).
 
 ## 12. Installing a new version
 
-For a server that already runs according to this guide. To see which version is currently checked out and what has changed:
+For a server that already runs according to this guide. Run everything **as `sealsadmin`**, not as root (when logged in as root: first `su - sealsadmin`). If the source was already fetched or built as root, run `sudo chown -R sealsadmin:sealsadmin /opt/ppc-sealservice` once. To see which version is currently checked out and what has changed:
 
 ```bash
 cd /opt/ppc-sealservice
@@ -567,7 +567,7 @@ git fetch --tags
 git log --oneline HEAD..origin/main
 ```
 
-What is new is in the [CHANGELOG](../../CHANGELOG.en.md). Then fetch, check, build (replace `v0.1.10` with the version you want; for the latest state `git checkout main` and `git pull`):
+What is new is in the [CHANGELOG](../../CHANGELOG.en.md). Then fetch, check, build (replace `v0.1.10` with the version you want; for the latest state `git checkout main` and `git pull --ff-only`). Without this step the old source stays in place, and a program with a new name is missing (e.g. since 0.4.0 `package(s) portal-build not found`):
 
 ```bash
 git checkout v0.1.10
@@ -605,7 +605,7 @@ sudo seal-portal-veroeffentlichen /opt/ppc-sealservice/portal/dist
 
 With nginx additionally `sudo install -D -m 644 deploy/nginx/ppc-seal-portal.conf /etc/nginx/snippets/ppc-seal-portal.conf` and `sudo install -m 644 deploy/nginx/seals.ppc.at /etc/nginx/sites-available/seals.ppc.at`, then `sudo nginx -t` and `sudo systemctl reload nginx`. With Apache copy the file from `deploy/apache/`, `sudo apache2ctl configtest`, `sudo systemctl reload apache2`. **Servers before 0.3.0:** `/var/www/seals` contains only the old start page; `seal-portal-veroeffentlichen` replaces it with the portal. With sedat, set up Seda once as in section 9C ("Seda for the portal") and take over the routes.
 
-With sedat: `sudo install -m 640 -o root -g sedat deploy/sedat/sedat.toml /etc/sedat/sedat.toml`, then reload as in [neustart.md](neustart.md). Then install the new program and restart `seal-api` (the signing key stays as it is):
+With sedat: if sedat serves **only** `seals.ppc.at`, `sudo install -m 640 -o root -g sedat deploy/sedat/sedat.toml /etc/sedat/sedat.toml`. If it also serves other sites (as on kmbhelp), **never replace** the file, otherwise their routes are lost: exchange only the block `[[routes.hosts]]` for `seals.ppc.at` with its `[[routes.hosts.paths]]` (section 9C). Then reload as in [neustart.md](neustart.md). Then install the new program and restart `seal-api` (the signing key stays as it is):
 
 ```bash
 sudo install -m 755 target/release/seal-api /usr/local/bin/seal-api

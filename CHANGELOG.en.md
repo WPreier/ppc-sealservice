@@ -4,6 +4,13 @@
 
 Every change gets a new version number (see [docs/en/versionierung.md](docs/en/versionierung.md)) and an entry here with who, what and when. Dates are day.month.year, times Vienna time; quotations are translated.
 
+## [0.4.1] (23.12.2026)
+
+Who: Claude (Anthropic) on behalf of Wolfgang Preier (report 23.12.2026, 19:50: errors when installing 0.4.0 on kmbhelp). What: documentation.
+
+* `docs/en/installation.md`, section 12: explicitly as `sealsadmin`, fetch the new source first; if sedat is shared with other sites, never replace `sedat.toml`, only exchange the block for `seals.ppc.at`.
+* `docs/en/fehlersuche.md`: `portal-build not found` and missing `seal-portal-veroeffentlichen`.
+
 ## [0.4.0] (23.12.2026)
 
 Who: Claude (Anthropic) on behalf of Wolfgang Preier (request 23.12.2026, 19:34: "Please rewrite all APIs in English and all folder names used in English"). What: API and folder names in English. **Not backward compatible:** the German names of the API are no longer accepted; old and new names in `docs/en/api.md`, installing on the server in `docs/en/installation.md`, section 12.
@@ -214,6 +221,7 @@ Who: Claude (Anthropic) on behalf of Wolfgang Preier (decision O-102, 9.12.2026,
 * Documentation: architecture, API v1 (draft), log format, versioning, security audit.
 * Security report under the CRA (`ci/sicherheitsbericht.sh`), weekly and after every merge, online on the branch `sicherheitsberichte`; CI for format, Clippy, tests, cargo deny.
 
+[0.4.1]: https://github.com/WPreier/ppc-sealservice/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/WPreier/ppc-sealservice/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/WPreier/ppc-sealservice/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/WPreier/ppc-sealservice/compare/v0.2.3...v0.3.0

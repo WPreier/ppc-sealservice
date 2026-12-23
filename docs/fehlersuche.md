@@ -2,7 +2,7 @@
 
 *English: [fehlersuche.md](en/fehlersuche.md)*
 
-Stand 0.4.0 (23.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Neu starten: [neustart.md](neustart.md).
+Stand 0.4.1 (23.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Neu starten: [neustart.md](neustart.md).
 
 Befehle auf dem Server sind Bash (als `sealsadmin`, mit `sudo`); Befehle auf dem Windows-PC sind PowerShell. Den Dienst `seal-api` gibt es ab Version 0.2.0; auf einem Server, auf dem er noch nicht eingerichtet ist (Abschnitt 10 der Installation), Zeilen mit `seal-api` weglassen.
 
@@ -129,6 +129,8 @@ sudo tail -n 50 /var/log/nginx/error.log
 | `403 Forbidden` oder `404` auf `/` | Portal nicht veröffentlicht: `ls /var/www/seals/de/index.html`; fehlt sie, als `sealsadmin` in `/opt/ppc-sealservice` `cargo run --locked --release -p portal-build`, dann `sudo seal-portal-veroeffentlichen /opt/ppc-sealservice/portal/dist`. |
 | Portal ohne Gestaltung (nur schwarzer Text) | CSS blockiert oder fehlt: im Browser (F12, Konsole) nach „Content Security Policy“ suchen; `curl -sSI https://seals.ppc.at/assets/portal.css` muss `200` und `text/css` zeigen. Bei nginx muss `/etc/nginx/snippets/ppc-seal-portal.conf` dem Stand in `deploy/nginx/` entsprechen. |
 | sedat: `503` auf `/`, API geht | Seda liefert die Site `ppcseal` nicht: `systemctl status seda`, `curl -sSI http://127.0.0.1:8094/de/`. Fehlt der Block aus `deploy/seda/ppc-seal.toml` in `/etc/seda/seda.toml`, ergänzen und `sudo systemctl restart seda` (neue Site braucht Neustart). `journalctl -u seda -n 50` zeigt Fehler beim Laden, etwa Verknüpfungen (Symlinks) in `/var/www/seals`. |
+| `seal-portal-veroeffentlichen`: „Befehl nicht gefunden“ | Skript noch nicht installiert (neu seit 0.3.0): in `/opt/ppc-sealservice` `sudo install -m 755 deploy/portal/seal-portal-veroeffentlichen /usr/local/bin/seal-portal-veroeffentlichen`. |
+| `package(s) portal-build not found in workspace` | Quellstand vor 0.4.0 (dort hieß das Programm `portal-bau`): neue Version holen, [installation.md](installation.md), Abschnitt 12. |
 | `seal-portal-veroeffentlichen`: „portal/dist/… fehlt“ | Portal nicht gebaut: `cargo run --locked --release -p portal-build` als `sealsadmin` in `/opt/ppc-sealservice`. Meldet `portal-build` „texts/en.toml passt nicht zu texts/de.toml“, fehlt in einer Sprache ein Text (Ausgabe nennt die Schlüssel). |
 | `security.txt` abgelaufen (Prüfwerkzeuge melden „expired“) | Portal neu bauen und veröffentlichen (Abschnitt 10a in [installation.md](installation.md)); `Expires` liegt dann wieder 180 Tage in der Zukunft. |
 | `connect() failed (111: Connection refused) while connecting to upstream` | `seal-api` läuft nicht oder lauscht nicht auf `127.0.0.1:8092`: `systemctl status seal-api`, `sudo ss -tlnp \| grep 8092`. |
