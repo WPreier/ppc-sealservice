@@ -1,6 +1,7 @@
 # Seiten des Portals (docs/portal-plan.md, Abschnitt 4). Jede Seite gibt es in jeder Sprache
 # unter /<sprache>/<pfad>. Texte: texte/<sprache>.toml unter [seiten.<id>],
-# lange Texte: inhalt/<sprache>/<id>.md (wenn inhalt = true).
+# lange Texte: inhalt/<sprache>/<id>.md (wenn inhalt = true; fehlt die Datei, steht der
+# englische Text mit Hinweis auf der Seite).
 
 # Fehlerseiten unter /<sprache>/fehler/<code>.html (für nginx und Apache; Seda und sedat
 # haben eigene).
@@ -72,19 +73,34 @@ inhalt = true
 fuss = true
 
 # CRA-Dokumente aus dem Repository, ausgeliefert unter /cra/<datei> mit SHA-256 auf der Seite.
-# Texte unter [seiten.cra.dokumente.<schluessel>].
+# Texte unter [seiten.cra.dokumente.<schluessel>], sprache = Sprache des Dokuments.
+
 [[cra]]
 schluessel = "security"
 datei = "SECURITY.md"
+sprache = "de"
+
+[[cra]]
+schluessel = "security"
+datei = "SECURITY.en.md"
+sprache = "en"
 
 [[cra]]
 schluessel = "changelog"
 datei = "CHANGELOG.md"
+sprache = "de"
+
+[[cra]]
+schluessel = "changelog"
+datei = "CHANGELOG.en.md"
+sprache = "en"
 
 [[cra]]
 schluessel = "notice"
 datei = "NOTICE"
+sprache = "de"
 
 [[cra]]
 schluessel = "lizenz"
 datei = "LICENSE"
+sprache = "en"

@@ -1,0 +1,188 @@
+# Romanian texts of the portal (machine translation, see docs/en/sprachen.md). Every
+# language needs exactly the same keys (checked by the test in crates/portal-bau).
+
+[sprache]
+name = "Română"
+# true: machine translation, shows a note in the footer. Set to false after review by a
+# native speaker.
+maschinell = true
+
+[sprachwahl]
+text = "Sigilii gratuite, verificabile independent, pentru documentele dumneavoastră CRA."
+
+[allgemein]
+sprung = "Salt la conținut"
+logo_alt = "PPC – Penguin Power Communications, la pagina principală"
+sprachen_label = "Limba"
+navigation_label = "Navigare principală"
+fuss_label = "Informații juridice și generale"
+hinweis_einordnung = "PPC-Seal este un serviciu open source gratuit, fără scop lucrativ. Un sigiliu PPC-Seal nu este un sigiliu electronic calificat în sensul Regulamentului eIDAS."
+mehr_einordnung = "Încadrare juridică"
+quelltext = "Codul sursă pe GitHub"
+lizenz = "Cod și documentație sub Apache-2.0"
+in_vorbereitung = "Această funcție este în pregătire și va fi disponibilă în curând."
+bis_dahin = "Până atunci ne puteți contacta prin e-mail la"
+was_kommt = "Ce veți găsi aici"
+uebersetzung_hinweis = "Această versiune lingvistică a fost tradusă automat și nu a fost încă verificată de vorbitori nativi. În caz de îndoială, este valabilă versiunea germană."
+uebersetzung_link = "La versiunea germană"
+rechtstext_hinweis = "Acest text juridic este disponibil numai în germană și engleză. Mai jos se află traducerea în engleză; versiunea germană este cea obligatorie."
+
+[seiten.start]
+titel = "Sigilii gratuite pentru documente CRA"
+kurz = "Acasă"
+beschreibung = "PPC-Seal sigilează gratuit hash-urile documentelor dumneavoastră CRA într-un jurnal public de transparență. Orice dovadă poate fi verificată fără PPC."
+ueberschrift = "Neschimbate, în mod demonstrabil: sigilii gratuite pentru documentele dumneavoastră CRA"
+einleitung = "PPC-Seal consemnează că lista SBOM, documentația tehnică, declarația de conformitate sau rapoartele de securitate existau exact în această formă la un anumit moment. Fișierele nu părăsesc niciodată computerul dumneavoastră: serviciul primește doar un hash."
+knopf_anmeldung = "Solicitați un cont gratuit"
+knopf_login = "Autentificare"
+unter_knoepfen = "Pentru dezvoltatori de software care acționează în scop profesional, din întreaga lume. Fiecare cerere este verificată personal. Autentificare numai cu passkey, fără parolă."
+ablauf_titel = "Cum funcționează"
+vorteile_titel = "Ce oferă PPC-Seal"
+fuerwen_titel = "Pentru cine este PPC-Seal?"
+fuerwen_text = "Pentru firme și întreprinzători individuali care dezvoltă software și doresc să păstreze documentele în mod demonstrabil conform Regulamentului privind reziliența cibernetică (CRA). Persoanele private nu au obligații conform CRA și nu pot solicita un cont. Pentru înregistrare aveți nevoie de o dovadă a întreprinderii care poate fi verificată la o autoritate, de exemplu un cod de TVA UE, o înscriere în registrul comerțului sau un LEI."
+cra_titel = "Documentele CRA ale PPC-Seal"
+cra_text = "Și PPC-Seal își publică propriile documente. Le puteți descărca și verifica fără cont."
+cra_link = "La documentele CRA"
+einordnung_titel = "Încadrare juridică"
+einordnung_text = "PPC-Seal a fost dezvoltat și documentat conform cerințelor Regulamentului privind reziliența cibernetică și vă ajută la îndeplinirea obligațiilor care decurg din acesta. Nu este un serviciu de încredere în sensul Regulamentului eIDAS; un sigiliu PPC-Seal nu este nici sigiliu electronic calificat, nici marcă temporală calificată."
+hilfe_titel = "Ajutor și asistență"
+hilfe_text = "Întrebări tehnice sau ați pierdut cheia passkey? Vă ajutăm cu plăcere:"
+
+[[seiten.start.ablauf]]
+titel = "1. Calculați hash-ul"
+text = "Calculați hash-ul SHA-256 al fișierului pe propriul computer. Fișierul în sine nu este transmis niciodată."
+
+[[seiten.start.ablauf]]
+titel = "2. Sigilați"
+text = "PPC-Seal înscrie hash-ul într-un jurnal public de transparență și semnează starea acestuia în fiecare minut de două ori, cu Ed25519 și cu ML-DSA-65, rezistent la calculul cuantic."
+
+[[seiten.start.ablauf]]
+titel = "3. Verificați independent"
+text = "Primiți o dovadă pe care oricine o poate verifica cu instrumente deschise, fără a fi nevoit să aibă încredere în PPC."
+
+[[seiten.start.vorteile]]
+titel = "Gratuit"
+text = "100 de sigilii la început și încă 10 în fiecare lună. Sigiliile neutilizate se păstrează."
+
+[[seiten.start.vorteile]]
+titel = "Datele rămân la dumneavoastră"
+text = "Se transmite numai hash-ul, niciodată conținutul documentelor."
+
+[[seiten.start.vorteile]]
+titel = "Deschis și verificabil"
+text = "Cod sursă sub Apache-2.0, jurnal public, formate deschise. Orice dovadă poate fi verificată fără PPC."
+
+[[seiten.start.vorteile]]
+titel = "Autentificare sigură"
+text = "Autentificare numai cu passkey și cod de confirmare prin e-mail. Nu există nicio parolă care să poată fi furată."
+
+[seiten.anmeldung]
+titel = "Solicitare cont"
+kurz = "Solicitare cont"
+beschreibung = "Solicitați un cont gratuit PPC-Seal. Pentru dezvoltatori de software care acționează în scop profesional, din întreaga lume."
+einleitung = "Cu un cont gratuit vă sigilați documentele CRA la PPC-Seal. Fiecare cerere este verificată personal."
+punkte = [
+  "Un formular pentru firme și întreprinzători individuali, cu toate datele care identifică în mod clar întreprinderea.",
+  "O dovadă verificabilă la o autoritate, de exemplu un cod de TVA UE, o înscriere în registrul comerțului sau un LEI, cu linkuri către registrele oficiale. Fără fotografie și fără copie a actului de identitate.",
+  "Confirmarea adresei de e-mail, apoi verificare personală și activare.",
+]
+
+[seiten.login]
+titel = "Autentificare"
+kurz = "Autentificare"
+beschreibung = "Autentificare la PPC-Seal cu passkey și cod de confirmare prin e-mail, fără parolă."
+einleitung = "Autentificarea la PPC-Seal funcționează fără parolă: cu passkey și un cod de confirmare prin e-mail."
+punkte = [
+  "Autentificare cu passkey (de exemplu Windows Hello, Touch ID, smartphone sau cheie de securitate).",
+  "În plus, un cod de confirmare trimis la adresa dumneavoastră de e-mail.",
+  "În cont: lista tuturor documentelor sigilate cu dovezile lor, cota, accesul API și posibilitatea de a șterge definitiv contul.",
+]
+
+[seiten.support]
+titel = "Asistență"
+kurz = "Asistență"
+beschreibung = "Solicitați asistență tehnică sau o resetare MFA dacă ați pierdut cheia passkey."
+einleitung = "Aici primiți ajutor pentru PPC-Seal sau solicitați un nou acces dacă ați pierdut cheia passkey."
+punkte = [
+  "Cerere de asistență tehnică.",
+  "Resetare MFA dacă nu mai aveți nicio cheie passkey. Din motive de securitate, fiecare resetare este verificată personal.",
+  "Confirmare de primire cu număr de caz prin e-mail.",
+]
+
+[seiten.cra]
+titel = "Documentele CRA ale PPC-Seal"
+kurz = "Documente CRA"
+beschreibung = "Documentele PPC-Seal conform cerințelor Regulamentului privind reziliența cibernetică, disponibile liber pentru descărcare și verificare."
+einleitung = "PPC-Seal își publică voluntar propriile documente conform cerințelor Regulamentului privind reziliența cibernetică (Regulamentul (UE) 2024/2847). Toate fișierele pot fi descărcate fără cont."
+siegel_hinweis = "Pentru fiecare fișier este indicat aici hash-ul SHA-256. Sigiliile PPC-Seal pentru aceste documente vor urma în curând; atunci fiecare fișier va fi însoțit și de dovada sa."
+tabelle_titel = "Documente pentru versiunea actuală"
+spalte_dokument = "Document"
+spalte_datei = "Fișier"
+spalte_groesse = "Dimensiune"
+bytes = "octeți"
+weitere_titel = "Alte documente"
+releases = "Versiuni cu SBOM (CycloneDX), raport de securitate și sume de control (GitHub)"
+sicherheitsbericht = "Raportul de securitate automat actual (GitHub)"
+security_txt = "Contact pentru sesizări de securitate (security.txt)"
+pruefen_titel = "Verificarea unui fișier"
+pruefen_text = "Calculați hash-ul SHA-256 al fișierului descărcat și comparați-l cu valoarea din tabel, în Windows cu PowerShell sau în Linux:"
+
+[seiten.cra.dokumente.security]
+titel = "Politica de securitate"
+text = "Raportarea vulnerabilităților, producător, divulgare coordonată"
+
+[seiten.cra.dokumente.changelog]
+titel = "Jurnalul modificărilor"
+text = "Toate versiunile, cu cine, ce și când"
+
+[seiten.cra.dokumente.notice]
+titel = "Mențiuni (NOTICE)"
+text = "Drepturi de autor, producător, mențiuni de licență"
+
+[seiten.cra.dokumente.lizenz]
+titel = "Licență"
+text = "Apache License 2.0"
+
+[seiten.einordnung]
+titel = "Încadrare juridică"
+kurz = "Încadrare juridică"
+beschreibung = "Ce este și ce nu este PPC-Seal: CRA, eIDAS și legea austriacă NISG 2026."
+
+[seiten.impressum]
+titel = "Informații legale"
+kurz = "Informații legale"
+beschreibung = "Informații legale (Impressum) privind PPC-Seal."
+
+[seiten.datenschutz]
+titel = "Protecția datelor"
+kurz = "Protecția datelor"
+beschreibung = "Cum prelucrează PPC-Seal datele cu caracter personal."
+
+[seiten.nutzungsbedingungen]
+titel = "Condiții de utilizare"
+kurz = "Condiții de utilizare"
+beschreibung = "Condiții de utilizare pentru serviciul gratuit PPC-Seal."
+
+[seiten.barrierefreiheit]
+titel = "Declarație de accesibilitate"
+kurz = "Accesibilitate"
+beschreibung = "Cât de accesibil este PPC-Seal și cum ne puteți semnala barierele."
+
+[fehler]
+zur_startseite = "La pagina principală"
+
+[fehler.404]
+titel = "Pagina nu a fost găsită"
+text = "Această pagină nu există. Este posibil ca adresa să se fi schimbat."
+
+[fehler.429]
+titel = "Prea multe cereri"
+text = "Ați trimis foarte multe cereri într-un timp scurt. Așteptați un moment și încercați din nou."
+
+[fehler.500]
+titel = "Eroare internă"
+text = "A apărut o eroare la prelucrarea cererii. Încercați din nou mai târziu."
+
+[fehler.503]
+titel = "Temporar indisponibil"
+text = "PPC-Seal este în mentenanță sau suprasolicitat. Încercați din nou peste câteva minute."

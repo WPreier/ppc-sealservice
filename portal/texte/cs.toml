@@ -1,0 +1,188 @@
+# Czech texts of the portal (machine translation, see docs/en/sprachen.md). Every
+# language needs exactly the same keys (checked by the test in crates/portal-bau).
+
+[sprache]
+name = "Čeština"
+# true: machine translation, shows a note in the footer. Set to false after review by a
+# native speaker.
+maschinell = true
+
+[sprachwahl]
+text = "Bezplatné, nezávisle ověřitelné pečeti pro vaši dokumentaci podle CRA."
+
+[allgemein]
+sprung = "Přejít k obsahu"
+logo_alt = "PPC – Penguin Power Communications, na úvodní stránku"
+sprachen_label = "Jazyk"
+navigation_label = "Hlavní navigace"
+fuss_label = "Právní a obecné informace"
+hinweis_einordnung = "PPC-Seal je bezplatná open source služba bez ziskového záměru. Pečeť PPC-Seal není kvalifikovanou elektronickou pečetí podle nařízení eIDAS."
+mehr_einordnung = "Právní zařazení"
+quelltext = "Zdrojový kód na GitHubu"
+lizenz = "Kód a dokumentace pod licencí Apache-2.0"
+in_vorbereitung = "Tato funkce se připravuje a bude brzy k dispozici."
+bis_dahin = "Do té doby nás můžete kontaktovat e-mailem na adrese"
+was_kommt = "Co zde najdete"
+uebersetzung_hinweis = "Tato jazyková verze byla přeložena strojově a rodilí mluvčí ji zatím nezkontrolovali. V případě pochybností platí německá verze."
+uebersetzung_link = "Přejít na německou verzi"
+rechtstext_hinweis = "Tento právní text je k dispozici pouze v němčině a angličtině. Níže je uveden anglický překlad; závazná je německá verze."
+
+[seiten.start]
+titel = "Bezplatné pečeti pro dokumentaci podle CRA"
+kurz = "Úvod"
+beschreibung = "PPC-Seal bezplatně pečetí hashe vaší dokumentace podle CRA ve veřejném transparentním protokolu. Každý důkaz lze ověřit bez PPC."
+ueberschrift = "Prokazatelně beze změny: bezplatné pečeti pro vaši dokumentaci podle CRA"
+einleitung = "PPC-Seal zaznamenává, že váš SBOM, technická dokumentace, prohlášení o shodě nebo bezpečnostní zprávy existovaly v určitém okamžiku přesně v této podobě. Vaše soubory nikdy neopustí váš počítač: služba obdrží pouze hash."
+knopf_anmeldung = "Požádat o bezplatný účet"
+knopf_login = "Přihlásit se"
+unter_knoepfen = "Pro vývojáře softwaru jednající v rámci své profese, po celém světě. Každá žádost se posuzuje osobně. Přihlášení pouze pomocí přístupového klíče (passkey), bez hesla."
+ablauf_titel = "Jak to funguje"
+vorteile_titel = "Co PPC-Seal nabízí"
+fuerwen_titel = "Pro koho je PPC-Seal?"
+fuerwen_text = "Pro firmy a osoby samostatně výdělečně činné, které vyvíjejí software a chtějí prokazatelně uchovávat dokumentaci podle aktu o kybernetické odolnosti (CRA). Soukromé osoby nemají podle CRA žádné povinnosti a o účet žádat nemohou. K registraci potřebujete doklad o svém podniku, který lze ověřit u úřadu, například DIČ pro EU, zápis v obchodním nebo živnostenském rejstříku nebo LEI."
+cra_titel = "Dokumenty PPC-Seal podle CRA"
+cra_text = "Také PPC-Seal zveřejňuje vlastní dokumentaci. Můžete si ji stáhnout a ověřit bez účtu."
+cra_link = "K dokumentům podle CRA"
+einordnung_titel = "Právní zařazení"
+einordnung_text = "PPC-Seal byl vyvinut a zdokumentován podle požadavků aktu o kybernetické odolnosti a pomáhá vám plnit povinnosti z něj vyplývající. Není službou vytvářející důvěru podle nařízení eIDAS; pečeť PPC-Seal není kvalifikovanou elektronickou pečetí ani kvalifikovaným časovým razítkem."
+hilfe_titel = "Nápověda a podpora"
+hilfe_text = "Technické dotazy, nebo jste ztratili přístupový klíč? Rádi vám pomůžeme:"
+
+[[seiten.start.ablauf]]
+titel = "1. Vypočítat hash"
+text = "Hash SHA-256 svého souboru vypočítáte na vlastním počítači. Samotný soubor se nikdy nepřenáší."
+
+[[seiten.start.ablauf]]
+titel = "2. Zapečetit"
+text = "PPC-Seal zapíše hash do veřejného transparentního protokolu a jeho stav každou minutu dvojitě podepíše: pomocí Ed25519 a kvantově bezpečného ML-DSA-65."
+
+[[seiten.start.ablauf]]
+titel = "3. Nezávisle ověřit"
+text = "Obdržíte důkaz, který si může kdokoli ověřit otevřenými nástroji, aniž by musel důvěřovat PPC."
+
+[[seiten.start.vorteile]]
+titel = "Zdarma"
+text = "100 pečetí na začátek a každý měsíc dalších 10. Nevyužité pečeti zůstávají zachovány."
+
+[[seiten.start.vorteile]]
+titel = "Vaše data zůstávají u vás"
+text = "Přenáší se pouze hash, nikdy obsah vašich dokumentů."
+
+[[seiten.start.vorteile]]
+titel = "Otevřené a ověřitelné"
+text = "Zdrojový kód pod licencí Apache-2.0, veřejný protokol, otevřené formáty. Každý důkaz lze ověřit bez PPC."
+
+[[seiten.start.vorteile]]
+titel = "Bezpečné přihlášení"
+text = "Přihlášení pouze pomocí přístupového klíče a potvrzovacího kódu zaslaného e-mailem. Neexistuje heslo, které by bylo možné ukrást."
+
+[seiten.anmeldung]
+titel = "Žádost o účet"
+kurz = "Žádost o účet"
+beschreibung = "Žádost o bezplatný účet PPC-Seal. Pro vývojáře softwaru jednající v rámci své profese, po celém světě."
+einleitung = "S bezplatným účtem zapečetíte svou dokumentaci podle CRA u služby PPC-Seal. Každá žádost se posuzuje osobně."
+punkte = [
+  "Formulář pro firmy a osoby samostatně výdělečně činné se všemi údaji, které jednoznačně identifikují váš podnik.",
+  "Doklad ověřitelný u úřadu, například DIČ pro EU, zápis v obchodním nebo živnostenském rejstříku nebo LEI, s odkazy na úřední rejstříky. Žádná fotografie a žádná kopie dokladu totožnosti.",
+  "Potvrzení vaší e-mailové adresy, poté osobní posouzení a aktivace.",
+]
+
+[seiten.login]
+titel = "Přihlášení"
+kurz = "Přihlásit se"
+beschreibung = "Přihlášení do PPC-Seal pomocí přístupového klíče a potvrzovacího kódu zaslaného e-mailem, bez hesla."
+einleitung = "Přihlášení do PPC-Seal funguje bez hesla: pomocí přístupového klíče a potvrzovacího kódu zaslaného e-mailem."
+punkte = [
+  "Přihlášení pomocí přístupového klíče (například Windows Hello, Touch ID, chytrý telefon nebo bezpečnostní klíč).",
+  "Navíc potvrzovací kód na vaši e-mailovou adresu.",
+  "V účtu: seznam všech zapečetěných dokumentů s důkazy, kvóta, přístup k API a možnost účet trvale smazat.",
+]
+
+[seiten.support]
+titel = "Podpora"
+kurz = "Podpora"
+beschreibung = "Požádejte o technickou podporu nebo o reset MFA, pokud jste ztratili přístupový klíč."
+einleitung = "Zde získáte pomoc s PPC-Seal nebo požádáte o nový přístup, pokud jste ztratili přístupový klíč."
+punkte = [
+  "Žádost o technickou podporu.",
+  "Reset MFA, pokud už žádný přístupový klíč nemáte. Z bezpečnostních důvodů se každý reset posuzuje osobně.",
+  "Potvrzení o přijetí s číslem případu e-mailem.",
+]
+
+[seiten.cra]
+titel = "Dokumenty PPC-Seal podle CRA"
+kurz = "Dokumenty CRA"
+beschreibung = "Dokumentace PPC-Seal podle požadavků aktu o kybernetické odolnosti, volně ke stažení a ověření."
+einleitung = "PPC-Seal dobrovolně zveřejňuje vlastní dokumentaci podle požadavků aktu o kybernetické odolnosti (nařízení (EU) 2024/2847). Všechny soubory lze stáhnout bez účtu."
+siegel_hinweis = "U každého souboru je zde uveden jeho hash SHA-256. Pečeti PPC-Seal pro tyto dokumenty budou brzy následovat; pak bude u každého souboru i jeho důkaz."
+tabelle_titel = "Dokumenty k aktuální verzi"
+spalte_dokument = "Dokument"
+spalte_datei = "Soubor"
+spalte_groesse = "Velikost"
+bytes = "bajtů"
+weitere_titel = "Další dokumenty"
+releases = "Verze s SBOM (CycloneDX), bezpečnostní zprávou a kontrolními součty (GitHub)"
+sicherheitsbericht = "Aktuální automatická bezpečnostní zpráva (GitHub)"
+security_txt = "Kontakt pro bezpečnostní hlášení (security.txt)"
+pruefen_titel = "Ověření souboru"
+pruefen_text = "Vypočítejte hash SHA-256 staženého souboru a porovnejte jej s hodnotou v tabulce, ve Windows v PowerShellu nebo v Linuxu:"
+
+[seiten.cra.dokumente.security]
+titel = "Bezpečnostní zásady"
+text = "Hlášení zranitelností, výrobce, koordinované zveřejňování"
+
+[seiten.cra.dokumente.changelog]
+titel = "Seznam změn"
+text = "Všechny verze: kdo, co a kdy"
+
+[seiten.cra.dokumente.notice]
+titel = "Upozornění (NOTICE)"
+text = "Autorská práva, výrobce, licenční upozornění"
+
+[seiten.cra.dokumente.lizenz]
+titel = "Licence"
+text = "Apache License 2.0"
+
+[seiten.einordnung]
+titel = "Právní zařazení"
+kurz = "Právní zařazení"
+beschreibung = "Co PPC-Seal je a co není: CRA, eIDAS a rakouský zákon NISG 2026."
+
+[seiten.impressum]
+titel = "Právní informace"
+kurz = "Právní informace"
+beschreibung = "Právní informace (Impressum) o službě PPC-Seal."
+
+[seiten.datenschutz]
+titel = "Informace o ochraně osobních údajů"
+kurz = "Ochrana údajů"
+beschreibung = "Jak PPC-Seal zpracovává osobní údaje."
+
+[seiten.nutzungsbedingungen]
+titel = "Podmínky používání"
+kurz = "Podmínky používání"
+beschreibung = "Podmínky používání bezplatné služby PPC-Seal."
+
+[seiten.barrierefreiheit]
+titel = "Prohlášení o přístupnosti"
+kurz = "Přístupnost"
+beschreibung = "Jak je PPC-Seal přístupný a jak nám nahlásit překážky."
+
+[fehler]
+zur_startseite = "Na úvodní stránku"
+
+[fehler.404]
+titel = "Stránka nenalezena"
+text = "Tato stránka neexistuje. Adresa se možná změnila."
+
+[fehler.429]
+titel = "Příliš mnoho požadavků"
+text = "Během krátké doby jste odeslali velmi mnoho požadavků. Chvíli počkejte a zkuste to znovu."
+
+[fehler.500]
+titel = "Vnitřní chyba"
+text = "Při zpracování vašeho požadavku došlo k chybě. Zkuste to znovu později."
+
+[fehler.503]
+titel = "Dočasně nedostupné"
+text = "Na PPC-Seal probíhá údržba nebo je služba přetížená. Zkuste to znovu za několik minut."

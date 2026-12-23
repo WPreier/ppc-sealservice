@@ -7,8 +7,9 @@ use std::time::Instant;
 
 use axum::Router;
 use axum::body::Bytes;
-use axum::extract::{DefaultBodyLimit, Path, State};
+use axum::extract::{DefaultBodyLimit, Path, Request, State};
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, Uri, header};
+use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use seal_log::Hash;
@@ -25,6 +26,7 @@ use crate::anmeldung::{self, Kopf};
 use crate::konfig::Konfig;
 use crate::signatur::Signierer;
 use crate::speicher::{Mandant, Speicher};
+use crate::texte::{self, tx};
 
 /// Größte Anzahl Hashes je `POST /v1/hashes`.
 pub const MAX_HASHES: usize = 1000;
@@ -33,10 +35,6 @@ pub const MAX_RUMPF: usize = 1024 * 1024;
 /// Ratenbegrenzung je Mandant: Anfragen je Sekunde und Spitze.
 const RATE: f64 = 10.0;
 const SPITZE: f64 = 50.0;
-
-/// Kurze Seite für `/`, wenn seal-api direkt angesprochen wird (z. B. `curl 127.0.0.1:8092/`).
-/// Von außen liefert ab 0.3.0 das Portal (Seda, nginx oder Apache) die Startseite aus.
-const STARTSEITE: &str = include_str!("startseite.html");
 
 /// Ein Log (ein Kalenderjahr).
 #[derive(Default)]
@@ -59,41 +57,81 @@ pub struct Zustand {
     naechster_takt: AtomicI64,
 }
 
-/// Fehlerantwort als JSON `{"fehler": "…"}`.
-#[derive(Debug)]
+/// Fehlerantwort als JSON `{"fehler": "…", "code": "…"}`. `code` ist der Schlüssel aus
+/// `texte/` und in jeder Sprache gleich; `fehler` kommt in der Sprache der Anfrage.
+#[derive(Debug, Clone)]
 pub struct Fehler {
     status: StatusCode,
-    text: String,
+    code: &'static str,
+    wert: String,
     wiederholen: Option<i64>,
 }
 
 impl Fehler {
-    fn neu(status: StatusCode, text: impl Into<String>) -> Self {
+    fn neu(status: StatusCode, code: &'static str) -> Self {
+        Self::mit(status, code, "")
+    }
+    /// Mit einem Wert für `{0}` im Text.
+    fn mit(status: StatusCode, code: &'static str, wert: impl ToString) -> Self {
         Self {
             status,
-            text: text.into(),
+            code,
+            wert: wert.to_string(),
             wiederholen: None,
         }
     }
     fn intern(text: String) -> Self {
         tracing::error!("{text}");
-        Self::neu(
-            StatusCode::SERVICE_UNAVAILABLE,
-            "vorübergehend nicht verfügbar",
+        Self::neu(StatusCode::SERVICE_UNAVAILABLE, "intern")
+    }
+    fn antwort(&self, sprache: &'static str) -> Response {
+        let mut r = (
+            self.status,
+            [(header::CONTENT_LANGUAGE, sprache)],
+            axum::Json(json!({
+                "fehler": texte::text(sprache, self.code, &self.wert),
+                "code": self.code,
+            })),
         )
+            .into_response();
+        if let Some(s) = self.wiederholen {
+            r.headers_mut()
+                .insert(header::RETRY_AFTER, HeaderValue::from(s));
+        }
+        r
     }
 }
 
 impl IntoResponse for Fehler {
     fn into_response(self) -> Response {
-        let mut r = (self.status, axum::Json(json!({ "fehler": self.text }))).into_response();
-        if let Some(s) = self.wiederholen
-            && let Ok(v) = HeaderValue::from_str(&s.to_string())
-        {
-            r.headers_mut().insert(header::RETRY_AFTER, v);
-        }
+        let mut r = self.antwort(texte::STANDARD);
+        // Die Schicht `uebersetzen` kennt die Sprache der Anfrage und baut die Antwort neu.
+        r.extensions_mut().insert(self);
         r
     }
+}
+
+fn sprache_der_anfrage(koepfe: &HeaderMap) -> &'static str {
+    texte::waehlen(
+        koepfe
+            .get(header::ACCEPT_LANGUAGE)
+            .and_then(|v| v.to_str().ok()),
+    )
+}
+
+/// Liefert Fehler in der Sprache der Anfrage und kennzeichnet sprachabhängige Antworten
+/// mit `Vary`, damit Zwischenspeicher die Sprachen nicht vermischen.
+async fn uebersetzen(anfrage: Request, weiter: Next) -> Response {
+    let sprache = sprache_der_anfrage(anfrage.headers());
+    let mut r = weiter.run(anfrage).await;
+    if let Some(f) = r.extensions_mut().remove::<Fehler>() {
+        r = f.antwort(sprache);
+    }
+    if r.headers().contains_key(header::CONTENT_LANGUAGE) {
+        r.headers_mut()
+            .insert(header::VARY, HeaderValue::from_static("Accept-Language"));
+    }
+    r
 }
 
 type Antwort = Result<Response, Fehler>;
@@ -135,11 +173,10 @@ impl Zustand {
         for e in speicher.alle_eintraege().await? {
             let log = logs.entry(e.jahr).or_default();
             if e.index != log.baum.groesse() {
-                return Err(format!(
-                    "Log {}: Lücke vor Index {} (erwartet {})",
-                    e.jahr,
-                    e.index,
-                    log.baum.groesse()
+                let (jahr, index, soll) = (e.jahr, e.index, log.baum.groesse());
+                return Err(tx!(
+                    "Log {jahr}: Lücke vor Index {index} (erwartet {soll})",
+                    "log {jahr}: gap before index {index} (expected {soll})"
                 ));
             }
             let d = blattdaten(&e.mandant, &e.hash);
@@ -152,22 +189,32 @@ impl Zustand {
             let cp = text
                 .as_deref()
                 .and_then(|t| Checkpoint::lesen(t).ok())
-                .ok_or_else(|| format!("Checkpoint {jahr}/{groesse} nicht lesbar"))?;
+                .ok_or_else(|| {
+                    tx!(
+                        "Checkpoint {jahr}/{groesse} nicht lesbar",
+                        "checkpoint {jahr}/{groesse} not readable"
+                    )
+                })?;
             if cp.groesse != groesse || log.baum.wurzel(groesse) != Some(cp.wurzel) {
-                return Err(format!(
-                    "Checkpoint {jahr}/{groesse} passt nicht zu den Einträgen. Nicht starten, Fehlersuche!"
+                return Err(tx!(
+                    "Checkpoint {jahr}/{groesse} passt nicht zu den Einträgen. Nicht starten, Fehlersuche!",
+                    "checkpoint {jahr}/{groesse} does not match the entries. Do not start, see troubleshooting!"
                 ));
             }
             log.checkpoint = Some((groesse, notiz));
         }
         for (jahr, log) in &logs {
+            let (name, n) = (&konfig.log_name, log.baum.groesse());
+            let letzter = log
+                .checkpoint
+                .as_ref()
+                .map_or_else(|| tx!("keiner", "none"), |c| c.0.to_string());
             tracing::info!(
-                "Log {}/{jahr}: {} Einträge, letzter Checkpoint {}",
-                konfig.log_name,
-                log.baum.groesse(),
-                log.checkpoint
-                    .as_ref()
-                    .map_or("keiner".to_string(), |c| c.0.to_string())
+                "{}",
+                tx!(
+                    "Log {name}/{jahr}: {n} Einträge, letzter Checkpoint {letzter}",
+                    "log {name}/{jahr}: {n} entries, last checkpoint {letzter}"
+                )
             );
         }
         Ok(Arc::new(Self {
@@ -228,7 +275,14 @@ impl Zustand {
                 .await?;
             let mut logs = self.logs.write().await;
             logs.entry(jahr).or_default().checkpoint = Some((groesse, notiz));
-            tracing::info!("Checkpoint {}: Größe {groesse}", self.herkunft(jahr));
+            let herkunft = self.herkunft(jahr);
+            tracing::info!(
+                "{}",
+                tx!(
+                    "Checkpoint {herkunft}: Größe {groesse}",
+                    "checkpoint {herkunft}: size {groesse}"
+                )
+            );
         }
         self.speicher.nonces_aufraeumen().await?;
         Ok(())
@@ -238,13 +292,13 @@ impl Zustand {
         let mut raten = self
             .raten
             .lock()
-            .map_err(|_| Fehler::intern("Ratenbegrenzung gesperrt".into()))?;
+            .map_err(|_| Fehler::intern(tx!("Ratenbegrenzung gesperrt", "rate limiter locked")))?;
         let jetzt = Instant::now();
         let (vorrat, zuletzt) = raten.entry(mandant).or_insert((SPITZE, jetzt));
         *vorrat = (*vorrat + jetzt.duration_since(*zuletzt).as_secs_f64() * RATE).min(SPITZE);
         *zuletzt = jetzt;
         if *vorrat < 1.0 {
-            let mut f = Fehler::neu(StatusCode::TOO_MANY_REQUESTS, "zu viele Anfragen");
+            let mut f = Fehler::neu(StatusCode::TOO_MANY_REQUESTS, "rate");
             f.wiederholen = Some(1);
             return Err(f);
         }
@@ -259,32 +313,32 @@ impl Zustand {
         koepfe: &HeaderMap,
         rumpf: &[u8],
     ) -> Result<Mandant, Fehler> {
-        let abgelehnt = |t: &str| Fehler::neu(StatusCode::UNAUTHORIZED, t);
+        let abgelehnt = |code: &'static str| Fehler::neu(StatusCode::UNAUTHORIZED, code);
         let kopf = |n: &str| {
             koepfe
                 .get(n)
                 .and_then(|v| v.to_str().ok())
-                .ok_or_else(|| abgelehnt(&format!("Kopf {n} fehlt")))
+                .ok_or_else(|| Fehler::mit(StatusCode::UNAUTHORIZED, "kopf_fehlt", n))
         };
         let k = Kopf {
-            client: kopf("ppc-client")?,
-            zeit: kopf("ppc-zeit")?,
-            nonce: kopf("ppc-nonce")?,
-            signatur: kopf("ppc-signatur")?,
+            client: kopf("PPC-Client")?,
+            zeit: kopf("PPC-Zeit")?,
+            nonce: kopf("PPC-Nonce")?,
+            signatur: kopf("PPC-Signatur")?,
         };
         anmeldung::form_pruefen(&k, jetzt()).map_err(abgelehnt)?;
-        let id = Uuid::parse_str(k.client).map_err(|_| abgelehnt("PPC-Client ungültig"))?;
+        let id = Uuid::parse_str(k.client).map_err(|_| abgelehnt("client_ungueltig"))?;
         let mandant = self
             .speicher
             .mandant(id)
             .await
             .map_err(Fehler::intern)?
             .filter(|m| m.aktiv)
-            .ok_or_else(|| abgelehnt("Anmeldung abgelehnt"))?;
+            .ok_or_else(|| abgelehnt("abgelehnt"))?;
         let pfad = uri.path_and_query().map_or(uri.path(), |p| p.as_str());
         let text = anmeldung::signiertext(methode.as_str(), pfad, k.zeit, k.nonce, rumpf);
         if !anmeldung::signatur_pruefen(&mandant.schluessel, &text, k.signatur) {
-            return Err(abgelehnt("Anmeldung abgelehnt"));
+            return Err(abgelehnt("abgelehnt"));
         }
         if !self
             .speicher
@@ -292,7 +346,7 @@ impl Zustand {
             .await
             .map_err(Fehler::intern)?
         {
-            return Err(abgelehnt("PPC-Nonce schon verwendet"));
+            return Err(abgelehnt("nonce_verwendet"));
         }
         self.rate_pruefen(mandant.id)?;
         Ok(mandant)
@@ -314,23 +368,45 @@ pub fn router(z: Arc<Zustand>) -> Router {
         .route("/schluessel/", get(schluessel))
         .fallback(unbekannt)
         .layer(DefaultBodyLimit::max(MAX_RUMPF))
+        .layer(middleware::from_fn(uebersetzen))
         .with_state(z)
 }
 
 async fn unbekannt() -> Fehler {
-    Fehler::neu(StatusCode::NOT_FOUND, "unbekannter Pfad")
+    Fehler::neu(StatusCode::NOT_FOUND, "pfad_unbekannt")
 }
 
-async fn startseite() -> Response {
+/// Kurze Seite für `/`, wenn seal-api direkt angesprochen wird (z. B. `curl 127.0.0.1:8092/`).
+/// Von außen liefert ab 0.3.0 das Portal (Seda, nginx oder Apache) die Startseite aus.
+async fn startseite(koepfe: HeaderMap) -> Response {
+    let sprache = sprache_der_anfrage(&koepfe);
+    let t = |s: &str| texte::text(sprache, s, "");
+    let doku = if sprache == texte::STANDARD {
+        "docs/api.md"
+    } else {
+        "docs/en/api.md"
+    };
+    let seite = format!(
+        "<!doctype html><html lang=\"{sprache}\"><meta charset=\"utf-8\"><title>PPC-Seal</title><h1>PPC-Seal</h1>\
+         <p>{} {}: <a href=\"/log/\">{}</a> · <a href=\"/schluessel/\">{}</a> · <a href=\"/siegel/\">{}</a>. \
+         {}: <a href=\"https://github.com/WPreier/ppc-sealservice/blob/main/{doku}\">{doku}</a>.</p></html>\n",
+        t("start_text"),
+        t("oeffentlich"),
+        t("log"),
+        t("schluessel"),
+        t("siegel"),
+        t("schnittstelle"),
+    );
     (
         [
+            (header::CONTENT_LANGUAGE, sprache),
             (header::CONTENT_TYPE, "text/html; charset=utf-8"),
             (
                 header::CONTENT_SECURITY_POLICY,
                 "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
             ),
         ],
-        STARTSEITE,
+        seite,
     )
         .into_response()
 }
@@ -348,7 +424,7 @@ async fn gesund(State(z): State<Arc<Zustand>>) -> Response {
         StatusCode::SERVICE_UNAVAILABLE
     };
     if let Err(e) = &db {
-        tracing::warn!("Gesundheitsprüfung: {e}");
+        tracing::warn!("{}", tx!("Gesundheitsprüfung: {e}", "health check: {e}"));
     }
     (
         status,
@@ -389,32 +465,26 @@ async fn hashes(
 ) -> Antwort {
     let mandant = z.anmelden(&methode, &uri, &koepfe, &rumpf).await?;
     let e: Einreichung = serde_json::from_slice(&rumpf)
-        .map_err(|e| Fehler::neu(StatusCode::BAD_REQUEST, format!("JSON ungültig: {e}")))?;
+        .map_err(|e| Fehler::mit(StatusCode::BAD_REQUEST, "json_ungueltig", e))?;
     if e.hashes.is_empty() {
-        return Err(Fehler::neu(StatusCode::BAD_REQUEST, "keine Hashes"));
+        return Err(Fehler::neu(StatusCode::BAD_REQUEST, "keine_hashes"));
     }
     if e.hashes.len() > MAX_HASHES {
-        return Err(Fehler::neu(
+        return Err(Fehler::mit(
             StatusCode::PAYLOAD_TOO_LARGE,
-            format!("höchstens {MAX_HASHES} Hashes je Anfrage"),
+            "zu_viele_hashes",
+            MAX_HASHES,
         ));
     }
     if let Some(b) = &e.bezug
         && (b.chars().count() > 64 || b.chars().any(char::is_control))
     {
-        return Err(Fehler::neu(
-            StatusCode::BAD_REQUEST,
-            "bezug: höchstens 64 Zeichen, keine Steuerzeichen",
-        ));
+        return Err(Fehler::neu(StatusCode::BAD_REQUEST, "bezug_ungueltig"));
     }
     let mut liste: Vec<Hash> = Vec::with_capacity(e.hashes.len());
     for t in &e.hashes {
-        let h = hash_lesen(t).ok_or_else(|| {
-            Fehler::neu(
-                StatusCode::BAD_REQUEST,
-                format!("kein SHA-256-Hash (64 hex): {t}"),
-            )
-        })?;
+        let h =
+            hash_lesen(t).ok_or_else(|| Fehler::mit(StatusCode::BAD_REQUEST, "kein_hash", t))?;
         liste.push(h);
     }
 
@@ -456,12 +526,13 @@ async fn hashes(
             log.daten.push(d);
             bekannt.insert(*h, (jahr, erster + i as u64));
         }
+        let (n, name, id, groesse) = (neue.len(), &mandant.name, mandant.id, log.baum.groesse());
         tracing::info!(
-            "{} neue Hashes von {} ({}), Log {jahr} jetzt {}",
-            neue.len(),
-            mandant.name,
-            mandant.id,
-            log.baum.groesse()
+            "{}",
+            tx!(
+                "{n} neue Hashes von {name} ({id}), Log {jahr} jetzt {groesse}",
+                "{n} new hashes from {name} ({id}), log {jahr} now {groesse}"
+            )
         );
     }
     let angenommen: Vec<_> = liste
@@ -492,34 +563,41 @@ async fn nachweis(
 ) -> Antwort {
     let mandant = z.anmelden(&methode, &uri, &koepfe, b"").await?;
     let hash = hash_lesen(&hash_text.to_ascii_lowercase())
-        .ok_or_else(|| Fehler::neu(StatusCode::BAD_REQUEST, "kein SHA-256-Hash (64 hex)"))?;
+        .ok_or_else(|| Fehler::mit(StatusCode::BAD_REQUEST, "kein_hash", &hash_text))?;
     let (jahr, index) = z
         .speicher
         .eintrag(mandant.id, &hash)
         .await
         .map_err(Fehler::intern)?
-        .ok_or_else(|| Fehler::neu(StatusCode::NOT_FOUND, "Hash unbekannt"))?;
+        .ok_or_else(|| Fehler::neu(StatusCode::NOT_FOUND, "hash_unbekannt"))?;
     let logs = z.logs.read().await;
-    let log = logs
-        .get(&jahr)
-        .ok_or_else(|| Fehler::intern(format!("Log {jahr} fehlt im Speicher")))?;
+    let log = logs.get(&jahr).ok_or_else(|| {
+        Fehler::intern(tx!(
+            "Log {jahr} fehlt im Speicher",
+            "log {jahr} missing in memory"
+        ))
+    })?;
     let Some((groesse, notiz)) = log.checkpoint.as_ref().filter(|c| c.0 > index) else {
         let warten = (z.naechster_takt.load(Ordering::Relaxed) - jetzt()).max(1);
         let mut f = Fehler::neu(
             StatusCode::from_u16(425).unwrap_or(StatusCode::CONFLICT),
-            "noch in keinem Checkpoint",
+            "noch_kein_checkpoint",
         );
         f.wiederholen = Some(warten);
         return Err(f);
     };
-    let pfad = log
-        .baum
-        .einschluss(index, *groesse)
-        .ok_or_else(|| Fehler::intern(format!("Beweis {jahr}/{index} nicht berechenbar")))?;
-    let blatt_hash = log
-        .baum
-        .blatt(index)
-        .ok_or_else(|| Fehler::intern(format!("Blatt {jahr}/{index} fehlt")))?;
+    let pfad = log.baum.einschluss(index, *groesse).ok_or_else(|| {
+        Fehler::intern(tx!(
+            "Beweis {jahr}/{index} nicht berechenbar",
+            "proof {jahr}/{index} cannot be computed"
+        ))
+    })?;
+    let blatt_hash = log.baum.blatt(index).ok_or_else(|| {
+        Fehler::intern(tx!(
+            "Blatt {jahr}/{index} fehlt",
+            "leaf {jahr}/{index} missing"
+        ))
+    })?;
     Ok(axum::Json(json!({
         "format": "ppc-nachweis/1",
         "log": z.herkunft(jahr),
@@ -564,7 +642,7 @@ async fn checkpoint_von(z: &Zustand, jahr: i32) -> Antwort {
         .get(&jahr)
         .and_then(|l| l.checkpoint.as_ref())
         .map(|c| c.1.clone())
-        .ok_or_else(|| Fehler::neu(StatusCode::NOT_FOUND, "kein Checkpoint"))?;
+        .ok_or_else(|| Fehler::neu(StatusCode::NOT_FOUND, "kein_checkpoint"))?;
     Ok((
         [
             (header::CONTENT_TYPE, "text/plain; charset=utf-8"),
@@ -582,7 +660,7 @@ async fn checkpoint_aktuell(State(z): State<Arc<Zustand>>) -> Antwort {
 async fn checkpoint_jahr(State(z): State<Arc<Zustand>>, Path(jahr): Path<String>) -> Antwort {
     let jahr: i32 = jahr
         .parse()
-        .map_err(|_| Fehler::neu(StatusCode::NOT_FOUND, "unbekanntes Log"))?;
+        .map_err(|_| Fehler::neu(StatusCode::NOT_FOUND, "log_unbekannt"))?;
     checkpoint_von(&z, jahr).await
 }
 
@@ -590,7 +668,7 @@ async fn kachel(
     State(z): State<Arc<Zustand>>,
     Path((jahr, rest)): Path<(String, String)>,
 ) -> Antwort {
-    let fehlt = || Fehler::neu(StatusCode::NOT_FOUND, "Kachel gibt es nicht");
+    let fehlt = || Fehler::neu(StatusCode::NOT_FOUND, "kachel_unbekannt");
     let jahr: i32 = jahr.parse().map_err(|_| fehlt())?;
     let p = pfad_lesen(&format!("tile/{rest}")).ok_or_else(fehlt)?;
     let logs = z.logs.read().await;
@@ -634,21 +712,29 @@ async fn kachel(
         .into_response())
 }
 
-async fn siegel() -> Response {
-    axum::Json(json!({
-        "siegel": [],
-        "hinweis": "Tagessiegel mit qualifiziertem Zeitstempel folgen in einer späteren Version (D1, zweiter Teil).",
-    }))
-    .into_response()
+async fn siegel(koepfe: HeaderMap) -> Response {
+    let sprache = sprache_der_anfrage(&koepfe);
+    (
+        [(header::CONTENT_LANGUAGE, sprache)],
+        axum::Json(json!({
+            "siegel": [],
+            "hinweis": texte::text(sprache, "siegel_hinweis", ""),
+        })),
+    )
+        .into_response()
 }
 
-async fn schluessel(State(z): State<Arc<Zustand>>) -> Response {
+async fn schluessel(State(z): State<Arc<Zustand>>, koepfe: HeaderMap) -> Response {
+    let sprache = sprache_der_anfrage(&koepfe);
     (
-        [(header::CACHE_CONTROL, "public, max-age=3600")],
+        [
+            (header::CACHE_CONTROL, "public, max-age=3600"),
+            (header::CONTENT_LANGUAGE, sprache),
+        ],
         axum::Json(json!({
             "log": z.konfig.log_name,
             "schluessel": z.signierer.oeffentlich(),
-            "hinweis": "Ein Checkpoint ist gültig, wenn beide Signaturen (Ed25519 und ML-DSA-65) gültig sind.",
+            "hinweis": texte::text(sprache, "schluessel_hinweis", ""),
         })),
     )
         .into_response()
@@ -840,6 +926,36 @@ mod tests {
         )
         .await;
         assert_eq!(s, StatusCode::NOT_FOUND);
+
+        // Sprache der Meldungen: ohne Kopf Deutsch, sonst nach Accept-Language, `code` gleich
+        for (kopf, sprache, soll) in [
+            (None, "de", "unbekannter Pfad"),
+            (Some("en-GB,en;q=0.9"), "en", "unknown path"),
+            (Some("xx, fr;q=0.3"), "fr", "chemin inconnu"),
+        ] {
+            let mut a = Request::get("/gibt/es/nicht");
+            if let Some(k) = kopf {
+                a = a.header("Accept-Language", k);
+            }
+            let antwort = r
+                .clone()
+                .oneshot(a.body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(antwort.status(), StatusCode::NOT_FOUND);
+            assert_eq!(antwort.headers()["content-language"], sprache);
+            assert_eq!(antwort.headers()["vary"], "Accept-Language");
+            let b = antwort.into_body().collect().await.unwrap().to_bytes();
+            let v: serde_json::Value = serde_json::from_slice(&b).unwrap();
+            assert_eq!(v["fehler"], soll);
+            assert_eq!(v["code"], "pfad_unbekannt");
+        }
+        let a = Request::get("/")
+            .header("Accept-Language", "pl")
+            .body(Body::empty())
+            .unwrap();
+        let (_, b) = senden(&r, a).await;
+        assert!(String::from_utf8(b).unwrap().contains("<html lang=\"pl\">"));
 
         // Öffentliches Log
         let jahr = jahr_jetzt();

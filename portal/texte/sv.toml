@@ -1,0 +1,188 @@
+# Swedish texts of the portal (machine translation, see docs/en/sprachen.md). Every
+# language needs exactly the same keys (checked by the test in crates/portal-bau).
+
+[sprache]
+name = "Svenska"
+# true: machine translation, shows a note in the footer. Set to false after review by a
+# native speaker.
+maschinell = true
+
+[sprachwahl]
+text = "Kostnadsfria sigill för dina CRA-dokument som kan verifieras oberoende."
+
+[allgemein]
+sprung = "Hoppa till innehållet"
+logo_alt = "PPC – Penguin Power Communications, till startsidan"
+sprachen_label = "Språk"
+navigation_label = "Huvudnavigering"
+fuss_label = "Juridik och information"
+hinweis_einordnung = "PPC-Seal är en kostnadsfri tjänst med öppen källkod utan vinstsyfte. Ett sigill från PPC-Seal är inte en kvalificerad elektronisk stämpel enligt eIDAS-förordningen."
+mehr_einordnung = "Rättslig klassificering"
+quelltext = "Källkod på GitHub"
+lizenz = "Kod och dokumentation under Apache-2.0"
+in_vorbereitung = "Den här funktionen förbereds och blir snart tillgänglig."
+bis_dahin = "Till dess når du oss via e-post på"
+was_kommt = "Det här kommer att finnas här"
+uebersetzung_hinweis = "Den här språkversionen är maskinöversatt och har ännu inte granskats av modersmålstalare. Vid tveksamhet gäller den tyska versionen."
+uebersetzung_link = "Till den tyska versionen"
+rechtstext_hinweis = "Den här juridiska texten finns bara på tyska och engelska. Nedan visas den engelska översättningen; den tyska versionen är bindande."
+
+[seiten.start]
+titel = "Kostnadsfria sigill för CRA-dokument"
+kurz = "Start"
+beschreibung = "PPC-Seal förseglar hashvärden för dina CRA-dokument kostnadsfritt i en offentlig transparenslogg. Varje bevis kan verifieras utan PPC."
+ueberschrift = "Bevisligen oförändrat: kostnadsfria sigill för dina CRA-dokument"
+einleitung = "PPC-Seal dokumenterar att din SBOM, tekniska dokumentation, försäkran om överensstämmelse eller dina säkerhetsrapporter såg ut exakt så här vid en viss tidpunkt. Dina filer lämnar aldrig din dator: tjänsten får bara ett hashvärde."
+knopf_anmeldung = "Ansök om kostnadsfritt konto"
+knopf_login = "Logga in"
+unter_knoepfen = "För programvaruutvecklare i yrkesverksamhet, i hela världen. Varje ansökan granskas personligen. Inloggning endast med passkey (nyckel), utan lösenord."
+ablauf_titel = "Så fungerar det"
+vorteile_titel = "Vad PPC-Seal erbjuder"
+fuerwen_titel = "Vem är PPC-Seal till för?"
+fuerwen_text = "För företag och enskilda näringsidkare som utvecklar programvara och vill bevara dokument på ett bevisbart sätt enligt cyberresiliensförordningen (CRA). Privatpersoner har inga skyldigheter enligt CRA och kan inte ansöka om ett konto. För registreringen behöver du ett bevis på ditt företag som kan kontrolleras hos en myndighet, till exempel ett EU-momsregistreringsnummer, en registrering i företagsregistret eller ett LEI."
+cra_titel = "CRA-dokument från PPC-Seal"
+cra_text = "Även PPC-Seal offentliggör sina egna dokument. Du kan ladda ner och verifiera dem utan konto."
+cra_link = "Till CRA-dokumenten"
+einordnung_titel = "Rättslig klassificering"
+einordnung_text = "PPC-Seal har utvecklats och dokumenterats enligt kraven i cyberresiliensförordningen och hjälper dig med skyldigheterna i den. Det är inte en betrodd tjänst enligt eIDAS-förordningen; ett sigill från PPC-Seal är varken en kvalificerad elektronisk stämpel eller en kvalificerad tidsstämpling."
+hilfe_titel = "Hjälp och support"
+hilfe_text = "Tekniska frågor eller har du förlorat din passkey? Vi hjälper dig gärna:"
+
+[[seiten.start.ablauf]]
+titel = "1. Beräkna hashvärdet"
+text = "Du beräknar SHA-256-hashvärdet för din fil på din egen dator. Själva filen överförs aldrig."
+
+[[seiten.start.ablauf]]
+titel = "2. Försegla"
+text = "PPC-Seal för in hashvärdet i en offentlig transparenslogg och signerar loggens tillstånd dubbelt varje minut, med Ed25519 och det kvantsäkra ML-DSA-65."
+
+[[seiten.start.ablauf]]
+titel = "3. Verifiera oberoende"
+text = "Du får ett bevis som vem som helst kan verifiera med öppna verktyg, utan att behöva lita på PPC."
+
+[[seiten.start.vorteile]]
+titel = "Kostnadsfritt"
+text = "100 sigill från start och 10 till varje månad. Oanvända sigill finns kvar."
+
+[[seiten.start.vorteile]]
+titel = "Dina data stannar hos dig"
+text = "Endast hashvärdet överförs, aldrig innehållet i dina dokument."
+
+[[seiten.start.vorteile]]
+titel = "Öppet och verifierbart"
+text = "Källkod under Apache-2.0, offentlig logg, öppna format. Varje bevis kan verifieras utan PPC."
+
+[[seiten.start.vorteile]]
+titel = "Säker inloggning"
+text = "Inloggning endast med passkey och bekräftelsekod via e-post. Det finns inget lösenord som kan stjälas."
+
+[seiten.anmeldung]
+titel = "Ansök om konto"
+kurz = "Ansök om konto"
+beschreibung = "Ansök om ett kostnadsfritt konto för PPC-Seal. För programvaruutvecklare i yrkesverksamhet, i hela världen."
+einleitung = "Med ett kostnadsfritt konto förseglar du dina CRA-dokument hos PPC-Seal. Varje ansökan granskas personligen."
+punkte = [
+  "Ett formulär för företag och enskilda näringsidkare med alla uppgifter som tydligt identifierar ditt företag.",
+  "Ett bevis som kan kontrolleras hos en myndighet, till exempel ett EU-momsregistreringsnummer, en registrering i företagsregistret eller ett LEI, med länkar till de officiella registren. Inget foto och ingen kopia av id-handlingar.",
+  "Bekräftelse av din e-postadress, därefter personlig granskning och aktivering.",
+]
+
+[seiten.login]
+titel = "Logga in"
+kurz = "Logga in"
+beschreibung = "Inloggning på PPC-Seal med passkey och bekräftelsekod via e-post, utan lösenord."
+einleitung = "Inloggningen på PPC-Seal fungerar utan lösenord: med din passkey och en bekräftelsekod via e-post."
+punkte = [
+  "Inloggning med passkey (till exempel Windows Hello, Touch ID, smartphone eller säkerhetsnyckel).",
+  "Dessutom en bekräftelsekod till din e-postadress.",
+  "I kontot: lista över alla förseglade dokument med bevis, kvot, API-åtkomst och möjlighet att radera kontot permanent.",
+]
+
+[seiten.support]
+titel = "Support"
+kurz = "Support"
+beschreibung = "Begär teknisk support eller en MFA-återställning om du har förlorat din passkey."
+einleitung = "Här får du hjälp med PPC-Seal eller begär ny åtkomst om du har förlorat din passkey."
+punkte = [
+  "Begäran om teknisk support.",
+  "MFA-återställning om du inte längre har någon passkey. Av säkerhetsskäl granskas varje återställning personligen.",
+  "Mottagningsbekräftelse med ärendenummer via e-post.",
+]
+
+[seiten.cra]
+titel = "CRA-dokument från PPC-Seal"
+kurz = "CRA-dokument"
+beschreibung = "PPC-Seals dokument enligt kraven i cyberresiliensförordningen, fria att ladda ner och verifiera."
+einleitung = "PPC-Seal offentliggör frivilligt sina egna dokument enligt kraven i cyberresiliensförordningen (förordning (EU) 2024/2847). Alla filer kan laddas ner utan konto."
+siegel_hinweis = "Här anges SHA-256-hashvärdet för varje fil. PPC-Seals sigill för dessa dokument kommer inom kort; då finns även beviset bredvid varje fil."
+tabelle_titel = "Dokument för den aktuella versionen"
+spalte_dokument = "Dokument"
+spalte_datei = "Fil"
+spalte_groesse = "Storlek"
+bytes = "byte"
+weitere_titel = "Fler dokument"
+releases = "Versioner med SBOM (CycloneDX), säkerhetsrapport och kontrollsummor (GitHub)"
+sicherheitsbericht = "Aktuell automatisk säkerhetsrapport (GitHub)"
+security_txt = "Kontakt för säkerhetsrapporter (security.txt)"
+pruefen_titel = "Verifiera en fil"
+pruefen_text = "Beräkna SHA-256-hashvärdet för den nedladdade filen och jämför det med värdet i tabellen, i Windows med PowerShell eller i Linux:"
+
+[seiten.cra.dokumente.security]
+titel = "Säkerhetspolicy"
+text = "Rapportera sårbarheter, tillverkare, samordnat offentliggörande"
+
+[seiten.cra.dokumente.changelog]
+titel = "Ändringslogg"
+text = "Alla versioner med vem, vad och när"
+
+[seiten.cra.dokumente.notice]
+titel = "Upplysningar (NOTICE)"
+text = "Upphovsrätt, tillverkare, licensupplysningar"
+
+[seiten.cra.dokumente.lizenz]
+titel = "Licens"
+text = "Apache License 2.0"
+
+[seiten.einordnung]
+titel = "Rättslig klassificering"
+kurz = "Rättslig klassificering"
+beschreibung = "Vad PPC-Seal är och inte är: CRA, eIDAS och den österrikiska lagen NISG 2026."
+
+[seiten.impressum]
+titel = "Juridisk information"
+kurz = "Juridisk information"
+beschreibung = "Juridisk information (Impressum) för PPC-Seal."
+
+[seiten.datenschutz]
+titel = "Integritetsinformation"
+kurz = "Dataskydd"
+beschreibung = "Så behandlar PPC-Seal personuppgifter."
+
+[seiten.nutzungsbedingungen]
+titel = "Användarvillkor"
+kurz = "Användarvillkor"
+beschreibung = "Användarvillkor för den kostnadsfria tjänsten PPC-Seal."
+
+[seiten.barrierefreiheit]
+titel = "Tillgänglighetsredogörelse"
+kurz = "Tillgänglighet"
+beschreibung = "Hur tillgängligt PPC-Seal är och hur du rapporterar hinder till oss."
+
+[fehler]
+zur_startseite = "Till startsidan"
+
+[fehler.404]
+titel = "Sidan hittades inte"
+text = "Den här sidan finns inte. Adressen kan ha ändrats."
+
+[fehler.429]
+titel = "För många förfrågningar"
+text = "Du har skickat väldigt många förfrågningar på kort tid. Vänta en stund och försök igen."
+
+[fehler.500]
+titel = "Internt fel"
+text = "Ett fel uppstod när din förfrågan behandlades. Försök igen senare."
+
+[fehler.503]
+titel = "Tillfälligt otillgänglig"
+text = "PPC-Seal genomgår underhåll eller är överbelastad. Försök igen om några minuter."

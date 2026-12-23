@@ -1,0 +1,188 @@
+# Portuguese texts of the portal (machine translation, see docs/en/sprachen.md). Every
+# language needs exactly the same keys (checked by the test in crates/portal-bau).
+
+[sprache]
+name = "Português"
+# true: machine translation, shows a note in the footer. Set to false after review by a
+# native speaker.
+maschinell = true
+
+[sprachwahl]
+text = "Selos gratuitos e verificáveis de forma independente para os seus documentos CRA."
+
+[allgemein]
+sprung = "Saltar para o conteúdo"
+logo_alt = "PPC – Penguin Power Communications, para a página inicial"
+sprachen_label = "Idioma"
+navigation_label = "Navegação principal"
+fuss_label = "Informações legais e gerais"
+hinweis_einordnung = "O PPC-Seal é um serviço de código aberto gratuito e sem fins lucrativos. Um selo do PPC-Seal não é um selo eletrónico qualificado na aceção do Regulamento eIDAS."
+mehr_einordnung = "Enquadramento jurídico"
+quelltext = "Código-fonte no GitHub"
+lizenz = "Código e documentação sob Apache-2.0"
+in_vorbereitung = "Esta função está em preparação e estará disponível em breve."
+bis_dahin = "Até lá, pode contactar-nos por e-mail através de"
+was_kommt = "O que encontrará aqui"
+uebersetzung_hinweis = "Esta versão linguística foi traduzida automaticamente e ainda não foi revista por falantes nativos. Em caso de dúvida, prevalece a versão alemã."
+uebersetzung_link = "Ir para a versão alemã"
+rechtstext_hinweis = "Este texto jurídico só está disponível em alemão e inglês. Segue-se a tradução inglesa; a versão alemã é a vinculativa."
+
+[seiten.start]
+titel = "Selos gratuitos para documentos CRA"
+kurz = "Início"
+beschreibung = "O PPC-Seal sela gratuitamente os hashes dos seus documentos CRA num registo de transparência público. Cada prova pode ser verificada sem a PPC."
+ueberschrift = "Comprovadamente inalterados: selos gratuitos para os seus documentos CRA"
+einleitung = "O PPC-Seal regista que a sua SBOM, documentação técnica, declaração de conformidade ou relatórios de segurança existiam exatamente assim num determinado momento. Os seus ficheiros nunca saem do seu computador: o serviço recebe apenas um hash."
+knopf_anmeldung = "Pedir uma conta gratuita"
+knopf_login = "Iniciar sessão"
+unter_knoepfen = "Para programadores de software em atividade profissional, em todo o mundo. Cada pedido é analisado pessoalmente. Início de sessão apenas com passkey, sem palavra-passe."
+ablauf_titel = "Como funciona"
+vorteile_titel = "O que o PPC-Seal oferece"
+fuerwen_titel = "Para quem é o PPC-Seal?"
+fuerwen_text = "Para empresas e empresários em nome individual que desenvolvem software e querem conservar os documentos de forma comprovável nos termos do Regulamento de Ciber-Resiliência (CRA). Os particulares não têm obrigações ao abrigo do CRA e não podem pedir uma conta. Para se registar, precisa de um comprovativo da sua empresa que possa ser verificado junto de uma autoridade, por exemplo um número de IVA da UE, uma inscrição no registo comercial ou um LEI."
+cra_titel = "Documentos CRA do PPC-Seal"
+cra_text = "O próprio PPC-Seal também divulga os seus documentos. Pode descarregá-los e verificá-los sem conta."
+cra_link = "Ir para os documentos CRA"
+einordnung_titel = "Enquadramento jurídico"
+einordnung_text = "O PPC-Seal foi desenvolvido e documentado segundo os requisitos do Regulamento de Ciber-Resiliência e ajuda-o a cumprir as respetivas obrigações. Não é um serviço de confiança na aceção do Regulamento eIDAS; um selo do PPC-Seal não é um selo eletrónico qualificado nem um selo temporal qualificado."
+hilfe_titel = "Ajuda e apoio"
+hilfe_text = "Dúvidas técnicas ou perdeu a sua passkey? Teremos todo o gosto em ajudar:"
+
+[[seiten.start.ablauf]]
+titel = "1. Calcular o hash"
+text = "Calcula o hash SHA-256 do seu ficheiro no seu próprio computador. O ficheiro em si nunca é transmitido."
+
+[[seiten.start.ablauf]]
+titel = "2. Selar"
+text = "O PPC-Seal inscreve o hash num registo de transparência público e assina o seu estado a cada minuto duplamente, com Ed25519 e com ML-DSA-65, resistente à computação quântica."
+
+[[seiten.start.ablauf]]
+titel = "3. Verificar de forma independente"
+text = "Recebe uma prova que qualquer pessoa pode verificar com ferramentas abertas, sem ter de confiar na PPC."
+
+[[seiten.start.vorteile]]
+titel = "Gratuito"
+text = "100 selos no início e mais 10 todos os meses. Os selos não utilizados mantêm-se."
+
+[[seiten.start.vorteile]]
+titel = "Os seus dados ficam consigo"
+text = "Só o hash é transmitido, nunca o conteúdo dos seus documentos."
+
+[[seiten.start.vorteile]]
+titel = "Aberto e verificável"
+text = "Código-fonte sob Apache-2.0, registo público, formatos abertos. Cada prova pode ser verificada sem a PPC."
+
+[[seiten.start.vorteile]]
+titel = "Início de sessão seguro"
+text = "Início de sessão apenas com passkey e código de confirmação por e-mail. Não há palavra-passe que possa ser roubada."
+
+[seiten.anmeldung]
+titel = "Pedir uma conta"
+kurz = "Pedir conta"
+beschreibung = "Pedir uma conta gratuita do PPC-Seal. Para programadores de software em atividade profissional, em todo o mundo."
+einleitung = "Com uma conta gratuita, sela os seus documentos CRA no PPC-Seal. Cada pedido é analisado pessoalmente."
+punkte = [
+  "Um formulário para empresas e empresários em nome individual com todos os dados que identificam claramente a sua empresa.",
+  "Um comprovativo verificável junto de uma autoridade, por exemplo um número de IVA da UE, uma inscrição no registo comercial ou um LEI, com ligações para os registos oficiais. Sem fotografia e sem cópia de documento de identificação.",
+  "Confirmação do seu endereço de e-mail, seguida de análise pessoal e ativação.",
+]
+
+[seiten.login]
+titel = "Iniciar sessão"
+kurz = "Iniciar sessão"
+beschreibung = "Início de sessão no PPC-Seal com passkey e código de confirmação por e-mail, sem palavra-passe."
+einleitung = "O início de sessão no PPC-Seal funciona sem palavra-passe: com a sua passkey e um código de confirmação por e-mail."
+punkte = [
+  "Início de sessão com passkey (por exemplo Windows Hello, Touch ID, smartphone ou chave de segurança).",
+  "Além disso, um código de confirmação enviado para o seu endereço de e-mail.",
+  "Na conta: lista de todos os documentos selados com as respetivas provas, quota, acesso à API e a possibilidade de eliminar definitivamente a conta.",
+]
+
+[seiten.support]
+titel = "Apoio"
+kurz = "Apoio"
+beschreibung = "Pedir apoio técnico ou uma reposição de MFA se perdeu a sua passkey."
+einleitung = "Aqui obtém ajuda sobre o PPC-Seal ou pede um novo acesso se perdeu a sua passkey."
+punkte = [
+  "Pedido de apoio técnico.",
+  "Reposição de MFA se já não tiver nenhuma passkey. Por motivos de segurança, cada reposição é analisada pessoalmente.",
+  "Confirmação de receção com número de processo por e-mail.",
+]
+
+[seiten.cra]
+titel = "Documentos CRA do PPC-Seal"
+kurz = "Documentos CRA"
+beschreibung = "Os documentos do PPC-Seal segundo os requisitos do Regulamento de Ciber-Resiliência, livremente descarregáveis e verificáveis."
+einleitung = "O PPC-Seal divulga voluntariamente os seus próprios documentos segundo os requisitos do Regulamento de Ciber-Resiliência (Regulamento (UE) 2024/2847). Todos os ficheiros podem ser descarregados sem conta."
+siegel_hinweis = "Para cada ficheiro é indicado aqui o hash SHA-256. Os selos do PPC-Seal para estes documentos seguirão em breve; cada ficheiro terá então também a sua prova."
+tabelle_titel = "Documentos da versão atual"
+spalte_dokument = "Documento"
+spalte_datei = "Ficheiro"
+spalte_groesse = "Tamanho"
+bytes = "bytes"
+weitere_titel = "Outros documentos"
+releases = "Versões com SBOM (CycloneDX), relatório de segurança e somas de verificação (GitHub)"
+sicherheitsbericht = "Relatório de segurança automático atual (GitHub)"
+security_txt = "Contacto para comunicações de segurança (security.txt)"
+pruefen_titel = "Verificar um ficheiro"
+pruefen_text = "Calcule o hash SHA-256 do ficheiro descarregado e compare-o com o valor da tabela, no Windows em PowerShell ou no Linux:"
+
+[seiten.cra.dokumente.security]
+titel = "Política de segurança"
+text = "Comunicação de vulnerabilidades, fabricante, divulgação coordenada"
+
+[seiten.cra.dokumente.changelog]
+titel = "Registo de alterações"
+text = "Todas as versões com quem, o quê e quando"
+
+[seiten.cra.dokumente.notice]
+titel = "Avisos (NOTICE)"
+text = "Direitos de autor, fabricante, avisos de licença"
+
+[seiten.cra.dokumente.lizenz]
+titel = "Licença"
+text = "Apache License 2.0"
+
+[seiten.einordnung]
+titel = "Enquadramento jurídico"
+kurz = "Enquadramento jurídico"
+beschreibung = "O que é e o que não é o PPC-Seal: CRA, eIDAS e a lei austríaca NISG 2026."
+
+[seiten.impressum]
+titel = "Aviso legal"
+kurz = "Aviso legal"
+beschreibung = "Aviso legal (Impressum) do PPC-Seal."
+
+[seiten.datenschutz]
+titel = "Proteção de dados"
+kurz = "Proteção de dados"
+beschreibung = "Como o PPC-Seal trata dados pessoais."
+
+[seiten.nutzungsbedingungen]
+titel = "Condições de utilização"
+kurz = "Condições de utilização"
+beschreibung = "Condições de utilização do serviço gratuito PPC-Seal."
+
+[seiten.barrierefreiheit]
+titel = "Declaração de acessibilidade"
+kurz = "Acessibilidade"
+beschreibung = "Até que ponto o PPC-Seal é acessível e como nos comunicar barreiras."
+
+[fehler]
+zur_startseite = "Ir para a página inicial"
+
+[fehler.404]
+titel = "Página não encontrada"
+text = "Esta página não existe. O endereço pode ter mudado."
+
+[fehler.429]
+titel = "Demasiados pedidos"
+text = "Enviou muitos pedidos em pouco tempo. Aguarde um momento e tente novamente."
+
+[fehler.500]
+titel = "Erro interno"
+text = "Ocorreu um erro ao processar o seu pedido. Tente novamente mais tarde."
+
+[fehler.503]
+titel = "Temporariamente indisponível"
+text = "O PPC-Seal está em manutenção ou sobrecarregado. Tente novamente dentro de alguns minutos."

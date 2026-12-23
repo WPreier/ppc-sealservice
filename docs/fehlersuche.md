@@ -1,6 +1,8 @@
 # Fehlersuche
 
-Stand 0.2.0 (11.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Neu starten: [neustart.md](neustart.md).
+*English: [fehlersuche.md](en/fehlersuche.md)*
+
+Stand 0.3.1 (23.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Neu starten: [neustart.md](neustart.md).
 
 Befehle auf dem Server sind Bash (als `sealsadmin`, mit `sudo`); Befehle auf dem Windows-PC sind PowerShell. Den Dienst `seal-api` gibt es ab Version 0.2.0; auf einem Server, auf dem er noch nicht eingerichtet ist (Abschnitt 10 der Installation), Zeilen mit `seal-api` weglassen.
 
@@ -79,6 +81,8 @@ sudo tail -n 20 /var/lib/sedat/audit.jsonl
 ```
 
 Mehr Ausgaben: bei `seal-api` in `/etc/seal/seal.env` `RUST_LOG=debug` setzen und `sudo systemctl restart seal-api`; bei sedat in `/etc/sedat/sedat.toml` unter `[logging]` `level = "debug"` setzen und neu laden (`echo reload | sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock`). Nach der Suche jeweils wieder auf `info` zurückstellen.
+
+Die Meldungen von `seal-api` im Journal sind Deutsch oder Englisch, je nach `SEAL_SPRACHE` in `/etc/seal/seal.env`; unten stehen die deutschen. Bei anderer Sprache `SEAL_SPRACHE=de` setzen und neu starten.
 
 ## Typische Fehler
 
@@ -242,7 +246,7 @@ sudo -u seal test -w /var/lib/seal && echo schreibbar
 
 ### Kunden bekommen Fehler von der API
 
-Die Antwort enthält immer `{"fehler": "…"}` mit dem Grund. Auf dem Server zeigt `journalctl -u seal-api -n 50 --no-pager` jede angenommene Einreichung (`… neue Hashes von NAME`) und jeden Checkpoint.
+Die Antwort enthält `{"fehler": "…", "code": "…"}` mit dem Grund. `fehler` steht in der Sprache des Kunden (Kopf `Accept-Language`), `code` ist in jeder Sprache gleich; Tabelle in [api.md](api.md), „Sprache der Meldungen“. Auf dem Server zeigt `journalctl -u seal-api -n 50 --no-pager` jede angenommene Einreichung (`… neue Hashes von NAME`) und jeden Checkpoint.
 
 | Antwort | Ursache und Lösung |
 |---|---|

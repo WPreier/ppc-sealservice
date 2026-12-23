@@ -10,6 +10,7 @@
 //! Übergangslösung bis zur Signier-VM (siehe docs/architektur.md): Die Schlüssel liegen
 //! als Datei auf dem Server (nur root lesbar, an den Dienst als systemd-Credential übergeben).
 
+use crate::texte::tx;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use ed25519_dalek::Signer as _;
@@ -55,13 +56,19 @@ fn schluessel_id(name: &str, typ: &[u8], oeffentlich: &[u8]) -> [u8; 4] {
 
 fn zufall() -> Result<[u8; 32], String> {
     let mut s = [0u8; 32];
-    getrandom::fill(&mut s).map_err(|e| format!("Zufallszahlen nicht verfügbar: {e}"))?;
+    getrandom::fill(&mut s).map_err(|e| {
+        tx!(
+            "Zufallszahlen nicht verfügbar: {e}",
+            "random numbers not available: {e}"
+        )
+    })?;
     Ok(s)
 }
 
 fn seed_lesen(wert: &str, was: &str) -> Result<[u8; 32], String> {
-    let b = hex::decode(wert.trim()).map_err(|_| format!("{was}: kein Hex"))?;
-    b.try_into().map_err(|_| format!("{was}: nicht 32 Bytes"))
+    let b = hex::decode(wert.trim()).map_err(|_| tx!("{was}: kein Hex", "{was}: not hex"))?;
+    b.try_into()
+        .map_err(|_| tx!("{was}: nicht 32 Bytes", "{was}: not 32 bytes"))
 }
 
 impl Signierer {
@@ -89,11 +96,16 @@ impl Signierer {
             match zeile.split_once(' ') {
                 Some(("ed25519", w)) => ed = Some(seed_lesen(w, "ed25519")?),
                 Some(("ml-dsa-65", w)) => ml = Some(seed_lesen(w, "ml-dsa-65")?),
-                _ => return Err(format!("unbekannte Zeile in der Schlüsseldatei: {zeile}")),
+                _ => {
+                    return Err(tx!(
+                        "unbekannte Zeile in der Schlüsseldatei: {zeile}",
+                        "unknown line in the key file: {zeile}"
+                    ));
+                }
             }
         }
-        let ed = ed.ok_or("Zeile ed25519 fehlt")?;
-        let ml = ml.ok_or("Zeile ml-dsa-65 fehlt")?;
+        let ed = ed.ok_or_else(|| tx!("Zeile ed25519 fehlt", "line ed25519 missing"))?;
+        let ml = ml.ok_or_else(|| tx!("Zeile ml-dsa-65 fehlt", "line ml-dsa-65 missing"))?;
         Ok(Self {
             name: name.to_string(),
             ed: ed25519_dalek::SigningKey::from_bytes(&ed),

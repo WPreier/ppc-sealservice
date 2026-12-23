@@ -1,0 +1,188 @@
+# Dutch texts of the portal (machine translation, see docs/en/sprachen.md). Every
+# language needs exactly the same keys (checked by the test in crates/portal-bau).
+
+[sprache]
+name = "Nederlands"
+# true: machine translation, shows a note in the footer. Set to false after review by a
+# native speaker.
+maschinell = true
+
+[sprachwahl]
+text = "Gratis, onafhankelijk controleerbare zegels voor uw CRA-documenten."
+
+[allgemein]
+sprung = "Naar de inhoud"
+logo_alt = "PPC – Penguin Power Communications, naar de startpagina"
+sprachen_label = "Taal"
+navigation_label = "Hoofdnavigatie"
+fuss_label = "Juridische en algemene informatie"
+hinweis_einordnung = "PPC-Seal is een gratis opensourcedienst zonder winstoogmerk. Een zegel van PPC-Seal is geen gekwalificeerd elektronisch zegel in de zin van de eIDAS-verordening."
+mehr_einordnung = "Juridische duiding"
+quelltext = "Broncode op GitHub"
+lizenz = "Code en documentatie onder Apache-2.0"
+in_vorbereitung = "Deze functie is in voorbereiding en komt binnenkort beschikbaar."
+bis_dahin = "Tot die tijd kunt u ons per e-mail bereiken via"
+was_kommt = "Wat u hier kunt verwachten"
+uebersetzung_hinweis = "Deze taalversie is machinaal vertaald en nog niet door moedertaalsprekers nagekeken. Bij twijfel geldt de Duitse versie."
+uebersetzung_link = "Naar de Duitse versie"
+rechtstext_hinweis = "Deze juridische tekst is alleen in het Duits en Engels beschikbaar. Hieronder staat de Engelse vertaling; de Duitse versie is bindend."
+
+[seiten.start]
+titel = "Gratis zegels voor CRA-documenten"
+kurz = "Start"
+beschreibung = "PPC-Seal verzegelt hashes van uw CRA-documenten gratis in een openbaar transparantielogboek. Elk bewijs is zonder PPC te controleren."
+ueberschrift = "Aantoonbaar ongewijzigd: gratis zegels voor uw CRA-documenten"
+einleitung = "PPC-Seal legt vast dat uw SBOM, technische documentatie, conformiteitsverklaring of beveiligingsrapporten op een bepaald moment precies zo bestonden. Uw bestanden verlaten nooit uw computer: de dienst ontvangt alleen een hash."
+knopf_anmeldung = "Gratis account aanvragen"
+knopf_login = "Inloggen"
+unter_knoepfen = "Voor softwareontwikkelaars die beroepsmatig handelen, wereldwijd. Elke aanvraag wordt persoonlijk beoordeeld. Inloggen alleen met een passkey, zonder wachtwoord."
+ablauf_titel = "Zo werkt het"
+vorteile_titel = "Wat PPC-Seal biedt"
+fuerwen_titel = "Voor wie is PPC-Seal?"
+fuerwen_text = "Voor bedrijven en eenmanszaken die software ontwikkelen en documenten aantoonbaar willen bewaren volgens de verordening cyberweerbaarheid (CRA). Particulieren hebben geen verplichtingen onder de CRA en kunnen geen account aanvragen. Voor de aanmelding hebt u een bewijs van uw onderneming nodig dat bij een overheidsinstantie te controleren is, zoals een Europees btw-nummer, een inschrijving in het handelsregister of een LEI."
+cra_titel = "CRA-documenten van PPC-Seal"
+cra_text = "Ook PPC-Seal zelf maakt zijn documenten openbaar. U kunt ze zonder account downloaden en controleren."
+cra_link = "Naar de CRA-documenten"
+einordnung_titel = "Juridische duiding"
+einordnung_text = "PPC-Seal is ontwikkeld en gedocumenteerd volgens de eisen van de verordening cyberweerbaarheid en helpt u bij de verplichtingen daaruit. Het is geen vertrouwensdienst in de zin van de eIDAS-verordening; een zegel van PPC-Seal is geen gekwalificeerd elektronisch zegel en geen gekwalificeerd tijdstempel."
+hilfe_titel = "Hulp en ondersteuning"
+hilfe_text = "Technische vragen of uw passkey kwijt? We helpen u graag:"
+
+[[seiten.start.ablauf]]
+titel = "1. Hash berekenen"
+text = "U berekent de SHA-256-hash van uw bestand op uw eigen computer. Het bestand zelf wordt nooit verzonden."
+
+[[seiten.start.ablauf]]
+titel = "2. Verzegelen"
+text = "PPC-Seal neemt de hash op in een openbaar transparantielogboek en ondertekent de stand elke minuut dubbel, met Ed25519 en het kwantumveilige ML-DSA-65."
+
+[[seiten.start.ablauf]]
+titel = "3. Onafhankelijk controleren"
+text = "U krijgt een bewijs dat iedereen met open hulpmiddelen kan controleren, zonder PPC te hoeven vertrouwen."
+
+[[seiten.start.vorteile]]
+titel = "Gratis"
+text = "100 zegels bij de start en elke maand 10 erbij. Niet-gebruikte zegels blijven behouden."
+
+[[seiten.start.vorteile]]
+titel = "Uw gegevens blijven bij u"
+text = "Alleen de hash wordt verzonden, nooit de inhoud van uw documenten."
+
+[[seiten.start.vorteile]]
+titel = "Open en controleerbaar"
+text = "Broncode onder Apache-2.0, openbaar logboek, open formaten. Elk bewijs is zonder PPC te controleren."
+
+[[seiten.start.vorteile]]
+titel = "Veilig inloggen"
+text = "Inloggen alleen met een passkey en een bevestigingscode per e-mail. Er is geen wachtwoord dat gestolen kan worden."
+
+[seiten.anmeldung]
+titel = "Account aanvragen"
+kurz = "Account aanvragen"
+beschreibung = "Gratis account voor PPC-Seal aanvragen. Voor softwareontwikkelaars die beroepsmatig handelen, wereldwijd."
+einleitung = "Met een gratis account verzegelt u uw CRA-documenten bij PPC-Seal. Elke aanvraag wordt persoonlijk beoordeeld."
+punkte = [
+  "Een formulier voor bedrijven en eenmanszaken met alle gegevens die uw onderneming eenduidig identificeren.",
+  "Een bewijs dat bij een overheidsinstantie te controleren is, bijvoorbeeld een Europees btw-nummer, een inschrijving in het handelsregister of een LEI, met links naar de officiële registers. Geen foto en geen kopie van een identiteitsbewijs.",
+  "Bevestiging van uw e-mailadres, daarna persoonlijke beoordeling en activering.",
+]
+
+[seiten.login]
+titel = "Inloggen"
+kurz = "Inloggen"
+beschreibung = "Inloggen bij PPC-Seal met een passkey en een bevestigingscode per e-mail, zonder wachtwoord."
+einleitung = "Inloggen bij PPC-Seal werkt zonder wachtwoord: met uw passkey en een bevestigingscode per e-mail."
+punkte = [
+  "Inloggen met een passkey (bijvoorbeeld Windows Hello, Touch ID, smartphone of beveiligingssleutel).",
+  "Daarnaast een bevestigingscode naar uw e-mailadres.",
+  "In uw account: een lijst van alle verzegelde documenten met bewijzen, uw tegoed, API-toegang en de mogelijkheid om het account definitief te verwijderen.",
+]
+
+[seiten.support]
+titel = "Ondersteuning"
+kurz = "Ondersteuning"
+beschreibung = "Technische ondersteuning vragen of een MFA-reset aanvragen als u uw passkey kwijt bent."
+einleitung = "Hier krijgt u hulp bij PPC-Seal of vraagt u nieuwe toegang aan als u uw passkey kwijt bent."
+punkte = [
+  "Verzoek om technische ondersteuning.",
+  "MFA-reset als u geen passkey meer hebt. Om veiligheidsredenen wordt elke reset persoonlijk beoordeeld.",
+  "Ontvangstbevestiging met zaaknummer per e-mail.",
+]
+
+[seiten.cra]
+titel = "CRA-documenten van PPC-Seal"
+kurz = "CRA-documenten"
+beschreibung = "De documenten van PPC-Seal volgens de eisen van de verordening cyberweerbaarheid, vrij te downloaden en te controleren."
+einleitung = "PPC-Seal maakt zijn eigen documenten vrijwillig openbaar volgens de eisen van de verordening cyberweerbaarheid (Verordening (EU) 2024/2847). Alle bestanden kunnen zonder account worden gedownload."
+siegel_hinweis = "Bij elk bestand staat hier de SHA-256-hash. De zegels van PPC-Seal voor deze documenten volgen binnenkort; dan staat naast elk bestand ook het bewijs."
+tabelle_titel = "Documenten bij de huidige versie"
+spalte_dokument = "Document"
+spalte_datei = "Bestand"
+spalte_groesse = "Grootte"
+bytes = "bytes"
+weitere_titel = "Meer documenten"
+releases = "Versies met SBOM (CycloneDX), beveiligingsrapport en controlesommen (GitHub)"
+sicherheitsbericht = "Actueel automatisch beveiligingsrapport (GitHub)"
+security_txt = "Contact voor beveiligingsmeldingen (security.txt)"
+pruefen_titel = "Bestand controleren"
+pruefen_text = "Bereken de SHA-256-hash van het gedownloade bestand en vergelijk die met de waarde in de tabel, onder Windows in PowerShell of onder Linux:"
+
+[seiten.cra.dokumente.security]
+titel = "Beveiligingsbeleid"
+text = "Kwetsbaarheden melden, fabrikant, gecoördineerde openbaarmaking"
+
+[seiten.cra.dokumente.changelog]
+titel = "Wijzigingslogboek"
+text = "Alle versies met wie, wat en wanneer"
+
+[seiten.cra.dokumente.notice]
+titel = "Vermeldingen (NOTICE)"
+text = "Auteursrecht, fabrikant, licentievermeldingen"
+
+[seiten.cra.dokumente.lizenz]
+titel = "Licentie"
+text = "Apache License 2.0"
+
+[seiten.einordnung]
+titel = "Juridische duiding"
+kurz = "Juridische duiding"
+beschreibung = "Wat PPC-Seal is en wat niet: CRA, eIDAS en de Oostenrijkse wet NISG 2026."
+
+[seiten.impressum]
+titel = "Colofon"
+kurz = "Colofon"
+beschreibung = "Colofon (Impressum) van PPC-Seal."
+
+[seiten.datenschutz]
+titel = "Privacyverklaring"
+kurz = "Privacy"
+beschreibung = "Hoe PPC-Seal persoonsgegevens verwerkt."
+
+[seiten.nutzungsbedingungen]
+titel = "Gebruiksvoorwaarden"
+kurz = "Gebruiksvoorwaarden"
+beschreibung = "Gebruiksvoorwaarden voor de gratis dienst PPC-Seal."
+
+[seiten.barrierefreiheit]
+titel = "Toegankelijkheidsverklaring"
+kurz = "Toegankelijkheid"
+beschreibung = "Hoe toegankelijk PPC-Seal is en hoe u ons belemmeringen meldt."
+
+[fehler]
+zur_startseite = "Naar de startpagina"
+
+[fehler.404]
+titel = "Pagina niet gevonden"
+text = "Deze pagina bestaat niet. Misschien is het adres gewijzigd."
+
+[fehler.429]
+titel = "Te veel verzoeken"
+text = "U hebt in korte tijd zeer veel verzoeken verstuurd. Wacht even en probeer het opnieuw."
+
+[fehler.500]
+titel = "Interne fout"
+text = "Bij het verwerken van uw verzoek is een fout opgetreden. Probeer het later opnieuw."
+
+[fehler.503]
+titel = "Tijdelijk niet beschikbaar"
+text = "Er wordt onderhoud gepleegd aan PPC-Seal of de dienst is overbelast. Probeer het over enkele minuten opnieuw."

@@ -6,11 +6,19 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
 
+use portal_bau::tx;
+
 fn main() -> ExitCode {
     let mut args = std::env::args().skip(1);
     let erstes = args.next();
-    if matches!(erstes.as_deref(), Some("-h" | "--help" | "hilfe")) {
-        println!("portal-bau [QUELLE] [ZIEL]   (Standard: portal portal/dist)");
+    if matches!(erstes.as_deref(), Some("-h" | "--help" | "hilfe" | "help")) {
+        println!(
+            "{}",
+            tx!(
+                "portal-bau [QUELLE] [ZIEL]   (Standard: portal portal/dist)",
+                "portal-bau [SOURCE] [TARGET]   (default: portal portal/dist)"
+            )
+        );
         return ExitCode::SUCCESS;
     }
     let quelle = PathBuf::from(erstes.unwrap_or_else(|| "portal".into()));
@@ -31,15 +39,18 @@ fn main() -> ExitCode {
         heute,
     ) {
         Ok(dateien) => {
+            let (n, ziel) = (dateien.len(), ziel.display());
             println!(
-                "{} Dateien nach {} geschrieben.",
-                dateien.len(),
-                ziel.display()
+                "{}",
+                tx!(
+                    "{n} Dateien nach {ziel} geschrieben.",
+                    "{n} files written to {ziel}."
+                )
             );
             ExitCode::SUCCESS
         }
         Err(e) => {
-            eprintln!("FEHLER: {e}");
+            eprintln!("{}", tx!("FEHLER: {e}", "ERROR: {e}"));
             ExitCode::FAILURE
         }
     }

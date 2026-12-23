@@ -62,7 +62,12 @@ main:focus { outline: none; }
 .marke { display: inline-flex; align-items: center; gap: 0.9rem; text-decoration: none; color: var(--text); }
 .marke img { display: block; height: 4rem; width: auto; }
 .marke-name { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.01em; }
-.sprachen ul, .haupt ul, .fuss ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+.haupt ul, .fuss ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+/* Sprachauswahl: aufklappbar ohne JavaScript (<details>), schiebt den Inhalt nach unten */
+.sprachen summary { cursor: pointer; padding: 0.35rem 0.8rem; border: 1px solid var(--linie); border-radius: 0.4rem; width: fit-content; }
+.sprachen details[open] { background: var(--flaeche); padding: 0.75rem; border-radius: 0.4rem; }
+.sprachen ul { list-style: none; margin: 0.75rem 0 0; padding: 0; display: grid; gap: 0.25rem 1.25rem; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); width: min(34rem, 80vw); }
+.sprachen li a { display: inline-block; padding: 0.2rem 0; }
 .sprachen a[aria-current] { font-weight: 700; text-decoration: none; }
 .haupt { background: var(--flaeche); }
 .haupt ul { padding-top: 0.5rem; padding-bottom: 0.5rem; }

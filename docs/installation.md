@@ -1,6 +1,8 @@
 # Installation ab Debian 13
 
-Stand 0.3.0 (18.12.2026). Ziel: ein Server für `seals.ppc.at`, ausgehend von einem frisch installierten **Debian 13 „trixie“** (nur Grundsystem und SSH-Server, sonst nichts). Verwandte Anleitungen: [neustart.md](neustart.md), [fehlersuche.md](fehlersuche.md).
+*English: [installation.md](en/installation.md)*
+
+Stand 0.3.1 (23.12.2026). Ziel: ein Server für `seals.ppc.at`, ausgehend von einem frisch installierten **Debian 13 „trixie“** (nur Grundsystem und SSH-Server, sonst nichts). Verwandte Anleitungen: [neustart.md](neustart.md), [fehlersuche.md](fehlersuche.md).
 
 ## Wichtig vorab: Was heute lauffähig ist
 
@@ -13,9 +15,9 @@ Ab Version 0.2.0 gibt es das Programm **`seal-api`** (Meilenstein D1, erster Tei
 | PostgreSQL, Datenverzeichnis, Konfiguration | 8 | vorbereitet (Datenbank leer) |
 | Eingang mit TLS-Zertifikat für `seals.ppc.at`: nginx, Apache oder sedat | 9 | **vollständig** |
 | Dienst `seal-api` unter systemd, Signaturschlüssel, erster Mandant | 10 | **vollständig** (ab 0.2.0) |
-| Portal: Webseiten auf Deutsch und Englisch (statisch, Stufe 1) | 9, 10a | **vollständig** (ab 0.3.0); Anmeldung, Login und Support folgen ab 0.4.0 |
+| Portal: Webseiten in 22 Sprachen (statisch, Stufe 1) | 9, 10a | **vollständig** (ab 0.3.0); Anmeldung, Login und Support folgen ab 0.4.0 |
 
-Alle Konfigurationsdateien liegen im Repository unter [`deploy/`](../deploy/README.md). Die Einstellungen in `/etc/seal/seal.env` (Abschnitt 8) sind ab 0.2.0 festgelegt; `seal-api hilfe` zeigt sie mit ihren Standardwerten.
+Alle Konfigurationsdateien liegen im Repository unter [`deploy/`](../deploy/README.md). Die Einstellungen in `/etc/seal/seal.env` (Abschnitt 8) sind ab 0.2.0 festgelegt; `seal-api hilfe` zeigt sie mit ihren Standardwerten. Verwaltungsbefehle und Journal sprechen Deutsch oder Englisch (`SEAL_SPRACHE=en`), siehe [sprachen.md](sprachen.md).
 
 ## Schreibweise
 
@@ -317,7 +319,7 @@ sudo certbot renew --dry-run
 systemctl list-timers certbot.timer --no-pager
 ```
 
-`nginx -t` muss „syntax is ok“ und „test is successful“ melden, `certbot renew --dry-run` „Congratulations, all simulated renewals succeeded“. Bis `seal-api` läuft (Abschnitt 10), antwortet `/v1/` mit `502`; `/` zeigt die Sprachwahl des Portals, `/de/` und `/en/` die Startseite.
+`nginx -t` muss „syntax is ok“ und „test is successful“ melden, `certbot renew --dry-run` „Congratulations, all simulated renewals succeeded“. Bis `seal-api` läuft (Abschnitt 10), antwortet `/v1/` mit `502`; `/` zeigt die Sprachwahl des Portals, `/de/`, `/en/` und die übrigen Sprachen die Startseite.
 
 ### 9B. Apache
 
@@ -519,7 +521,7 @@ Die erste Antwort enthält `"angenommen":[{…,"index":0,…}]`, die zweite (nac
 
 ## 10a. Portal (Webseiten)
 
-Das Portal sind statische Seiten auf Deutsch und Englisch, gebaut mit `portal-bau` aus `portal/` (Abschnitt 7) und veröffentlicht mit `seal-portal-veroeffentlichen` nach `/var/www/seals` (Abschnitt 9). Aufbau, Sprachen und Tests: [portal.md](portal.md). Nach jeder neuen Version:
+Das Portal sind statische Seiten in 22 Sprachen ([sprachen.md](sprachen.md)), gebaut mit `portal-bau` aus `portal/` (Abschnitt 7) und veröffentlicht mit `seal-portal-veroeffentlichen` nach `/var/www/seals` (Abschnitt 9). Aufbau, Sprachen und Tests: [portal.md](portal.md). Nach jeder neuen Version:
 
 ```bash
 cd /opt/ppc-sealservice

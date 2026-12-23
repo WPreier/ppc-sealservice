@@ -4,7 +4,8 @@
 //!
 //! * `seiten.toml`: welche Seiten es gibt, mit Pfad und Vorlage,
 //! * `texte/<sprache>.toml`: alle kurzen Texte einer Sprache (eine Datei je Sprache),
-//! * `inhalt/<sprache>/<seite>.md`: lange Texte (Impressum, Datenschutz …) in Markdown,
+//! * `inhalt/<sprache>/<seite>.md`: lange Texte (Impressum, Datenschutz …) in Markdown;
+//!   fehlt die Datei, steht der englische Text mit einem Hinweis auf der Seite,
 //! * `vorlagen/*.html`: Vorlagen (minijinja, HTML wird automatisch maskiert),
 //! * `assets/`: CSS, Logo, Favicon; wird unverändert kopiert.
 //!
@@ -32,6 +33,27 @@ impl fmt::Display for Fehler {
 }
 
 impl std::error::Error for Fehler {}
+
+/// `true`, wenn die Meldungen Englisch sein sollen: `SEAL_SPRACHE`, sonst `LC_ALL`,
+/// `LC_MESSAGES` oder `LANG` beginnt mit `en` (wie bei `seal-api`).
+pub fn englisch() -> bool {
+    ["SEAL_SPRACHE", "LC_ALL", "LC_MESSAGES", "LANG"]
+        .iter()
+        .find_map(|n| std::env::var(n).ok().filter(|v| !v.trim().is_empty()))
+        .is_some_and(|v| v.trim().to_ascii_lowercase().starts_with("en"))
+}
+
+/// Meldung: zuerst Deutsch, dann Englisch, beide wie bei `format!`.
+#[macro_export]
+macro_rules! tx {
+    ($de:literal, $en:literal $(,)?) => {
+        if $crate::englisch() {
+            format!($en)
+        } else {
+            format!($de)
+        }
+    };
+}
 
 fn fehler(text: impl Into<String>) -> Fehler {
     Fehler(text.into())
@@ -75,6 +97,8 @@ pub struct CraDatei {
     pub schluessel: String,
     /// Pfad im Repository, z. B. `SECURITY.md`.
     pub datei: String,
+    /// Sprache des Dokuments (Kürzel), wird neben dem Dateinamen angezeigt.
+    pub sprache: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -109,14 +133,20 @@ pub fn sprachen(quelle: &Path) -> Result<BTreeMap<String, toml::Table>, Fehler> 
         let kuerzel = pfad
             .file_stem()
             .and_then(|x| x.to_str())
-            .ok_or_else(|| fehler(format!("{}: ungültiger Name", pfad.display())))?
+            .ok_or_else(|| {
+                let pfad = pfad.display();
+                fehler(tx!("{pfad}: ungültiger Name", "{pfad}: invalid name"))
+            })?
             .to_owned();
         let tabelle: toml::Table = toml::from_str(&lesen(&pfad)?)
             .map_err(|e| fehler(format!("{}: {e}", pfad.display())))?;
         alle.insert(kuerzel, tabelle);
     }
     if alle.is_empty() {
-        return Err(fehler("keine Sprachdatei unter texte/"));
+        return Err(fehler(tx!(
+            "keine Sprachdatei unter texte/",
+            "no language file under texte/"
+        )));
     }
     Ok(alle)
 }
@@ -151,7 +181,12 @@ pub fn hersteller(cargo_toml: &Path) -> Result<toml::Table, Fehler> {
         .and_then(|m| m.get("hersteller"))
         .and_then(|h| h.as_table())
         .cloned()
-        .ok_or_else(|| fehler("Cargo.toml: [workspace.metadata.hersteller] fehlt"))
+        .ok_or_else(|| {
+            fehler(tx!(
+                "Cargo.toml: [workspace.metadata.hersteller] fehlt",
+                "Cargo.toml: [workspace.metadata.hersteller] missing"
+            ))
+        })
 }
 
 /// Markdown nach HTML; rohes HTML im Markdown wird als Text ausgegeben, damit kein
@@ -180,10 +215,24 @@ fn sprachname<'a>(kuerzel: &'a str, texte: &'a toml::Table) -> &'a str {
         .unwrap_or(kuerzel)
 }
 
+/// Sprache, deren lange Texte einspringen, wenn eine Übersetzung fehlt.
+pub const ERSATZSPRACHE: &str = "en";
+
+/// Reihenfolge für Umschalter und Sprachwahl: Deutsch, Englisch, dann nach Kürzel.
+fn reihenfolge(sprachen: &BTreeMap<String, toml::Table>) -> Vec<(&String, &toml::Table)> {
+    let mut liste: Vec<_> = sprachen.iter().collect();
+    liste.sort_by_key(|(k, _)| match k.as_str() {
+        "de" => 0,
+        "en" => 1,
+        _ => 2,
+    });
+    liste
+}
+
 /// Sprachumschalter: dieselbe Seite in jeder Sprache.
 fn umschalter(sprachen: &BTreeMap<String, toml::Table>, pfad: &str) -> Vec<Value> {
-    sprachen
-        .iter()
+    reihenfolge(sprachen)
+        .into_iter()
         .map(|(k, t)| context! { code => k, name => sprachname(k, t), url => url(k, pfad) })
         .collect()
 }
@@ -237,8 +286,9 @@ pub fn bauen(
             Some((b, bs)) if *bs != s => {
                 let fehlt: Vec<_> = bs.iter().filter(|k| !s.contains(k)).collect();
                 let zuviel: Vec<_> = s.iter().filter(|k| !bs.contains(k)).collect();
-                return Err(fehler(format!(
-                    "texte/{kuerzel}.toml passt nicht zu texte/{b}.toml: fehlt {fehlt:?}, zu viel {zuviel:?}"
+                return Err(fehler(tx!(
+                    "texte/{kuerzel}.toml passt nicht zu texte/{b}.toml: fehlt {fehlt:?}, zu viel {zuviel:?}",
+                    "texte/{kuerzel}.toml does not match texte/{b}.toml: missing {fehlt:?}, too many {zuviel:?}"
                 )));
             }
             _ => {}
@@ -271,7 +321,10 @@ pub fn bauen(
         let name = Path::new(&c.datei)
             .file_name()
             .and_then(|n| n.to_str())
-            .ok_or_else(|| fehler(format!("{}: ungültiger Name", c.datei)))?
+            .ok_or_else(|| {
+                let datei = &c.datei;
+                fehler(tx!("{datei}: ungültiger Name", "{datei}: invalid name"))
+            })?
             .to_owned();
         let nach = ziel.join("cra").join(&name);
         schreiben(&nach, &inhalt)?;
@@ -280,16 +333,15 @@ pub fn bauen(
             schluessel => c.schluessel,
             name => name,
             url => format!("/cra/{name}"),
+            sprache => c.sprache,
+            sprachname => sprachen.get(&c.sprache).map_or(c.sprache.as_str(), |t| sprachname(&c.sprache, t)),
             groesse => inhalt.len(),
             sha256 => hex::encode(Sha256::digest(&inhalt)),
         });
     }
 
     // Liste der Sprachen für Umschalter und Sprachwahl.
-    let sprachliste: Vec<Value> = sprachen
-        .iter()
-        .map(|(k, t)| context! { code => k, name => sprachname(k, t), url => url(k, "") })
-        .collect();
+    let sprachliste = umschalter(&sprachen, "");
 
     for (kuerzel, texte) in &sprachen {
         let u: BTreeMap<String, String> = seiten
@@ -308,11 +360,14 @@ pub fn bauen(
             cra => cra_liste.clone(),
         };
         for s in &seiten {
+            // Fehlt der lange Text in dieser Sprache, springt Englisch ein (mit Hinweis).
+            let mut inhalt_sprache = kuerzel.as_str();
             let inhalt = if s.inhalt {
-                let datei = quelle
-                    .join("inhalt")
-                    .join(kuerzel)
-                    .join(format!("{}.md", s.id));
+                let pfad = |k: &str| quelle.join("inhalt").join(k).join(format!("{}.md", s.id));
+                if !pfad(kuerzel).is_file() {
+                    inhalt_sprache = ERSATZSPRACHE;
+                }
+                let datei = pfad(inhalt_sprache);
                 let roh = lesen(&datei)?;
                 let text = md_env
                     .render_str(&roh, grund.clone())
@@ -322,7 +377,7 @@ pub fn bauen(
                 Value::from(())
             };
             let andere = umschalter(&sprachen, &s.pfad);
-            let ctx = context! { seite => Value::from_serialize(s), inhalt => inhalt, andere => andere, ..grund.clone() };
+            let ctx = context! { seite => Value::from_serialize(s), inhalt => inhalt, inhalt_sprache => inhalt_sprache, andere => andere, ..grund.clone() };
             let html = env
                 .get_template(&s.vorlage)
                 .and_then(|v| v.render(ctx))

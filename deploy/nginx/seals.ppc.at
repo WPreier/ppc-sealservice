@@ -10,6 +10,13 @@
 #     /etc/nginx/snippets/ppc-seal-portal.conf (deploy/nginx/ppc-seal-portal.conf)
 
 # Ratenbegrenzung je Client-IP für die API (Zone gilt für den ganzen http-Block)
+# Fehlerseiten des Portals in der Sprache der aufgerufenen Adresse (/fr/… → /fr/fehler/404.html),
+# sonst Deutsch. Sprachliste wie in portal/texte/ (Test in crates/portal-bau).
+map $uri $ppc_sprache {
+    default de;
+    "~^/(?<ppc_kuerzel>ca|cs|da|de|en|es|et|fi|fr|gl|hr|hu|it|lt|lv|nl|pl|pt|ro|sk|sl|sv)/" $ppc_kuerzel;
+}
+
 limit_req_zone $binary_remote_addr zone=seal_api:10m rate=20r/s;
 limit_req_status 429;
 
@@ -110,8 +117,8 @@ server {
     }
 
     # Eigene Fehlerseiten des Portals (nur für Fehler von nginx selbst, nicht für Antworten von seal-api)
-    error_page 404 /de/fehler/404.html;
-    error_page 429 /de/fehler/429.html;
-    error_page 500 502 504 /de/fehler/500.html;
-    error_page 503 /de/fehler/503.html;
+    error_page 404 /$ppc_sprache/fehler/404.html;
+    error_page 429 /$ppc_sprache/fehler/429.html;
+    error_page 500 502 504 /$ppc_sprache/fehler/500.html;
+    error_page 503 /$ppc_sprache/fehler/503.html;
 }

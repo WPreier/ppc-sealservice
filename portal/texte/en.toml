@@ -3,6 +3,9 @@
 
 [sprache]
 name = "English"
+# true: Fassung ist maschinell übersetzt, Hinweis in der Fußzeile. Nach Prüfung durch
+# Muttersprachler auf false setzen.
+maschinell = true
 
 [sprachwahl]
 text = "Free, independently verifiable seals for your CRA documents."
@@ -20,6 +23,9 @@ lizenz = "Code and documentation under Apache-2.0"
 in_vorbereitung = "This function is being prepared and will be available shortly."
 bis_dahin = "Until then, please contact us by email at"
 was_kommt = "What you will find here"
+uebersetzung_hinweis = "This language version was translated by machine and has not yet been reviewed by native speakers. In case of doubt, the German version applies."
+uebersetzung_link = "Go to the German version"
+rechtstext_hinweis = "This legal text is available in German and English only. The English translation is shown below; the German version is binding."
 
 [seiten.start]
 titel = "Free seals for CRA documents"
@@ -123,11 +129,11 @@ pruefen_text = "Compute the SHA-256 hash of the downloaded file and compare it w
 
 [seiten.cra.dokumente.security]
 titel = "Security policy"
-text = "Reporting vulnerabilities, manufacturer, coordinated disclosure (German)"
+text = "Reporting vulnerabilities, manufacturer, coordinated disclosure"
 
 [seiten.cra.dokumente.changelog]
 titel = "Changelog"
-text = "All versions with who, what and when (German)"
+text = "All versions with who, what and when"
 
 [seiten.cra.dokumente.notice]
 titel = "Notices (NOTICE)"

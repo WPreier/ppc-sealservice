@@ -1,0 +1,188 @@
+# Estonian texts of the portal (machine translation, see docs/en/sprachen.md). Every
+# language needs exactly the same keys (checked by the test in crates/portal-bau).
+
+[sprache]
+name = "Eesti"
+# true: machine translation, shows a note in the footer. Set to false after review by a
+# native speaker.
+maschinell = true
+
+[sprachwahl]
+text = "Tasuta ja sõltumatult kontrollitavad pitserid teie CRA dokumentidele."
+
+[allgemein]
+sprung = "Liigu sisu juurde"
+logo_alt = "PPC – Penguin Power Communications, avalehele"
+sprachen_label = "Keel"
+navigation_label = "Põhinavigatsioon"
+fuss_label = "Õiguslik ja üldine teave"
+hinweis_einordnung = "PPC-Seal on tasuta avatud lähtekoodiga teenus, mis ei taotle kasumit. PPC-Seali pitser ei ole kvalifitseeritud e-tempel eIDAS-määruse tähenduses."
+mehr_einordnung = "Õiguslik liigitus"
+quelltext = "Lähtekood GitHubis"
+lizenz = "Kood ja dokumentatsioon Apache-2.0 litsentsiga"
+in_vorbereitung = "See funktsioon on ettevalmistamisel ja peagi saadaval."
+bis_dahin = "Seni saate meiega ühendust võtta e-posti aadressil"
+was_kommt = "Mida siit leiate"
+uebersetzung_hinweis = "See keeleversioon on masintõlgitud ja emakeelsed kõnelejad ei ole seda veel üle vaadanud. Kahtluse korral kehtib saksakeelne versioon."
+uebersetzung_link = "Saksakeelse versiooni juurde"
+rechtstext_hinweis = "See õigustekst on saadaval ainult saksa ja inglise keeles. Allpool on ingliskeelne tõlge; siduv on saksakeelne versioon."
+
+[seiten.start]
+titel = "Tasuta pitserid CRA dokumentidele"
+kurz = "Avaleht"
+beschreibung = "PPC-Seal pitseerib teie CRA dokumentide räsid tasuta avalikus läbipaistvuslogis. Iga tõendit saab kontrollida ilma PPC-ta."
+ueberschrift = "Tõendatavalt muutmata: tasuta pitserid teie CRA dokumentidele"
+einleitung = "PPC-Seal jäädvustab, et teie SBOM, tehniline dokumentatsioon, vastavusdeklaratsioon või turvaaruanded olid teatud ajahetkel täpselt sellisel kujul olemas. Teie failid ei lahku kunagi teie arvutist: teenus saab ainult räsi."
+knopf_anmeldung = "Taotlege tasuta kontot"
+knopf_login = "Logi sisse"
+unter_knoepfen = "Kutsetegevuses tegutsevatele tarkvaraarendajatele kogu maailmas. Iga taotlus vaadatakse isiklikult läbi. Sisselogimine ainult pääsuvõtmega (passkey), ilma paroolita."
+ablauf_titel = "Kuidas see toimib"
+vorteile_titel = "Mida PPC-Seal pakub"
+fuerwen_titel = "Kellele on PPC-Seal mõeldud?"
+fuerwen_text = "Ettevõtetele ja füüsilisest isikust ettevõtjatele, kes arendavad tarkvara ja soovivad dokumente tõendatavalt säilitada küberkerksuse määruse (CRA) kohaselt. Eraisikutel ei ole CRA-st tulenevaid kohustusi ja nad ei saa kontot taotleda. Registreerimiseks on vaja ametiasutuse kaudu kontrollitavat tõendit ettevõtte kohta, näiteks ELi käibemaksukohustuslase numbrit, kannet äriregistris või LEI-koodi."
+cra_titel = "PPC-Seali CRA dokumendid"
+cra_text = "Ka PPC-Seal avaldab oma dokumendid. Saate neid ilma kontota alla laadida ja kontrollida."
+cra_link = "CRA dokumentide juurde"
+einordnung_titel = "Õiguslik liigitus"
+einordnung_text = "PPC-Seal on välja töötatud ja dokumenteeritud küberkerksuse määruse nõuete kohaselt ning aitab teil täita sellest tulenevaid kohustusi. See ei ole usaldusteenus eIDAS-määruse tähenduses; PPC-Seali pitser ei ole kvalifitseeritud e-tempel ega kvalifitseeritud e-ajatempel."
+hilfe_titel = "Abi ja tugi"
+hilfe_text = "Tehnilised küsimused või pääsuvõti kadunud? Aitame teid hea meelega:"
+
+[[seiten.start.ablauf]]
+titel = "1. Arvutage räsi"
+text = "Arvutate oma faili SHA-256 räsi oma arvutis. Faili ennast ei edastata kunagi."
+
+[[seiten.start.ablauf]]
+titel = "2. Pitseerige"
+text = "PPC-Seal kannab räsi avalikku läbipaistvuslogisse ja allkirjastab logi oleku iga minut kahekordselt: Ed25519 ja kvantkindla ML-DSA-65 algoritmiga."
+
+[[seiten.start.ablauf]]
+titel = "3. Kontrollige sõltumatult"
+text = "Saate tõendi, mida igaüks saab avatud vahenditega kontrollida, ilma et peaks PPC-d usaldama."
+
+[[seiten.start.vorteile]]
+titel = "Tasuta"
+text = "Alguses 100 pitserit ja iga kuu 10 juurde. Kasutamata pitserid jäävad alles."
+
+[[seiten.start.vorteile]]
+titel = "Teie andmed jäävad teie juurde"
+text = "Edastatakse ainult räsi, mitte kunagi dokumentide sisu."
+
+[[seiten.start.vorteile]]
+titel = "Avatud ja kontrollitav"
+text = "Lähtekood Apache-2.0 litsentsiga, avalik logi, avatud vormingud. Iga tõendit saab kontrollida ilma PPC-ta."
+
+[[seiten.start.vorteile]]
+titel = "Turvaline sisselogimine"
+text = "Sisselogimine ainult pääsuvõtme ja e-postiga saadetava kinnituskoodiga. Puudub parool, mida saaks varastada."
+
+[seiten.anmeldung]
+titel = "Konto taotlemine"
+kurz = "Taotle kontot"
+beschreibung = "Taotlege tasuta PPC-Seali kontot. Kutsetegevuses tegutsevatele tarkvaraarendajatele kogu maailmas."
+einleitung = "Tasuta kontoga pitseerite oma CRA dokumendid PPC-Sealis. Iga taotlus vaadatakse isiklikult läbi."
+punkte = [
+  "Vorm ettevõtetele ja füüsilisest isikust ettevõtjatele kõigi andmetega, mis teie ettevõtet üheselt tuvastavad.",
+  "Ametiasutuse kaudu kontrollitav tõend, näiteks ELi käibemaksukohustuslase number, kanne äriregistris või LEI-kood, koos linkidega ametlikele registritele. Fotot ega isikut tõendava dokumendi koopiat ei ole vaja.",
+  "Teie e-posti aadressi kinnitamine, seejärel isiklik läbivaatamine ja aktiveerimine.",
+]
+
+[seiten.login]
+titel = "Sisselogimine"
+kurz = "Logi sisse"
+beschreibung = "PPC-Seali sisselogimine pääsuvõtme ja e-postiga saadetava kinnituskoodiga, ilma paroolita."
+einleitung = "PPC-Seali logitakse sisse ilma paroolita: pääsuvõtme ja e-postiga saadetava kinnituskoodiga."
+punkte = [
+  "Sisselogimine pääsuvõtmega (näiteks Windows Hello, Touch ID, nutitelefon või turvavõti).",
+  "Lisaks kinnituskood teie e-posti aadressile.",
+  "Kontol: kõigi pitseeritud dokumentide loend koos tõenditega, kvoot, API juurdepääs ja võimalus konto jäädavalt kustutada.",
+]
+
+[seiten.support]
+titel = "Tugi"
+kurz = "Tugi"
+beschreibung = "Küsige tehnilist tuge või MFA lähtestamist, kui teie pääsuvõti on kadunud."
+einleitung = "Siit saate abi PPC-Seali kohta või saate taotleda uut juurdepääsu, kui teie pääsuvõti on kadunud."
+punkte = [
+  "Tehnilise toe taotlus.",
+  "MFA lähtestamine, kui teil ei ole enam ühtegi pääsuvõtit. Turvalisuse huvides vaadatakse iga lähtestamine isiklikult läbi.",
+  "Kättesaamise kinnitus koos juhtumi numbriga e-postiga.",
+]
+
+[seiten.cra]
+titel = "PPC-Seali CRA dokumendid"
+kurz = "CRA dokumendid"
+beschreibung = "PPC-Seali dokumendid küberkerksuse määruse nõuete kohaselt, vabalt allalaaditavad ja kontrollitavad."
+einleitung = "PPC-Seal avaldab oma dokumendid vabatahtlikult küberkerksuse määruse (määrus (EL) 2024/2847) nõuete kohaselt. Kõiki faile saab alla laadida ilma kontota."
+siegel_hinweis = "Iga faili juures on siin selle SHA-256 räsi. PPC-Seali pitserid nendele dokumentidele lisanduvad peagi; siis on iga faili kõrval ka selle tõend."
+tabelle_titel = "Praeguse versiooni dokumendid"
+spalte_dokument = "Dokument"
+spalte_datei = "Fail"
+spalte_groesse = "Suurus"
+bytes = "baiti"
+weitere_titel = "Muud dokumendid"
+releases = "Versioonid koos SBOM-i (CycloneDX), turvaaruande ja kontrollsummadega (GitHub)"
+sicherheitsbericht = "Praegune automaatne turvaaruanne (GitHub)"
+security_txt = "Kontakt turvateadete jaoks (security.txt)"
+pruefen_titel = "Faili kontrollimine"
+pruefen_text = "Arvutage allalaaditud faili SHA-256 räsi ja võrrelge seda tabelis oleva väärtusega, Windowsis PowerShelliga või Linuxis:"
+
+[seiten.cra.dokumente.security]
+titel = "Turvapoliitika"
+text = "Haavatavustest teatamine, tootja, koordineeritud avalikustamine"
+
+[seiten.cra.dokumente.changelog]
+titel = "Muudatuste logi"
+text = "Kõik versioonid: kes, mida ja millal"
+
+[seiten.cra.dokumente.notice]
+titel = "Märkused (NOTICE)"
+text = "Autoriõigus, tootja, litsentsimärkused"
+
+[seiten.cra.dokumente.lizenz]
+titel = "Litsents"
+text = "Apache License 2.0"
+
+[seiten.einordnung]
+titel = "Õiguslik liigitus"
+kurz = "Õiguslik liigitus"
+beschreibung = "Mis PPC-Seal on ja mis see ei ole: CRA, eIDAS ja Austria seadus NISG 2026."
+
+[seiten.impressum]
+titel = "Õigusteave"
+kurz = "Õigusteave"
+beschreibung = "PPC-Seali õigusteave (Impressum)."
+
+[seiten.datenschutz]
+titel = "Andmekaitseteave"
+kurz = "Andmekaitse"
+beschreibung = "Kuidas PPC-Seal isikuandmeid töötleb."
+
+[seiten.nutzungsbedingungen]
+titel = "Kasutustingimused"
+kurz = "Kasutustingimused"
+beschreibung = "Tasuta teenuse PPC-Seal kasutustingimused."
+
+[seiten.barrierefreiheit]
+titel = "Ligipääsetavuse teatis"
+kurz = "Ligipääsetavus"
+beschreibung = "Kui ligipääsetav PPC-Seal on ja kuidas meile takistustest teatada."
+
+[fehler]
+zur_startseite = "Avalehele"
+
+[fehler.404]
+titel = "Lehte ei leitud"
+text = "Seda lehte ei ole olemas. Võib-olla on aadress muutunud."
+
+[fehler.429]
+titel = "Liiga palju päringuid"
+text = "Saatsite lühikese aja jooksul väga palju päringuid. Oodake veidi ja proovige uuesti."
+
+[fehler.500]
+titel = "Sisemine viga"
+text = "Teie päringu töötlemisel tekkis viga. Proovige hiljem uuesti."
+
+[fehler.503]
+titel = "Ajutiselt kättesaamatu"
+text = "PPC-Seal on hoolduses või ülekoormatud. Proovige mõne minuti pärast uuesti."

@@ -8,6 +8,7 @@
 // 4. Tastatur: erster Tab-Schritt ist „Zum Inhalt springen“, Enter springt zu #inhalt.
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
@@ -59,6 +60,14 @@ const basis = `http://127.0.0.1:${server.address().port}`;
 const urls = dateien.map((d) => '/' + path.relative(dist, d).split(path.sep).join('/').replace(/index\.html$/, ''));
 
 // 3. Seiten im Browser
+// Seiten gleichzeitig prüfen (mehrere Tabs), sonst dauern 22 Sprachen zu lange
+const GLEICHZEITIG = Math.max(2, os.availableParallelism());
+async function fuerAlle(liste, pruefung) {
+  const rest = [...liste];
+  await Promise.all(Array.from({ length: GLEICHZEITIG }, async () => {
+    while (rest.length) await pruefung(rest.shift());
+  }));
+}
 const axeQuelle = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const browser = await chromium.launch();
 for (const schema of ['light', 'dark']) {
@@ -66,7 +75,7 @@ for (const schema of ['light', 'dark']) {
   const echt = await browser.newContext({ colorScheme: schema });
   // Kontext für axe (Skript muss eingespielt werden; CSP hier umgangen)
   const axe = await browser.newContext({ colorScheme: schema, bypassCSP: true });
-  for (const url of urls) {
+  await fuerAlle(urls, async (url) => {
     const s = await echt.newPage();
     s.on('console', (m) => { if (m.type() === 'error') melde(`${url} (${schema}): Konsole: ${m.text()}`); });
     s.on('pageerror', (e) => melde(`${url} (${schema}): ${e.message}`));
@@ -83,7 +92,7 @@ for (const schema of ['light', 'dark']) {
     for (const v of ergebnis.violations)
       melde(`${url} (${schema}): axe ${v.id} (${v.impact}): ${v.help}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
     await p.close();
-  }
+  });
   await echt.close();
   await axe.close();
 }
@@ -91,19 +100,26 @@ console.log(`Browser: ${urls.length} Seiten, hell und dunkel, mit axe-core ${req
 
 // Schmale Ansicht (320 px, entspricht 400 % Zoom bei 1280 px): kein waagrechtes Scrollen
 const schmal = await browser.newContext({ viewport: { width: 320, height: 640 } });
-for (const url of urls) {
+await fuerAlle(urls, async (url) => {
   const p = await schmal.newPage();
   await p.goto(basis + url);
   const zuBreit = await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
   // Tabellen dürfen in ihrem eigenen Bereich scrollen (role=region, tabindex=0)
   if (zuBreit) melde(`${url}: waagrechtes Scrollen bei 320 px`);
+  // Dasselbe mit aufgeklappter Sprachauswahl
+  const auswahl = p.locator('.sprachen summary');
+  if (await auswahl.count()) {
+    await auswahl.click();
+    const offenZuBreit = await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+    if (offenZuBreit) melde(`${url}: waagrechtes Scrollen bei 320 px mit offener Sprachauswahl`);
+  }
   await p.close();
-}
+});
 await schmal.close();
 
 // 4. Tastatur
 const tasten = await browser.newContext();
-for (const url of urls.filter((u) => u !== '/')) {
+await fuerAlle(urls.filter((u) => u !== '/'), async (url) => {
   const p = await tasten.newPage();
   await p.goto(basis + url);
   await p.keyboard.press('Tab');
@@ -115,7 +131,7 @@ for (const url of urls.filter((u) => u !== '/')) {
   const ziel = await p.evaluate(() => document.activeElement?.id);
   if (ziel !== 'inhalt') melde(`${url}: Sprungmarke führt nicht zu #inhalt (${ziel})`);
   await p.close();
-}
+});
 await tasten.close();
 await browser.close();
 server.close();

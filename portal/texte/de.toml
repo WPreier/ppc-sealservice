@@ -1,9 +1,12 @@
 # Deutsche Texte des Portals. Jede Sprache braucht genau dieselben Schlüssel
 # (der Test in crates/portal-bau prüft das). Neue Sprache: Datei kopieren und übersetzen,
-# dazu inhalt/<sprache>/ anlegen.
+# Markdown unter inhalt/<sprache>/ ist freiwillig (sonst englischer Text mit Hinweis).
 
 [sprache]
 name = "Deutsch"
+# true: Fassung ist maschinell übersetzt, Hinweis in der Fußzeile. Nach Prüfung durch
+# Muttersprachler auf false setzen.
+maschinell = false
 
 [sprachwahl]
 text = "Kostenlose, unabhängig prüfbare Siegel für Ihre CRA-Unterlagen."
@@ -21,6 +24,9 @@ lizenz = "Code und Dokumentation unter Apache-2.0"
 in_vorbereitung = "Diese Funktion ist in Vorbereitung und in Kürze verfügbar."
 bis_dahin = "Bis dahin erreichen Sie uns per E-Mail an"
 was_kommt = "Was Sie hier erwartet"
+uebersetzung_hinweis = "Diese Sprachfassung wurde maschinell übersetzt und noch nicht von Muttersprachlern geprüft. Im Zweifel gilt die deutsche Fassung."
+uebersetzung_link = "Zur deutschen Fassung"
+rechtstext_hinweis = "Dieser Rechtstext liegt nur auf Deutsch und Englisch vor. Unten steht die englische Übersetzung; verbindlich ist die deutsche Fassung."
 
 [seiten.start]
 titel = "Kostenlose Siegel für CRA-Unterlagen"

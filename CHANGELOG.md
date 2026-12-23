@@ -1,6 +1,23 @@
 # Änderungen
 
+*English: [CHANGELOG.en.md](CHANGELOG.en.md)*
+
 Jede Änderung bekommt eine neue Versionsnummer (siehe [docs/versionierung.md](docs/versionierung.md)) und hier einen Eintrag mit Wer, Was und Wann.
+
+## [0.3.1] (23.12.2026)
+
+Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Auftrag 23.12.2026, 00:34: komplette App auf Englisch, alle Benutzer-Oberflächen in allen lebenden EU-Sprachen mit mehr als 1 Million Muttersprachlern ohne Griechisch und Bulgarisch, Deutsch und Englisch bleiben, alles verlinken und dokumentieren). Was: 22 Sprachen, Programme und Doku auf Englisch.
+
+* **22 Sprachen** für Portal und API: Deutsch, Englisch, neu Dänisch, Estnisch, Finnisch, Französisch, Galicisch, Italienisch, Katalanisch, Kroatisch, Lettisch, Litauisch, Niederländisch, Polnisch, Portugiesisch, Rumänisch, Schwedisch, Slowakisch, Slowenisch, Spanisch, Tschechisch, Ungarisch. Auswahl mit Zahlen, Quellen und Grenzfällen in `docs/sprachen.md`.
+* **Kennzeichnung:** Alle Fassungen außer Deutsch sind maschinell übersetzt und noch nicht von Muttersprachlern geprüft; das steht in der Fußzeile mit Link auf die deutsche Fassung (Schalter `maschinell` je Sprachdatei). Rechtstexte gibt es nur auf Deutsch (verbindlich) und Englisch; die anderen Sprachen zeigen den englischen Text mit Hinweis.
+* **Portal:** aufklappbare Sprachauswahl auf jeder Seite (ohne JavaScript), `hreflang` für alle Sprachen, CRA-Dokumente auf Deutsch und Englisch (neu `SECURITY.en.md`, `CHANGELOG.en.md`). 323 Dateien, davon 309 Seiten.
+* **API:** `fehler` und `hinweis` in der Sprache aus `Accept-Language` (ohne Kopf Deutsch), dazu `Content-Language`; neues, in jeder Sprache gleiches Feld `code` für Programme. Bestehende Felder, Pfade und Statuswerte unverändert.
+* **Programme:** `seal-api`, `portal-bau` und `seal-portal-veroeffentlichen` sprechen Deutsch und Englisch (`SEAL_SPRACHE`, sonst nach der Umgebung); englische Befehlsnamen zusätzlich (`key generate`, `tenant add` …). Neu in `deploy/seal.env`: `SEAL_SPRACHE=de`.
+* **nginx und Apache:** Fehlerseiten in der Sprache der aufgerufenen Adresse.
+* **Dokumentation** vollständig auf Englisch: `docs/en/`, `README.en.md`, `CHANGELOG.en.md`, `CONTRIBUTING.en.md`, `SECURITY.en.md`, `deploy/README.en.md`, `sicherheit/audits/README.en.md`; jedes Dokument verlinkt auf die andere Sprache. `ci/version.sh` prüft auch die englischen Dateien.
+* **Weiterhin nur Deutsch:** Bezeichner und Kommentare im Code und in den Konfigurationsdateien, Skripte unter `ci/`, automatischer Sicherheitsbericht.
+* **Tests:** Sprachlisten in Portal, API, nginx und Apache gleich, jede Seite mit allen Sprachen verlinkt, Kennzeichnung, Doku in beiden Sprachen mit gültigen Links; Meldungen der API in allen Sprachen. Alle 309 Seiten HTML-geprüft und im Browser in hell und dunkel mit axe-core ohne Verstoß; Fehlerseiten mit nginx 1.24 und Apache 2.4.58 durchgespielt.
+* `crates/seal-api/src/startseite.html` entfällt; `seal-api` erzeugt die kurze Seite jetzt je Sprache.
 
 ## [0.3.0] (18.12.2026)
 
@@ -182,6 +199,7 @@ Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung O-102, 9.12
 * Dokumentation: Architektur, API v1 (Entwurf), Log-Format, Versionierung, Sicherheitsaudit.
 * Sicherheitsbericht nach CRA (`ci/sicherheitsbericht.sh`), wöchentlich und nach jedem Merge, online auf dem Zweig `sicherheitsberichte`; CI für Format, Clippy, Tests, cargo deny.
 
+[0.3.1]: https://github.com/WPreier/ppc-sealservice/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/WPreier/ppc-sealservice/compare/v0.2.3...v0.3.0
 [0.2.3]: https://github.com/WPreier/ppc-sealservice/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/WPreier/ppc-sealservice/compare/v0.2.1...v0.2.2

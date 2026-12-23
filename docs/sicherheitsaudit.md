@@ -1,5 +1,7 @@
 # Sicherheitsaudit und Sicherheitsbericht (CRA)
 
+*English: [sicherheitsaudit.md](en/sicherheitsaudit.md)*
+
 Stand 0.1.0 (9.12.2026), übernommen aus PPCShop. Grundlage: Cyber Resilience Act, Verordnung (EU) 2024/2847, Anhang I (grundlegende Anforderungen) und Art. 14 (Meldepflichten, ab 11.9.2026), ShopPlan Kap. 29, 32 und 46. Dasselbe Verfahren gilt für PPCShop.
 
 ## 1 Zwei Ebenen

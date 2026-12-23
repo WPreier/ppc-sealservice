@@ -1,5 +1,7 @@
 # Sicherheit
 
+*English: [SECURITY.en.md](SECURITY.en.md)*
+
 Hersteller (CRA Art. 13): Wolfgang Preier, Penguin Power Communication (PPC), Sportplatzgasse 3, 7441 Pilgersdorf, Österreich · https://www.ppc.at · preier@ppc.at · +43 664 8585826.
 
 ## Schwachstellen melden

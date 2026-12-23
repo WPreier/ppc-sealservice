@@ -1,6 +1,8 @@
 # Schnittstelle v1
 
-Stand 0.2.0 (11.12.2026). Umgesetzt in `crates/seal-api`. Basis: `https://seals.ppc.at/`. JSON, UTF-8. Fehler kommen immer als `{"fehler": "<Text>"}` mit passendem Status.
+*English: [api.md](en/api.md)*
+
+Stand 0.3.1 (23.12.2026). Umgesetzt in `crates/seal-api`. Basis: `https://seals.ppc.at/`. JSON, UTF-8. Fehler von `seal-api` kommen als `{"fehler": "<Text>", "code": "<Kennung>"}` mit passendem Status; ausgenommen ist ein zu großer Rumpf (`413` als Text).
 
 | Pfad | Anmeldung | Zweck |
 |---|---|---|
@@ -14,6 +16,20 @@ Stand 0.2.0 (11.12.2026). Umgesetzt in `crates/seal-api`. Basis: `https://seals.
 | `GET /siegel/` | nein | Tagessiegel (noch leer, siehe „Offen“) |
 | `GET /schluessel/` | nein | öffentliche Schlüssel der Checkpoints |
 | `GET /` | nein | kurze Textseite, nur bei direktem Aufruf von `seal-api` (von außen liefert ab 0.3.0 das Portal `/` aus, siehe [portal.md](portal.md)) |
+
+## Sprache der Meldungen
+
+`fehler` und `hinweis` kommen in der Sprache aus dem Kopf `Accept-Language` der Anfrage (22 Sprachen, siehe [sprachen.md](sprachen.md)), ohne Kopf oder bei einer unbekannten Sprache auf Deutsch. Die Antwort nennt die Sprache in `Content-Language`. Programme werten `code` aus, nicht den Text: `code` ist in jeder Sprache gleich (ab 0.3.1).
+
+| `code` | Status | Bedeutung |
+|---|---|---|
+| `kopf_fehlt`, `client_ungueltig`, `zeit_keine_zahl`, `zeit_fenster`, `nonce_ungueltig`, `nonce_verwendet`, `signatur_ungueltig`, `abgelehnt` | `401` | Anmeldung |
+| `json_ungueltig`, `keine_hashes`, `kein_hash`, `bezug_ungueltig` | `400` | Form der Anfrage |
+| `zu_viele_hashes` | `413` | mehr als 1000 Hashes |
+| `rate` | `429` | zu viele Anfragen |
+| `hash_unbekannt`, `kein_checkpoint`, `log_unbekannt`, `kachel_unbekannt`, `pfad_unbekannt` | `404` | gibt es nicht |
+| `noch_kein_checkpoint` | `425` | noch in keinem Checkpoint |
+| `intern` | `503` | vorübergehend nicht verfügbar |
 
 ## Anmeldung
 
@@ -58,7 +74,7 @@ $koepfe = @{ "PPC-Client" = $client; "PPC-Zeit" = $zeit; "PPC-Nonce" = $nonce; "
 Invoke-RestMethod -Method Post -Uri https://seals.ppc.at/v1/hashes -Headers $koepfe -ContentType "application/json" -Body $rumpf
 ```
 
-`[Convert]::FromHexString` gibt es ab PowerShell 7. Für den Nachweis dasselbe mit `GET`, Pfad `/v1/nachweis/$hash`, leerem Rumpf (`$rumpf = ""`) und `Invoke-RestMethod -Method Get` ohne `-Body`.
+`[Convert]::FromHexString` gibt es ab PowerShell 7. Für den Nachweis dasselbe mit `GET`, Pfad `/v1/nachweis/$hash`, leerem Rumpf (`$rumpf = ""`) und `Invoke-RestMethod -Method Get` ohne `-Body`. Für englische Meldungen `"Accept-Language" = "en"` in `$koepfe` ergänzen.
 
 ### Beispiel auf dem Server (Bash)
 

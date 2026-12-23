@@ -13,6 +13,7 @@
 {% for a in andere %}
 <link rel="alternate" hreflang="{{ a.code }}" href="https://seals.ppc.at{{ a.url }}">
 {% endfor %}
+<link rel="alternate" hreflang="x-default" href="https://seals.ppc.at/">
 </head>
 <body>
 <a class="sprung" href="#inhalt">{{ t.allgemein.sprung }}</a>
@@ -26,11 +27,14 @@
 <span class="marke-name">PPC-Seal</span>
 </a>
 <nav class="sprachen" aria-label="{{ t.allgemein.sprachen_label }}">
+<details>
+<summary>{{ t.allgemein.sprachen_label }}: {{ t.sprache.name }}</summary>
 <ul>
 {% for a in andere %}
 <li><a href="{{ a.url }}" hreflang="{{ a.code }}" lang="{{ a.code }}"{% if a.code == lang %} aria-current="true"{% endif %}>{{ a.name }}</a></li>
 {% endfor %}
 </ul>
+</details>
 </nav>
 </div>
 <nav class="haupt" aria-label="{{ t.allgemein.navigation_label }}">
@@ -49,6 +53,9 @@
 <footer class="fuss">
 <div class="breite">
 <p class="fuss-hinweis">{{ t.allgemein.hinweis_einordnung }} <a href="{{ u.einordnung }}">{{ t.allgemein.mehr_einordnung }}</a></p>
+{% if t.sprache.maschinell %}
+<p class="fuss-hinweis fuss-uebersetzung">{{ t.allgemein.uebersetzung_hinweis }} <a href="/de/{{ seite.pfad }}" hreflang="de">{{ t.allgemein.uebersetzung_link }}</a></p>
+{% endif %}
 <nav aria-label="{{ t.allgemein.fuss_label }}">
 <ul>
 {% for s in seiten if s.fuss %}

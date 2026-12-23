@@ -15,7 +15,7 @@
 {% for d in cra %}
 <tr>
 <th scope="row">{{ s.dokumente[d.schluessel].titel }}<span class="zusatz">{{ s.dokumente[d.schluessel].text }}</span></th>
-<td><a href="{{ d.url }}" download>{{ d.name }}</a></td>
+<td><a href="{{ d.url }}" download>{{ d.name }}</a><span class="zusatz" lang="{{ d.sprache }}">{{ d.sprachname }}</span></td>
 <td class="zahl">{{ d.groesse }}&nbsp;{{ s.bytes }}</td>
 <td><code class="hash">{{ d.sha256 }}</code></td>
 </tr>

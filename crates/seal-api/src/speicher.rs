@@ -3,6 +3,7 @@
 //! Einträge und Checkpoints sind unveränderlich: Ein Trigger lehnt `UPDATE` und `DELETE` ab.
 //! Die Tabellen legt `seal-api` beim Start selbst an (`CREATE … IF NOT EXISTS`).
 
+use crate::texte::tx;
 use deadpool_postgres::{Manager, ManagerConfig, Pool, RecyclingMethod};
 use tokio_postgres::NoTls;
 use uuid::Uuid;
@@ -86,24 +87,31 @@ pub struct Eintrag {
 }
 
 fn db(e: impl std::fmt::Display) -> String {
-    format!("Datenbank: {e}")
+    tx!("Datenbank: {e}", "database: {e}")
 }
 
 fn zahl(i: i64) -> Ergebnis<u64> {
-    u64::try_from(i).map_err(|_| "Datenbank: negativer Index".to_string())
+    u64::try_from(i).map_err(|_| tx!("Datenbank: negativer Index", "database: negative index"))
 }
 
 fn hash32(b: Vec<u8>) -> Ergebnis<[u8; 32]> {
-    b.try_into()
-        .map_err(|_| "Datenbank: Hash nicht 32 Bytes".to_string())
+    b.try_into().map_err(|_| {
+        tx!(
+            "Datenbank: Hash nicht 32 Bytes",
+            "database: hash is not 32 bytes"
+        )
+    })
 }
 
 impl Speicher {
     /// Baut den Pool. Fehlt in der Verbindung der Benutzer, gilt der Systembenutzer (`$USER`) oder `seal`.
     pub fn neu(verbindung: &str) -> Ergebnis<Self> {
-        let mut cfg: tokio_postgres::Config = verbindung
-            .parse()
-            .map_err(|e| format!("SEAL_DATENBANK ungültig: {e}"))?;
+        let mut cfg: tokio_postgres::Config = verbindung.parse().map_err(|e| {
+            tx!(
+                "SEAL_DATENBANK ungültig: {e}",
+                "SEAL_DATENBANK invalid: {e}"
+            )
+        })?;
         if cfg.get_user().is_none() {
             let benutzer = std::env::var("USER").unwrap_or_else(|_| "seal".to_string());
             cfg.user(&benutzer);

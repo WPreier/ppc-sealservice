@@ -2,6 +2,16 @@
 {% block inhalt %}
 <article class="text">
 <h1>{{ t.seiten[seite.id].titel }}</h1>
+{% if inhalt_sprache != lang %}
+<div class="hinweis" role="note">
+<p>{{ t.allgemein.rechtstext_hinweis }}</p>
+<p><a href="/de/{{ seite.pfad }}" hreflang="de" lang="de">Deutsch</a> · <a href="/en/{{ seite.pfad }}" hreflang="en" lang="en">English</a></p>
+</div>
+<div lang="{{ inhalt_sprache }}">
 {{ inhalt }}
+</div>
+{% else %}
+{{ inhalt }}
+{% endif %}
 </article>
 {% endblock %}

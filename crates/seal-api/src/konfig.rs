@@ -6,6 +6,8 @@ use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::time::Duration;
 
+use crate::texte::tx;
+
 /// Standardadresse: nur lokal, Port 8092 (Vorgabe 10.12.2026).
 pub const STANDARD_ADRESSE: &str = "127.0.0.1:8092";
 /// Standard-Datenbank: PostgreSQL über den lokalen Socket, Benutzer und Datenbank `seal`.
@@ -40,7 +42,10 @@ impl Konfig {
         };
         let adresse = wert("SEAL_ADRESSE", STANDARD_ADRESSE);
         let adresse = adresse.trim().parse().map_err(|_| {
-            format!("SEAL_ADRESSE ungültig: {adresse} (Beispiel {STANDARD_ADRESSE})")
+            tx!(
+                "SEAL_ADRESSE ungültig: {adresse} (Beispiel {STANDARD_ADRESSE})",
+                "SEAL_ADRESSE invalid: {adresse} (example {STANDARD_ADRESSE})"
+            )
         })?;
         let takt_text = wert("SEAL_TAKT", "60");
         let takt: u64 = takt_text
@@ -48,11 +53,17 @@ impl Konfig {
             .parse()
             .ok()
             .filter(|t| (5..=86_400).contains(t))
-            .ok_or_else(|| format!("SEAL_TAKT ungültig: {takt_text} (5 bis 86400 Sekunden)"))?;
+            .ok_or_else(|| {
+                tx!(
+                    "SEAL_TAKT ungültig: {takt_text} (5 bis 86400 Sekunden)",
+                    "SEAL_TAKT invalid: {takt_text} (5 to 86400 seconds)"
+                )
+            })?;
         let log_name = wert("SEAL_LOG_NAME", STANDARD_LOG_NAME).trim().to_string();
         if log_name.contains(char::is_whitespace) || log_name.contains('+') {
-            return Err(format!(
-                "SEAL_LOG_NAME ungültig: {log_name} (keine Leerzeichen, kein +)"
+            return Err(tx!(
+                "SEAL_LOG_NAME ungültig: {log_name} (keine Leerzeichen, kein +)",
+                "SEAL_LOG_NAME invalid: {log_name} (no spaces, no +)"
             ));
         }
         let schluessel = match std::env::var_os("SEAL_SCHLUESSEL").filter(|v| !v.is_empty()) {

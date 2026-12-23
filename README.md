@@ -1,6 +1,8 @@
 # PPC-Seal (ppc-sealservice)
 
-**Version 0.3.0 · Dienst `seals.ppc.at` · Apache-2.0 (Code und Dokumentation)**
+*English: [README.en.md](README.en.md)*
+
+**Version 0.3.1 · Dienst `seals.ppc.at` · Apache-2.0 (Code und Dokumentation)**
 
 **Server einrichten:** [Installation](docs/installation.md) · [Neustart](docs/neustart.md) · [Fehlersuche](docs/fehlersuche.md) · [Konfigurationsdateien](deploy/README.md)
 
@@ -16,7 +18,7 @@ Hersteller: **Wolfgang Preier**, Penguin Power Communication (PPC), Sportplatzga
 | D2 Prüfen | `seal-verify` und Testvektoren | offen |
 | D3 Freie Anker | Sigstore Rekor, OpenTimestamps | offen |
 | D4 Betrieb | VM, Überwachung, Statusseite, Zeugen | offen |
-| D5 Angebot | Portal (Anmeldung, Login mit Passkey, Support, Kontobereich, CRA-Dokumente); kostenlos, ohne Gewinnabsicht | **Stufe 1 fertig (0.3.0):** Webseiten auf Deutsch und Englisch ([docs/portal.md](docs/portal.md)); Plan [docs/portal-plan.md](docs/portal-plan.md), weiter mit Stufe 2 (Anmeldeformular) |
+| D5 Angebot | Portal (Anmeldung, Login mit Passkey, Support, Kontobereich, CRA-Dokumente); kostenlos, ohne Gewinnabsicht | **Stufe 1 fertig (0.3.0):** Webseiten in 22 Sprachen ([docs/portal.md](docs/portal.md), [docs/sprachen.md](docs/sprachen.md)); Plan [docs/portal-plan.md](docs/portal-plan.md), weiter mit Stufe 2 (Anmeldeformular) |
 
 ## Aufbau
 
@@ -58,6 +60,7 @@ Konfigurationsdateien im Einzelnen:
 * [docs/api.md](docs/api.md): Schnittstelle v1 mit Anmeldung und Beispielen (PowerShell, Bash)
 * [docs/log-format.md](docs/log-format.md): Log, Kacheln, Checkpoints, Siegel, Nachweis
 * [docs/portal.md](docs/portal.md): Portal (Webseiten): Aufbau, Bauen, Tests, Sprachen, Auslieferung, Sicherheitsköpfe
+* [docs/sprachen.md](docs/sprachen.md): Sprachen: welche es gibt, wie sie gewählt werden, übersetzen und prüfen
 * [docs/portal-plan.md](docs/portal-plan.md): Plan für das öffentliche Portal (Anmeldung, Login, Support, Kontobereich, CRA-Dokumente), Rechtliches, Stufen, Tests
 * [portal/assets/ppc-logo.svg](portal/assets/ppc-logo.svg), [ppc-logo-dunkel.svg](portal/assets/ppc-logo-dunkel.svg): PPC-Logo als Vektor (hell, dunkel), dazu PNG mit transparentem Hintergrund
 

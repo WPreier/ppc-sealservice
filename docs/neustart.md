@@ -1,6 +1,8 @@
 # Neustart
 
-Stand 0.2.0 (11.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Bei Problemen: [fehlersuche.md](fehlersuche.md).
+*English: [neustart.md](en/neustart.md)*
+
+Stand 0.3.1 (23.12.2026). Gilt für einen Server, der nach [installation.md](installation.md) eingerichtet ist. Bei Problemen: [fehlersuche.md](fehlersuche.md).
 
 Befehle auf dem Server sind Bash (als `sealsadmin`, mit `sudo`); Befehle auf dem Windows-PC sind PowerShell. `sealsadmin` ist der Verwaltungsbenutzer aus [installation.md](installation.md).
 
@@ -58,7 +60,7 @@ curl -fsS http://127.0.0.1:8092/v1/gesund
 journalctl -u seal-api -n 5 --no-pager
 ```
 
-`active`, `"status":"gesund"`, im Journal `lauscht auf 127.0.0.1:8092`. Beim Start lädt `seal-api` alle Einträge aus der Datenbank und prüft sie gegen den letzten Checkpoint; das dauert bei großen Logs einige Sekunden. Eingereichte Hashes gehen bei einem Neustart nicht verloren (sie stehen in der Datenbank, bevor `202` zurückgeht).
+`active`, `"status":"gesund"`, im Journal `lauscht auf 127.0.0.1:8092` (mit `SEAL_SPRACHE=en`: `listening on 127.0.0.1:8092`). Beim Start lädt `seal-api` alle Einträge aus der Datenbank und prüft sie gegen den letzten Checkpoint; das dauert bei großen Logs einige Sekunden. Eingereichte Hashes gehen bei einem Neustart nicht verloren (sie stehen in der Datenbank, bevor `202` zurückgeht).
 
 ### Eingang: nginx
 

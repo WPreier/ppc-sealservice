@@ -1,0 +1,188 @@
+# Slovenian texts of the portal (machine translation, see docs/en/sprachen.md). Every
+# language needs exactly the same keys (checked by the test in crates/portal-bau).
+
+[sprache]
+name = "Slovenščina"
+# true: machine translation, shows a note in the footer. Set to false after review by a
+# native speaker.
+maschinell = true
+
+[sprachwahl]
+text = "Brezplačni, neodvisno preverljivi pečati za vašo dokumentacijo CRA."
+
+[allgemein]
+sprung = "Preskoči na vsebino"
+logo_alt = "PPC – Penguin Power Communications, na začetno stran"
+sprachen_label = "Jezik"
+navigation_label = "Glavna navigacija"
+fuss_label = "Pravne in splošne informacije"
+hinweis_einordnung = "PPC-Seal je brezplačna odprtokodna storitev brez pridobitnega namena. Pečat PPC-Seal ni kvalificirani elektronski žig v smislu uredbe eIDAS."
+mehr_einordnung = "Pravna opredelitev"
+quelltext = "Izvorna koda na GitHubu"
+lizenz = "Koda in dokumentacija pod licenco Apache-2.0"
+in_vorbereitung = "Ta funkcija je v pripravi in bo kmalu na voljo."
+bis_dahin = "Do takrat nas lahko dosežete po e-pošti na naslovu"
+was_kommt = "Kaj vas čaka tukaj"
+uebersetzung_hinweis = "Ta jezikovna različica je strojno prevedena in je naravni govorci še niso pregledali. V primeru dvoma velja nemška različica."
+uebersetzung_link = "Na nemško različico"
+rechtstext_hinweis = "To pravno besedilo je na voljo samo v nemščini in angleščini. Spodaj je angleški prevod; zavezujoča je nemška različica."
+
+[seiten.start]
+titel = "Brezplačni pečati za dokumentacijo CRA"
+kurz = "Začetek"
+beschreibung = "PPC-Seal brezplačno zapečati zgoščene vrednosti vaše dokumentacije CRA v javnem dnevniku preglednosti. Vsako dokazilo je mogoče preveriti brez PPC."
+ueberschrift = "Dokazljivo nespremenjeno: brezplačni pečati za vašo dokumentacijo CRA"
+einleitung = "PPC-Seal zabeleži, da so vaš SBOM, tehnična dokumentacija, izjava o skladnosti ali varnostna poročila v določenem trenutku obstajali natanko v tej obliki. Vaše datoteke nikoli ne zapustijo vašega računalnika: storitev prejme samo zgoščeno vrednost."
+knopf_anmeldung = "Zaprosite za brezplačen račun"
+knopf_login = "Prijava"
+unter_knoepfen = "Za razvijalce programske opreme, ki delujejo poklicno, po vsem svetu. Vsaka prošnja je osebno pregledana. Prijava samo s ključem za dostop (passkey), brez gesla."
+ablauf_titel = "Kako deluje"
+vorteile_titel = "Kaj ponuja PPC-Seal"
+fuerwen_titel = "Komu je namenjen PPC-Seal?"
+fuerwen_text = "Podjetjem in samostojnim podjetnikom, ki razvijajo programsko opremo in želijo dokumentacijo dokazljivo hraniti v skladu z Aktom o kibernetski odpornosti (CRA). Zasebniki nimajo obveznosti po CRA in ne morejo zaprositi za račun. Za registracijo potrebujete dokazilo o podjetju, ki ga je mogoče preveriti pri pristojnem organu, na primer identifikacijsko številko za DDV v EU, vpis v poslovni ali obrtni register ali LEI."
+cra_titel = "Dokumenti CRA storitve PPC-Seal"
+cra_text = "Tudi PPC-Seal objavlja svojo dokumentacijo. Prenesete in preverite jo lahko brez računa."
+cra_link = "Na dokumente CRA"
+einordnung_titel = "Pravna opredelitev"
+einordnung_text = "PPC-Seal je razvit in dokumentiran po zahtevah Akta o kibernetski odpornosti ter vam pomaga pri izpolnjevanju obveznosti iz njega. Ni storitev zaupanja v smislu uredbe eIDAS; pečat PPC-Seal ni niti kvalificirani elektronski žig niti kvalificirani časovni žig."
+hilfe_titel = "Pomoč in podpora"
+hilfe_text = "Imate tehnična vprašanja ali ste izgubili ključ za dostop? Z veseljem vam pomagamo:"
+
+[[seiten.start.ablauf]]
+titel = "1. Izračunajte zgoščeno vrednost"
+text = "Zgoščeno vrednost SHA-256 svoje datoteke izračunate na lastnem računalniku. Sama datoteka se nikoli ne prenese."
+
+[[seiten.start.ablauf]]
+titel = "2. Zapečatite"
+text = "PPC-Seal vpiše zgoščeno vrednost v javni dnevnik preglednosti in njegovo stanje vsako minuto dvojno podpiše, z Ed25519 in kvantno varnim ML-DSA-65."
+
+[[seiten.start.ablauf]]
+titel = "3. Neodvisno preverite"
+text = "Prejmete dokazilo, ki ga lahko vsakdo preveri z odprtimi orodji, ne da bi moral zaupati PPC."
+
+[[seiten.start.vorteile]]
+titel = "Brezplačno"
+text = "100 pečatov za začetek in vsak mesec še 10. Neporabljeni pečati se ohranijo."
+
+[[seiten.start.vorteile]]
+titel = "Vaši podatki ostanejo pri vas"
+text = "Prenese se samo zgoščena vrednost, nikoli vsebina vaših dokumentov."
+
+[[seiten.start.vorteile]]
+titel = "Odprto in preverljivo"
+text = "Izvorna koda pod licenco Apache-2.0, javni dnevnik, odprti formati. Vsako dokazilo je mogoče preveriti brez PPC."
+
+[[seiten.start.vorteile]]
+titel = "Varna prijava"
+text = "Prijava samo s ključem za dostop in potrditveno kodo po e-pošti. Gesla, ki bi ga bilo mogoče ukrasti, ni."
+
+[seiten.anmeldung]
+titel = "Prošnja za račun"
+kurz = "Prošnja za račun"
+beschreibung = "Zaprosite za brezplačen račun PPC-Seal. Za razvijalce programske opreme, ki delujejo poklicno, po vsem svetu."
+einleitung = "Z brezplačnim računom zapečatite svojo dokumentacijo CRA pri PPC-Seal. Vsaka prošnja je osebno pregledana."
+punkte = [
+  "Obrazec za podjetja in samostojne podjetnike z vsemi podatki, ki enolično opredeljujejo vaše podjetje.",
+  "Dokazilo, preverljivo pri pristojnem organu, na primer identifikacijska številka za DDV v EU, vpis v poslovni ali obrtni register ali LEI, s povezavami do uradnih registrov. Brez fotografije in brez kopije osebnega dokumenta.",
+  "Potrditev vašega e-poštnega naslova, nato osebni pregled in aktivacija.",
+]
+
+[seiten.login]
+titel = "Prijava"
+kurz = "Prijava"
+beschreibung = "Prijava v PPC-Seal s ključem za dostop in potrditveno kodo po e-pošti, brez gesla."
+einleitung = "Prijava v PPC-Seal deluje brez gesla: s ključem za dostop in potrditveno kodo po e-pošti."
+punkte = [
+  "Prijava s ključem za dostop (na primer Windows Hello, Touch ID, pametni telefon ali varnostni ključ).",
+  "Dodatno potrditvena koda na vaš e-poštni naslov.",
+  "V računu: seznam vseh zapečatenih dokumentov z dokazili, kvota, dostop do API-ja in možnost trajnega izbrisa računa.",
+]
+
+[seiten.support]
+titel = "Podpora"
+kurz = "Podpora"
+beschreibung = "Zaprosite za tehnično podporo ali ponastavitev MFA, če ste izgubili ključ za dostop."
+einleitung = "Tukaj dobite pomoč za PPC-Seal ali zaprosite za nov dostop, če ste izgubili ključ za dostop."
+punkte = [
+  "Prošnja za tehnično podporo.",
+  "Ponastavitev MFA, če nimate več nobenega ključa za dostop. Iz varnostnih razlogov je vsaka ponastavitev osebno pregledana.",
+  "Potrdilo o prejemu s številko zadeve po e-pošti.",
+]
+
+[seiten.cra]
+titel = "Dokumenti CRA storitve PPC-Seal"
+kurz = "Dokumenti CRA"
+beschreibung = "Dokumentacija storitve PPC-Seal po zahtevah Akta o kibernetski odpornosti, prosto dostopna za prenos in preverjanje."
+einleitung = "PPC-Seal prostovoljno objavlja svojo dokumentacijo po zahtevah Akta o kibernetski odpornosti (Uredba (EU) 2024/2847). Vse datoteke je mogoče prenesti brez računa."
+siegel_hinweis = "Pri vsaki datoteki je tukaj navedena njena zgoščena vrednost SHA-256. Pečati PPC-Seal za te dokumente bodo kmalu sledili; takrat bo ob vsaki datoteki tudi njeno dokazilo."
+tabelle_titel = "Dokumenti k trenutni različici"
+spalte_dokument = "Dokument"
+spalte_datei = "Datoteka"
+spalte_groesse = "Velikost"
+bytes = "bajtov"
+weitere_titel = "Drugi dokumenti"
+releases = "Različice s SBOM (CycloneDX), varnostnim poročilom in kontrolnimi vsotami (GitHub)"
+sicherheitsbericht = "Trenutno samodejno varnostno poročilo (GitHub)"
+security_txt = "Stik za varnostna obvestila (security.txt)"
+pruefen_titel = "Preverjanje datoteke"
+pruefen_text = "Izračunajte zgoščeno vrednost SHA-256 prenesene datoteke in jo primerjajte z vrednostjo v tabeli, v sistemu Windows v PowerShellu ali v Linuxu:"
+
+[seiten.cra.dokumente.security]
+titel = "Varnostna politika"
+text = "Prijava ranljivosti, proizvajalec, usklajeno razkritje"
+
+[seiten.cra.dokumente.changelog]
+titel = "Dnevnik sprememb"
+text = "Vse različice: kdo, kaj in kdaj"
+
+[seiten.cra.dokumente.notice]
+titel = "Obvestila (NOTICE)"
+text = "Avtorske pravice, proizvajalec, licenčna obvestila"
+
+[seiten.cra.dokumente.lizenz]
+titel = "Licenca"
+text = "Apache License 2.0"
+
+[seiten.einordnung]
+titel = "Pravna opredelitev"
+kurz = "Pravna opredelitev"
+beschreibung = "Kaj PPC-Seal je in kaj ni: CRA, eIDAS in avstrijski zakon NISG 2026."
+
+[seiten.impressum]
+titel = "Pravno obvestilo"
+kurz = "Pravno obvestilo"
+beschreibung = "Pravno obvestilo (Impressum) storitve PPC-Seal."
+
+[seiten.datenschutz]
+titel = "Obvestilo o varstvu podatkov"
+kurz = "Varstvo podatkov"
+beschreibung = "Kako PPC-Seal obdeluje osebne podatke."
+
+[seiten.nutzungsbedingungen]
+titel = "Pogoji uporabe"
+kurz = "Pogoji uporabe"
+beschreibung = "Pogoji uporabe brezplačne storitve PPC-Seal."
+
+[seiten.barrierefreiheit]
+titel = "Izjava o dostopnosti"
+kurz = "Dostopnost"
+beschreibung = "Kako dostopen je PPC-Seal in kako nam sporočite ovire."
+
+[fehler]
+zur_startseite = "Na začetno stran"
+
+[fehler.404]
+titel = "Strani ni mogoče najti"
+text = "Ta stran ne obstaja. Morda se je naslov spremenil."
+
+[fehler.429]
+titel = "Preveč zahtev"
+text = "V kratkem času ste poslali zelo veliko zahtev. Počakajte trenutek in poskusite znova."
+
+[fehler.500]
+titel = "Notranja napaka"
+text = "Pri obdelavi vaše zahteve je prišlo do napake. Poskusite znova pozneje."
+
+[fehler.503]
+titel = "Začasno ni na voljo"
+text = "PPC-Seal je v vzdrževanju ali preobremenjen. Poskusite znova čez nekaj minut."

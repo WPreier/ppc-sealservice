@@ -1,10 +1,12 @@
 # Plan: Öffentliches Portal für PPC-Seal
 
+*English: [portal-plan.md](en/portal-plan.md)*
+
 Stand 18.12.2026 (Version 0.2.3, nach Wolfgangs Antworten vom 18.12.2026, 00:00). Auftrag Wolfgang Preier vom 17.12.2026, 23:24 Wiener Zeit. Dieser Plan ist die Grundlage für alle Stufen; jede Stufe wird erst nach Freigabe des Plans gebaut. Änderungen am Plan kommen mit Version und CHANGELOG-Eintrag in dieses Dokument.
 
 ## 1. Ziel
 
-Unter `https://seals.ppc.at/` entsteht ein schlichtes, professionelles Portal (Deutsch und Englisch, später weitere Sprachen) mit:
+Unter `https://seals.ppc.at/` entsteht ein schlichtes, professionelles Portal (Deutsch und Englisch, weitere Sprachen seit 0.3.1, siehe [sprachen.md](sprachen.md)) mit:
 
 1. **Einstiegsseite (anonym):** was PPC-Seal ist, kostenlos, Anmeldeformular, Login-Knopf, Link zum Support, Download der CRA-Dokumente mit Siegel.
 2. **Anmeldeformular** für Softwareentwickler in beruflicher Tätigkeit (Firmen und Einzelunternehmer), **weltweit**. Privatpersonen sind ausgeschlossen, weil sie keine CRA-Pflichten haben. Jede Anfrage prüft Wolfgang Preier persönlich; erst nach Freigabe entsteht ein Konto.

@@ -11,6 +11,12 @@ use std::path::{Path, PathBuf};
 
 use regex::Regex;
 
+/// Alle Sprachen des Portals (docs/sprachen.md), alphabetisch.
+const SPRACHEN: [&str; 22] = [
+    "ca", "cs", "da", "de", "en", "es", "et", "fi", "fr", "gl", "hr", "hu", "it", "lt", "lv", "nl",
+    "pl", "pt", "ro", "sk", "sl", "sv",
+];
+
 fn wurzel() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
@@ -28,6 +34,13 @@ fn bauen(name: &str) -> (PathBuf, Vec<PathBuf>) {
     (ziel, dateien)
 }
 
+/// Liest eine Seite; minijinja schreibt `/` in Attributen als `&#x2f;`.
+fn html(pfad: &Path) -> String {
+    fs::read_to_string(pfad)
+        .expect("Seite lesbar")
+        .replace("&#x2f;", "/")
+}
+
 fn html_dateien(dateien: &[PathBuf]) -> Vec<&PathBuf> {
     dateien
         .iter()
@@ -39,7 +52,8 @@ fn html_dateien(dateien: &[PathBuf]) -> Vec<&PathBuf> {
 fn alle_sprachen_haben_dieselben_schluessel_und_inhalte() {
     let quelle = wurzel().join("portal");
     let sprachen = portal_bau::sprachen(&quelle).unwrap();
-    assert!(sprachen.contains_key("de") && sprachen.contains_key("en"));
+    let kuerzel: Vec<&str> = sprachen.keys().map(String::as_str).collect();
+    assert_eq!(kuerzel, SPRACHEN, "Sprachliste, siehe docs/sprachen.md");
     let de = portal_bau::schluessel(&sprachen["de"]);
     for (k, t) in &sprachen {
         assert_eq!(portal_bau::schluessel(t), de, "texte/{k}.toml");
@@ -49,7 +63,8 @@ fn alle_sprachen_haben_dieselben_schluessel_und_inhalte() {
                 "texte/{k}.toml: [seiten.{}] fehlt",
                 s.id
             );
-            if s.inhalt {
+            // Lange Texte sind in Deutsch und Englisch Pflicht, sonst springt Englisch ein.
+            if s.inhalt && (k == "de" || k == "en") {
                 let md = quelle.join("inhalt").join(k).join(format!("{}.md", s.id));
                 assert!(md.is_file(), "{} fehlt", md.display());
             }
@@ -153,7 +168,7 @@ fn interne_links_fuehren_zu_dateien() {
     let link = Regex::new(r##"(?:href|src|srcset)="(/[^"#]*)"##).unwrap();
     let mut geprueft = 0;
     for d in html_dateien(&dateien) {
-        let s = fs::read_to_string(d).unwrap();
+        let s = html(d);
         for c in link.captures_iter(&s) {
             let pfad = &c[1];
             // /v1/ und /portal/api/ liefert nicht das Portal aus
@@ -194,7 +209,14 @@ fn rohes_html_im_markdown_wird_maskiert() {
 fn cra_dokumente_mit_pruefsumme() {
     let (ziel, _) = bauen("cra");
     let seite = fs::read_to_string(ziel.join("de/cra/index.html")).unwrap();
-    for name in ["SECURITY.md", "CHANGELOG.md", "NOTICE", "LICENSE"] {
+    for name in [
+        "SECURITY.md",
+        "SECURITY.en.md",
+        "CHANGELOG.md",
+        "CHANGELOG.en.md",
+        "NOTICE",
+        "LICENSE",
+    ] {
         let inhalt = fs::read(ziel.join("cra").join(name)).unwrap();
         let hash = {
             use sha2::Digest;
@@ -227,5 +249,114 @@ fn sicherheitskoepfe_in_allen_eingaengen_gleich() {
         ] {
             assert!(s.contains(kopf), "{datei}: {kopf} fehlt");
         }
+    }
+}
+
+#[test]
+fn jede_seite_verlinkt_alle_sprachen() {
+    let (ziel, dateien) = bauen("sprachen");
+    for d in html_dateien(&dateien) {
+        let s = html(d);
+        for k in SPRACHEN {
+            assert!(
+                s.contains(&format!(
+                    r#"<link rel="alternate" hreflang="{k}" href="https://seals.ppc.at/{k}/"#
+                )),
+                "{}: hreflang {k} fehlt",
+                d.display()
+            );
+            assert!(
+                s.contains(&format!(r#"hreflang="{k}" lang="{k}""#))
+                    || s.contains(&format!(r#"<li lang="{k}">"#)),
+                "{}: Umschalter {k} fehlt",
+                d.display()
+            );
+        }
+        assert!(
+            s.contains(r#"hreflang="x-default" href="https://seals.ppc.at/""#),
+            "{}: x-default fehlt",
+            d.display()
+        );
+    }
+    fs::remove_dir_all(ziel).ok();
+}
+
+/// Rechtstexte ohne Übersetzung zeigen den englischen Text, als Englisch ausgezeichnet und
+/// mit Link auf die verbindliche deutsche Fassung; maschinelle Fassungen sind gekennzeichnet.
+#[test]
+fn ersatztext_und_kennzeichnung() {
+    let (ziel, _) = bauen("ersatz");
+    let lesen = |p: &str| html(&ziel.join(p).join("index.html"));
+    let fr = lesen("fr/datenschutz");
+    assert!(
+        fr.contains(r#"<div lang="en">"#) && fr.contains(r#"href="/de/datenschutz/" hreflang"#)
+    );
+    for k in ["de", "en"] {
+        assert!(!lesen(&format!("{k}/datenschutz")).contains(r#"<div lang="en">"#));
+    }
+    for k in SPRACHEN {
+        assert_eq!(
+            lesen(k).contains("fuss-uebersetzung"),
+            k != "de",
+            "{k}: Hinweis auf maschinelle Übersetzung"
+        );
+    }
+    fs::remove_dir_all(ziel).ok();
+}
+
+/// Jedes deutsche Dokument hat eine englische Fassung, und alle relativen Links in den
+/// Markdown-Dateien des Repositorys führen zu einer Datei.
+#[test]
+fn doku_zweisprachig_und_verlinkt() {
+    let w = wurzel();
+    let mut dateien: Vec<PathBuf> = Vec::new();
+    for e in fs::read_dir(w.join("docs")).unwrap() {
+        let p = e.unwrap().path();
+        if p.extension().and_then(|x| x.to_str()) == Some("md") {
+            let en = w.join("docs/en").join(p.file_name().unwrap());
+            assert!(en.is_file(), "{} fehlt", en.display());
+            dateien.extend([p, en]);
+        }
+    }
+    for name in [
+        "README",
+        "CHANGELOG",
+        "CONTRIBUTING",
+        "SECURITY",
+        "deploy/README",
+        "sicherheit/audits/README",
+    ] {
+        dateien.push(w.join(format!("{name}.md")));
+        dateien.push(w.join(format!("{name}.en.md")));
+    }
+    let link = Regex::new(r"\]\(([^)#\s]+)(?:#[^)]*)?\)").unwrap();
+    let code = Regex::new(r"(?s)```.*?```").unwrap();
+    for d in &dateien {
+        assert!(d.is_file(), "{} fehlt", d.display());
+        let s = fs::read_to_string(d).unwrap();
+        for c in link.captures_iter(&code.replace_all(&s, "")) {
+            let ziel = &c[1];
+            if ziel.contains("://") || ziel.starts_with("mailto:") || ziel.contains('…') {
+                continue;
+            }
+            assert!(
+                d.parent().unwrap().join(ziel).exists(),
+                "{}: Link {ziel} führt ins Leere",
+                d.display()
+            );
+        }
+    }
+}
+
+/// nginx und Apache kennen für die Fehlerseiten dieselben Sprachen wie das Portal.
+#[test]
+fn fehlerseiten_in_nginx_und_apache_fuer_alle_sprachen() {
+    let muster = SPRACHEN.join("|");
+    for datei in [
+        "deploy/nginx/seals.ppc.at",
+        "deploy/apache/seals.ppc.at.conf",
+    ] {
+        let s = fs::read_to_string(wurzel().join(datei)).unwrap();
+        assert!(s.contains(&muster), "{datei}: Sprachliste {muster} fehlt");
     }
 }

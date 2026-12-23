@@ -43,14 +43,11 @@ pub fn signieren(schluessel: &[u8], text: &str) -> String {
     }
 }
 
-/// Prüft Form und Zeit der Köpfe (vor dem Datenbankzugriff).
+/// Prüft Form und Zeit der Köpfe (vor dem Datenbankzugriff). Fehler: Schlüssel aus `texte/`.
 pub fn form_pruefen(k: &Kopf<'_>, jetzt: i64) -> Result<(), &'static str> {
-    let zeit: i64 = k
-        .zeit
-        .parse()
-        .map_err(|_| "PPC-Zeit ist keine Zahl (Unix-Sekunden)")?;
+    let zeit: i64 = k.zeit.parse().map_err(|_| "zeit_keine_zahl")?;
     if (zeit - jetzt).abs() > ZEITFENSTER {
-        return Err("PPC-Zeit außerhalb des Zeitfensters (±120 s), Uhr prüfen");
+        return Err("zeit_fenster");
     }
     let n = k.nonce;
     if !(16..=64).contains(&n.len())
@@ -58,10 +55,10 @@ pub fn form_pruefen(k: &Kopf<'_>, jetzt: i64) -> Result<(), &'static str> {
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
     {
-        return Err("PPC-Nonce ungültig (16 bis 64 Zeichen A-Z a-z 0-9 - _)");
+        return Err("nonce_ungueltig");
     }
     if k.signatur.len() != 64 {
-        return Err("PPC-Signatur ungültig (64 hex)");
+        return Err("signatur_ungueltig");
     }
     Ok(())
 }

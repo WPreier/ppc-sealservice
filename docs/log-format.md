@@ -1,5 +1,7 @@
 # Log-Format
 
+*English: [log-format.md](en/log-format.md)*
+
 Stand 0.2.0 (11.12.2026).
 
 | Teil | Festlegung | Quelle |

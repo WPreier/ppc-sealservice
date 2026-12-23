@@ -9,14 +9,15 @@ PPC-Seal should be usable by everyone. The pages follow the **Web Content Access
 * Sufficient contrast in light and dark mode, zoom up to 400 % without loss of content.
 * Forms with labels, hints and understandable error messages; bot protection without image puzzles.
 * No animations, no time limits without notice.
-* Automatic check of every page in both languages on every change (axe-core).
+* Automatic check of every page in all languages on every change (axe-core).
 
 ## Compliance status
 
 This website is **partially compliant with WCAG 2.2 AA**. A full review by experts and with screen readers is still pending. Known limitations:
 
 * Signing in with a passkey requires JavaScript (technically unavoidable). All other pages and forms work without JavaScript.
-* Some documents in the CRA documents area are available in German only.
+* Legal texts and CRA documents are available in German and English only.
+* All language versions except German are machine translations that have not yet been reviewed by native speakers.
 
 ## Reporting barriers
 
@@ -26,4 +27,4 @@ If you encounter barriers, please write to [{{ hersteller.dienst_email }}](mailt
 
 If you are not satisfied with our reply, you can apply for conciliation proceedings with the Austrian [Sozialministeriumservice](https://www.sozialministeriumservice.at).
 
-Prepared on 18 December 2026 for version {{ version }}.
+Prepared on 18 December 2026, last changed on 23 December 2026 for version {{ version }}.

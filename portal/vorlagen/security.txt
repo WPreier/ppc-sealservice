@@ -4,3 +4,4 @@ Expires: {{ security_txt_ablauf }}
 Preferred-Languages: de, en
 Canonical: https://seals.ppc.at/.well-known/security.txt
 Policy: https://seals.ppc.at/cra/SECURITY.md
+Policy: https://seals.ppc.at/cra/SECURITY.en.md

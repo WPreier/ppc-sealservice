@@ -7,15 +7,19 @@
 # Tauscht das Verzeichnis in einem Schritt aus; die vorige Fassung bleibt als /var/www/seals.alt.
 set -euo pipefail
 
+# Meldungen Deutsch oder Englisch: SEAL_SPRACHE, sonst LANG (Standard Deutsch)
+sprache="${SEAL_SPRACHE:-${LC_ALL:-${LC_MESSAGES:-${LANG:-de}}}}"
+tx() { case "$sprache" in en*|EN*) echo "$2" ;; *) echo "$1" ;; esac; }
+
 quelle="${1:-/opt/ppc-sealservice/portal/dist}"
 ziel=/var/www/seals
 
-[ "$(id -u)" = 0 ] || { echo "FEHLER: mit sudo aufrufen" >&2; exit 1; }
+[ "$(id -u)" = 0 ] || { tx "FEHLER: mit sudo aufrufen" "ERROR: call with sudo" >&2; exit 1; }
 for f in index.html de/index.html en/index.html .well-known/security.txt assets/portal.css; do
-  [ -f "$quelle/$f" ] || { echo "FEHLER: $quelle/$f fehlt (zuerst: cargo run --release -p portal-bau)" >&2; exit 1; }
+  [ -f "$quelle/$f" ] || { tx "FEHLER: $quelle/$f fehlt (zuerst: cargo run --release -p portal-bau)" "ERROR: $quelle/$f missing (first: cargo run --release -p portal-bau)" >&2; exit 1; }
 done
 if find "$quelle" -type l | grep -q .; then
-  echo "FEHLER: Verknüpfungen in $quelle (Seda lehnt sie ab)" >&2; exit 1
+  tx "FEHLER: Verknüpfungen in $quelle (Seda lehnt sie ab)" "ERROR: symlinks in $quelle (Seda rejects them)" >&2; exit 1
 fi
 
 rm -rf "$ziel.neu"
@@ -27,9 +31,10 @@ find "$ziel.neu" -type f -exec chmod 644 {} +
 rm -rf "$ziel.alt"
 [ -d "$ziel" ] && mv "$ziel" "$ziel.alt"
 mv "$ziel.neu" "$ziel"
-echo "Portal veröffentlicht: $ziel ($(find "$ziel" -type f | wc -l) Dateien)"
+anzahl="$(find "$ziel" -type f | wc -l)"
+tx "Portal veröffentlicht: $ziel ($anzahl Dateien)" "Portal published: $ziel ($anzahl files)"
 
 if systemctl is-active --quiet seda; then
   systemctl reload seda
-  echo "Seda neu geladen."
+  tx "Seda neu geladen." "Seda reloaded."
 fi

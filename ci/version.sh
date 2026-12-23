@@ -3,6 +3,7 @@
 #   * Cargo.toml (workspace.package.version) und Cargo.lock
 #   * oberster Eintrag im CHANGELOG.md („## [X.Y.Z] (TT.MM.JJJJ)“)
 #   * Kopfzeile im README.md („Version X.Y.Z“)
+#   * dasselbe in CHANGELOG.en.md und README.en.md
 # Mit --tag zusätzlich: Der Tag vX.Y.Z zeigt auf HEAD (für Releases).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -18,7 +19,10 @@ changelog=$(sed -E 's/^## \[?([^] ]+)\]?.*/\1/' <<<"$kopf")
 [ "$changelog" = "$version" ] || melde "CHANGELOG.md: oberster Eintrag $changelog, Cargo.toml $version"
 grep -qE '\([0-9]{1,2}\.[0-9]{1,2}\.[0-9]{4}\)' <<<"$kopf" || melde "CHANGELOG.md: oberster Eintrag ohne Datum (TT.MM.JJJJ)"
 
-grep -q "Version $version" README.md || melde "README.md: „Version $version“ fehlt in der Kopfzeile"
+for f in README.md README.en.md; do
+  grep -q "Version $version" "$f" || melde "$f: „Version $version“ fehlt in der Kopfzeile"
+done
+grep -m1 -E '^## \[?[0-9]' CHANGELOG.en.md | grep -qF "[$version]" || melde "CHANGELOG.en.md: oberster Eintrag ist nicht $version"
 
 for crate in $(sed -n 's/^name = "\(.*\)"/\1/p' crates/*/Cargo.toml); do
   lock=$(awk -v n="$crate" '$0=="name = \""n"\""{getline; gsub(/version = |"/,""); print; exit}' Cargo.lock)
