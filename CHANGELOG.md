@@ -4,6 +4,14 @@
 
 Jede Änderung bekommt eine neue Versionsnummer (siehe [docs/versionierung.md](docs/versionierung.md)) und hier einen Eintrag mit Wer, Was und Wann.
 
+## [0.4.2] (23.12.2026)
+
+Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Ausgabe von kmbhelp 23.12.2026, 20:07: Einspielen von 0.4.0). Was: Fehler in der sedat-Konfiguration behoben, Hilfsskript, Doku.
+
+* **Fehler behoben:** `deploy/sedat/sedat.toml` leitete die API nicht richtig weiter: sedat entfernte `/v1`, `/log`, `/seals` und `/keys` aus dem Pfad, und bei einem sedat, das für andere Seiten das PROXY-Protokoll sendet, antwortete `seal-api` mit `400`. Die API-Routen setzen jetzt `strip_prefix = false` und `proxy_protocol_outbound = "off"`; das braucht **sedat ab 0.3.3**.
+* **Neu `deploy/sedat/seal-sedat-block`:** tauscht in einer mit anderen Seiten geteilten `sedat.toml` nur den Block für `seals.ppc.at` aus (prüfen, übernehmen mit Sicherung, zurück).
+* **Tests:** mit sedat 0.3.3, Seda 0.2.11 und dem echten `seal-api` durchgespielt, Konfiguration wie auf kmbhelp mit mehreren Seiten: Einreichen, Nachweis, Log, Schlüssel, Portal; andere Seiten unverändert, Rückweg geprüft.
+
 ## [0.4.1] (23.12.2026)
 
 Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Meldung 23.12.2026, 19:50: Fehler beim Einspielen von 0.4.0 auf kmbhelp). Was: Doku.
@@ -221,6 +229,7 @@ Wer: Claude (Anthropic) im Auftrag von Wolfgang Preier (Entscheidung O-102, 9.12
 * Dokumentation: Architektur, API v1 (Entwurf), Log-Format, Versionierung, Sicherheitsaudit.
 * Sicherheitsbericht nach CRA (`ci/sicherheitsbericht.sh`), wöchentlich und nach jedem Merge, online auf dem Zweig `sicherheitsberichte`; CI für Format, Clippy, Tests, cargo deny.
 
+[0.4.2]: https://github.com/WPreier/ppc-sealservice/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/WPreier/ppc-sealservice/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/WPreier/ppc-sealservice/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/WPreier/ppc-sealservice/compare/v0.3.0...v0.3.1

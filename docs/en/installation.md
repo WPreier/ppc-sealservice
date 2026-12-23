@@ -2,7 +2,7 @@
 
 *Deutsch: [installation.md](../installation.md)*
 
-As of 0.4.1 (23.12.2026). Goal: a server for `seals.ppc.at`, starting from a freshly installed **Debian 13 "trixie"** (base system and SSH server only, nothing else). Related guides: [neustart.md](neustart.md) (restart), [fehlersuche.md](fehlersuche.md) (troubleshooting).
+As of 0.4.2 (23.12.2026). Goal: a server for `seals.ppc.at`, starting from a freshly installed **Debian 13 "trixie"** (base system and SSH server only, nothing else). Related guides: [neustart.md](neustart.md) (restart), [fehlersuche.md](fehlersuche.md) (troubleshooting).
 
 ## Important first: what runs today
 
@@ -352,7 +352,7 @@ systemctl list-timers certbot.timer --no-pager
 
 ### 9C. sedat
 
-sedat is a Rust program by PPC and is built from source like ppc-sealservice. Basis: [sedat docs/INSTALL.md](https://github.com/WPreier/sedat/blob/main/docs/INSTALL.md), [docs/CONFIG.md](https://github.com/WPreier/sedat/blob/main/docs/CONFIG.md) and [docs/OPERATIONS.md](https://github.com/WPreier/sedat/blob/main/docs/OPERATIONS.md), as of sedat 0.2.17.
+sedat is a Rust program by PPC and is built from source like ppc-sealservice. Basis: [sedat docs/INSTALL.md](https://github.com/WPreier/sedat/blob/main/docs/INSTALL.md), [docs/CONFIG.md](https://github.com/WPreier/sedat/blob/main/docs/CONFIG.md) and [docs/OPERATIONS.md](https://github.com/WPreier/sedat/blob/main/docs/OPERATIONS.md), as of sedat 0.3.3 (**older versions are not sufficient**, see the table).
 
 **Configuration** [`deploy/sedat/sedat.toml`](../../deploy/sedat/sedat.toml), the most important points:
 
@@ -365,6 +365,8 @@ sedat is a Rust program by PPC and is built from source like ppc-sealservice. Ba
 | `metrics_listen` | `127.0.0.1:9090` | Prometheus metrics, only locally |
 | `[tls]` | `/etc/sedat/tls/fullchain.pem`, `privkey.pem` | certificate from certbot, reloaded on every renewal |
 | Routes `seals.ppc.at` | `/v1`, `/log`, `/seals`, `/keys` → `http://127.0.0.1:8092`; everything else → `http://127.0.0.1:8094` | `seal-api` (health check every 10 s on `/v1/health`) and **Seda** with the portal (health check on `/de/`); retries only for GET/HEAD |
+| `strip_prefix` (API routes) | `false` | otherwise sedat would remove `/v1` from the path before forwarding to `seal-api`; since sedat 0.3.3 |
+| `proxy_protocol_outbound` (API routes) | `off` | applies to these routes only, even if sedat sends `v2` for other sites; since sedat 0.3.3 |
 | `[proxy_protocol] outbound` | `off` | otherwise sedat would send the PROXY protocol v2 to `seal-api`, which `seal-api` does not understand (yet) |
 | `[limits]` | 1024 connections, 1 MiB per request, 100 requests/s per IP (route: 20/s), ban of 10 min after 20 violations | fits `MemoryMax=512M` and `LimitNOFILE` in the systemd unit of sedat |
 | `[security_headers]` | HSTS one year with subdomains, CSP `default-src 'none'` | for API and log; the portal route sets its own CSP with `response_headers` (without `unsafe-inline`) and `nosniff`, `no-referrer`, COOP, CORP |
@@ -389,7 +391,7 @@ sudo install -m 755 target/release/sedat /usr/local/bin/sedat
 /usr/local/bin/sedat --version
 ```
 
-For a fixed state, check out the tag before building, e.g. `git checkout v0.2.17`.
+For a fixed state, check out the tag before building, e.g. `git checkout v0.3.3`.
 
 **Users, directories, configuration:**
 
@@ -605,7 +607,7 @@ sudo seal-portal-veroeffentlichen /opt/ppc-sealservice/portal/dist
 
 With nginx additionally `sudo install -D -m 644 deploy/nginx/ppc-seal-portal.conf /etc/nginx/snippets/ppc-seal-portal.conf` and `sudo install -m 644 deploy/nginx/seals.ppc.at /etc/nginx/sites-available/seals.ppc.at`, then `sudo nginx -t` and `sudo systemctl reload nginx`. With Apache copy the file from `deploy/apache/`, `sudo apache2ctl configtest`, `sudo systemctl reload apache2`. **Servers before 0.3.0:** `/var/www/seals` contains only the old start page; `seal-portal-veroeffentlichen` replaces it with the portal. With sedat, set up Seda once as in section 9C ("Seda for the portal") and take over the routes.
 
-With sedat: if sedat serves **only** `seals.ppc.at`, `sudo install -m 640 -o root -g sedat deploy/sedat/sedat.toml /etc/sedat/sedat.toml`. If it also serves other sites (as on kmbhelp), **never replace** the file, otherwise their routes are lost: exchange only the block `[[routes.hosts]]` for `seals.ppc.at` with its `[[routes.hosts.paths]]` (section 9C). Then reload as in [neustart.md](neustart.md). Then install the new program and restart `seal-api` (the signing key stays as it is):
+With sedat: if sedat serves **only** `seals.ppc.at`, `sudo install -m 640 -o root -g sedat deploy/sedat/sedat.toml /etc/sedat/sedat.toml`. If it also serves other sites (as on kmbhelp), **never replace** the file, otherwise their routes are lost: exchange only the block `[[routes.hosts]]` for `seals.ppc.at` with its `[[routes.hosts.paths]]`. `sudo bash deploy/sedat/seal-sedat-block` does this: without a further word it only checks and shows the difference, with `uebernehmen` (apply) it backs up the file, exchanges the block and reloads sedat, with `zurueck` (back) it restores the backup. After replacing by hand, reload as in [neustart.md](neustart.md). Then install the new program and restart `seal-api` (the signing key stays as it is):
 
 ```bash
 sudo install -m 755 target/release/seal-api /usr/local/bin/seal-api

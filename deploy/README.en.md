@@ -9,7 +9,8 @@ Templates for the server `seals.ppc.at`. They are set up following [docs/en/inst
 | `ssh/10-ppc.conf` | `/etc/ssh/sshd_config.d/10-ppc.conf` | SSH hardening, login only as `sealsadmin` with a key |
 | `nginx/seals.ppc.at` | `/etc/nginx/sites-available/seals.ppc.at` | Entry point variant A (nginx): complete with HTTPS, portal from `/var/www/seals`, error pages per language, forwarding to `seal-api`, rate limiting |
 | `apache/seals.ppc.at.conf` | `/etc/apache2/sites-available/seals.ppc.at.conf` | Entry point variant B (Apache 2.4): complete with HTTPS, portal from `/var/www/seals`, forwarding to `seal-api` |
-| `sedat/sedat.toml` | `/etc/sedat/sedat.toml` | Entry point variant C ([sedat](https://github.com/WPreier/sedat), as of 0.3.1): complete with HTTPS, portal through Seda, forwarding to `seal-api`, rate limiting, bans; with a shared sedat take over only the block `[[routes.hosts]]` |
+| `sedat/sedat.toml` | `/etc/sedat/sedat.toml` | Entry point variant C ([sedat](https://github.com/WPreier/sedat), since 0.3.3): complete with HTTPS, portal through Seda, forwarding to `seal-api`, rate limiting, bans; with a shared sedat take over only the block `[[routes.hosts]]` |
+| `sedat/seal-sedat-block` | stays in the repository | Exchanges only the block for `seals.ppc.at` in an `/etc/sedat/sedat.toml` shared with other sites, with check, backup and way back (since 0.4.2) |
 | `sedat/override.conf` | `/etc/systemd/system/sedat.service.d/override.conf` | Addition to the sedat unit: `/var/lib/sedat` stays `sedat:sedat` |
 | `sedat/sedat-zertifikat` | `/usr/local/bin/sedat-zertifikat` | certbot hook: provide the certificate for sedat |
 | `systemd/seal-api.service` | `/etc/systemd/system/seal-api.service` | Service `seal-api` (since 0.2.0), signing key through `LoadCredential` |

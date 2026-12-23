@@ -9,7 +9,8 @@ Vorlagen für den Server `seals.ppc.at`. Eingerichtet werden sie nach [docs/inst
 | `ssh/10-ppc.conf` | `/etc/ssh/sshd_config.d/10-ppc.conf` | SSH-Härtung, Anmeldung nur als `sealsadmin` mit Schlüssel |
 | `nginx/seals.ppc.at` | `/etc/nginx/sites-available/seals.ppc.at` | Eingang Variante A (nginx): vollständig mit HTTPS, Portal aus `/var/www/seals`, Fehlerseiten je Sprache, Weiterleitung an `seal-api`, Ratenbegrenzung |
 | `apache/seals.ppc.at.conf` | `/etc/apache2/sites-available/seals.ppc.at.conf` | Eingang Variante B (Apache 2.4): vollständig mit HTTPS, Portal aus `/var/www/seals`, Weiterleitung an `seal-api` |
-| `sedat/sedat.toml` | `/etc/sedat/sedat.toml` | Eingang Variante C ([sedat](https://github.com/WPreier/sedat), Stand 0.3.1): vollständig mit HTTPS, Portal über Seda, Weiterleitung an `seal-api`, Ratenbegrenzung, Sperren; bei geteiltem sedat nur den Block `[[routes.hosts]]` übernehmen |
+| `sedat/sedat.toml` | `/etc/sedat/sedat.toml` | Eingang Variante C ([sedat](https://github.com/WPreier/sedat), ab 0.3.3): vollständig mit HTTPS, Portal über Seda, Weiterleitung an `seal-api`, Ratenbegrenzung, Sperren; bei geteiltem sedat nur den Block `[[routes.hosts]]` übernehmen |
+| `sedat/seal-sedat-block` | bleibt im Repository | Tauscht in einer mit anderen Seiten geteilten `/etc/sedat/sedat.toml` nur den Block für `seals.ppc.at` aus, mit Prüfung, Sicherung und Rückweg (ab 0.4.2) |
 | `sedat/override.conf` | `/etc/systemd/system/sedat.service.d/override.conf` | Ergänzung zur sedat-Einheit: `/var/lib/sedat` bleibt `sedat:sedat` |
 | `sedat/sedat-zertifikat` | `/usr/local/bin/sedat-zertifikat` | certbot-Hook: Zertifikat für sedat bereitstellen |
 | `systemd/seal-api.service` | `/etc/systemd/system/seal-api.service` | Dienst `seal-api` (ab 0.2.0), Signaturschlüssel über `LoadCredential` |

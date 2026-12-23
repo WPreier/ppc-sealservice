@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Tauscht in einer mit anderen Seiten geteilten sedat.toml NUR den Block [[routes.hosts]] für
+# seals.ppc.at gegen den aus deploy/sedat/sedat.toml aus. Alle anderen Zeilen bleiben gleich.
+#   sudo bash deploy/sedat/seal-sedat-block             nur vorbereiten: prüfen und Unterschied zeigen
+#   sudo bash deploy/sedat/seal-sedat-block uebernehmen sichern, übernehmen, sedat neu laden
+#   sudo bash deploy/sedat/seal-sedat-block zurueck     letzte Sicherung zurückholen, neu laden
+# Schreibt mit "cat" in die bestehende Datei (Besitzer, Rechte und Inode bleiben).
+set -euo pipefail
+cd "$(dirname "$0")"
+ziel="${SEDAT_TOML:-/etc/sedat/sedat.toml}"
+sedat="${SEDAT_BIN:-/usr/local/bin/sedat}"
+sicherung="$ziel.vor-ppc-seal"
+neu="$ziel.ppc-seal-neu"
+laden() { if [ -n "${SEDAT_LADEN:-}" ]; then $SEDAT_LADEN; else systemctl kill --kill-whom=main -s HUP sedat; fi; }
+
+[ -w "$ziel" ] || { echo "FEHLER: $ziel nicht schreibbar (mit sudo aufrufen)" >&2; exit 1; }
+
+if [ "${1:-}" = zurueck ]; then
+  [ -s "$sicherung" ] || { echo "FEHLER: keine Sicherung $sicherung" >&2; exit 1; }
+  cat "$sicherung" > "$ziel"; laden
+  echo "Zurückgeholt aus $sicherung, sedat neu geladen."; exit 0
+fi
+
+# Gibt den Block aus (teil=block) oder ersetzt ihn durch die Datei "ersatz" (teil=rest).
+# Der Block beginnt mit [[routes.hosts]], dessen host seals.ppc.at ist, und endet vor der
+# nächsten Tabelle, die nicht [[routes.hosts.paths]] ist; Kommentare und Leerzeilen direkt
+# vor dieser Tabelle gehören schon zu ihr.
+trenne() { # Datei teil ersatz
+  awk -v teil="$2" -v ersatz="$3" '
+    { z[NR] = $0 }
+    END {
+      for (i = 1; i <= NR; i++) if (z[i] ~ /^[ \t]*\[\[routes\.hosts\]\]/) {
+        for (k = i + 1; k <= NR && z[k] !~ /^[ \t]*\[/; k++)
+          if (z[k] ~ /^[ \t]*host[ \t]*=[ \t]*"seals\.ppc\.at"/) { a = i; n++ }
+      }
+      if (n != 1) { print "Block für seals.ppc.at " (n + 0) "-mal gefunden, erwartet 1" > "/dev/stderr"; exit 3 }
+      for (e = a + 1; e <= NR; e++) if (z[e] ~ /^[ \t]*\[/ && z[e] !~ /^[ \t]*\[\[routes\.hosts\.paths\]\]/) break
+      while (e - 1 > a && z[e - 1] ~ /^[ \t]*(#.*)?$/) e--
+      if (teil == "block") { for (i = a; i < e; i++) print z[i]; exit }
+      for (i = 1; i < a; i++) print z[i]
+      if (ersatz != "") while ((getline l < ersatz) > 0) print l
+      for (i = e; i <= NR; i++) print z[i]
+    }' "$1"
+}
+
+umask 077
+tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+trenne sedat.toml block "" > "$tmp/block"
+trenne "$ziel" rest "$tmp/block" > "$tmp/neu"
+# Gegenprobe: außerhalb des Blocks darf sich nichts geändert haben.
+trenne "$ziel" rest "" > "$tmp/alt-rest"
+trenne "$tmp/neu" rest "" > "$tmp/neu-rest"
+cmp -s "$tmp/alt-rest" "$tmp/neu-rest" || { echo "FEHLER: andere Zeilen wären verändert, nichts übernommen" >&2; exit 1; }
+
+cp -p "$ziel" "$neu"; cat "$tmp/neu" > "$neu"
+"$sedat" --version
+"$sedat" --config "$neu" --validate || { echo "FEHLER: neue Konfiguration ungültig, nichts übernommen (siehe $neu; braucht sedat ab 0.3.3)" >&2; exit 1; }
+
+if [ "${1:-}" = uebernehmen ]; then
+  if cmp -s "$ziel" "$neu"; then echo "Schon aktuell."; rm -f "$neu"; exit 0; fi
+  cp -p "$ziel" "$sicherung"
+  cat "$neu" > "$ziel"; rm -f "$neu"; laden
+  echo "Übernommen, sedat neu geladen. Zurück: sudo bash $PWD/seal-sedat-block zurueck"
+else
+  diff -u "$ziel" "$neu" || true
+  rm -f "$neu"
+  echo "Nur geprüft, nichts geändert. Übernehmen: sudo bash $PWD/seal-sedat-block uebernehmen"
+fi

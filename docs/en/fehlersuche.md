@@ -2,7 +2,7 @@
 
 *Deutsch: [fehlersuche.md](../fehlersuche.md)*
 
-As of 0.4.1 (23.12.2026). Applies to a server set up according to [installation.md](installation.md). Restarting: [neustart.md](neustart.md).
+As of 0.4.2 (23.12.2026). Applies to a server set up according to [installation.md](installation.md). Restarting: [neustart.md](neustart.md).
 
 Commands on the server are Bash (as `sealsadmin`, with `sudo`); commands on the Windows PC are PowerShell. The service `seal-api` exists since version 0.2.0; on a server where it is not set up yet (section 10 of the installation), leave out lines with `seal-api`.
 
@@ -189,6 +189,7 @@ The commands at the admin socket: `health` (is the process alive), `ready` (read
 | `socat: … No such file or directory` | sedat is not running, or `admin_socket` in the configuration points elsewhere. |
 | `selftest` reports `FAIL restart_required` | A change needs a restart instead of a reload: `sudo systemctl restart sedat` (see [neustart.md](neustart.md)). |
 | `ready` reports `ERR not_ready` | The running configuration differs from the one at the start; restart. |
+| `400` on `/v1/…` and `/log/…`, `seal-api` answers correctly when called directly | sedat sends the PROXY protocol or shortens the path: `proxy_protocol_outbound = "off"` and `strip_prefix = false` are missing in the API routes (sedat since 0.3.3, PPC-Seal since 0.4.2): `sudo bash deploy/sedat/seal-sedat-block uebernehmen`. |
 | `upstream health: down` in the journal, response `503 all upstreams down` | `seal-api` is not running or `/v1/health` does not answer with 2xx (e.g. `503` because the database is not reachable): `curl -sS http://127.0.0.1:8092/v1/health`. |
 | Customer gets `429 Too Many Requests` | Rate limiting applies (100/s per IP, route 20/s). If the need is legitimate, raise `rate_limit_per_ip` in the configuration and reload. |
 | Customer gets no response any more, `bans` lists their IP | Banned after repeated violations (10 min, extended by further requests). To lift: `echo "unban IP-ADRESSE" \| sudo socat - UNIX-CONNECT:/var/lib/sedat/admin.sock`. |

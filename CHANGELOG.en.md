@@ -4,6 +4,14 @@
 
 Every change gets a new version number (see [docs/en/versionierung.md](docs/en/versionierung.md)) and an entry here with who, what and when. Dates are day.month.year, times Vienna time; quotations are translated.
 
+## [0.4.2] (23.12.2026)
+
+Who: Claude (Anthropic) on behalf of Wolfgang Preier (output from kmbhelp 23.12.2026, 20:07: installing 0.4.0). What: fixed an error in the sedat configuration, helper script, documentation.
+
+* **Fixed:** `deploy/sedat/sedat.toml` did not forward the API correctly: sedat removed `/v1`, `/log`, `/seals` and `/keys` from the path, and with a sedat that sends the PROXY protocol for other sites, `seal-api` answered `400`. The API routes now set `strip_prefix = false` and `proxy_protocol_outbound = "off"`; this needs **sedat 0.3.3 or later**.
+* **New `deploy/sedat/seal-sedat-block`:** exchanges only the block for `seals.ppc.at` in a `sedat.toml` shared with other sites (check, apply with backup, back).
+* **Tests:** tried out with sedat 0.3.3, Seda 0.2.11 and the real `seal-api`, configuration as on kmbhelp with several sites: submission, proof, log, keys, portal; other sites unchanged, way back checked.
+
 ## [0.4.1] (23.12.2026)
 
 Who: Claude (Anthropic) on behalf of Wolfgang Preier (report 23.12.2026, 19:50: errors when installing 0.4.0 on kmbhelp). What: documentation.
@@ -221,6 +229,7 @@ Who: Claude (Anthropic) on behalf of Wolfgang Preier (decision O-102, 9.12.2026,
 * Documentation: architecture, API v1 (draft), log format, versioning, security audit.
 * Security report under the CRA (`ci/sicherheitsbericht.sh`), weekly and after every merge, online on the branch `sicherheitsberichte`; CI for format, Clippy, tests, cargo deny.
 
+[0.4.2]: https://github.com/WPreier/ppc-sealservice/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/WPreier/ppc-sealservice/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/WPreier/ppc-sealservice/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/WPreier/ppc-sealservice/compare/v0.3.0...v0.3.1

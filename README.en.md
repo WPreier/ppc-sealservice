@@ -2,7 +2,7 @@
 
 *Deutsch: [README.md](README.md)*
 
-**Version 0.4.1 · Service `seals.ppc.at` · Apache-2.0 (code and documentation)**
+**Version 0.4.2 · Service `seals.ppc.at` · Apache-2.0 (code and documentation)**
 
 **Setting up a server:** [Installation](docs/en/installation.md) · [Restart](docs/en/neustart.md) · [Troubleshooting](docs/en/fehlersuche.md) · [Configuration files](deploy/README.en.md)
 

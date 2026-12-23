@@ -1,5 +1,5 @@
 # sedat für seals.ppc.at (Eingang Variante C).
-# Ziel: /etc/sedat/sedat.toml (root:sedat, 0640). Passt zu sedat 0.2.17 und zur Einheit
+# Ziel: /etc/sedat/sedat.toml (root:sedat, 0640). Passt zu sedat ab 0.3.3 und zur Einheit
 # deploy/sedat.service aus dem sedat-Repository. Prüfen: sedat --config /etc/sedat/sedat.toml --validate
 # Alle Felder: https://github.com/WPreier/sedat/blob/main/docs/CONFIG.md
 schema_version = 1
@@ -60,10 +60,15 @@ response_headers = [
   { name = "Cache-Control", value = "no-cache" },
 ]
 
+# seal-api braucht den vollen Pfad (/v1/health, nicht /health): strip_prefix = false. Es versteht
+# kein PROXY-Protokoll: proxy_protocol_outbound = "off". Beides gibt es ab sedat 0.3.3.
+
 # API v1: Hashes einreichen, Nachweise abholen, Gesundheit
 [[routes.hosts.paths]]
 prefix = "/v1"
 upstream = "http://127.0.0.1:8092"
+strip_prefix = false
+proxy_protocol_outbound = "off"
 upstream_allowlist = ["127.0.0.1"]
 upstream_health_interval_secs = 10
 upstream_health_method = "get"
@@ -79,6 +84,8 @@ response_headers = [{ name = "X-Content-Type-Options", value = "nosniff" }]
 [[routes.hosts.paths]]
 prefix = "/log"
 upstream = "http://127.0.0.1:8092"
+strip_prefix = false
+proxy_protocol_outbound = "off"
 upstream_allowlist = ["127.0.0.1"]
 retry_max = 1
 retry_methods = ["GET", "HEAD"]
@@ -87,6 +94,8 @@ response_headers = [{ name = "X-Content-Type-Options", value = "nosniff" }]
 [[routes.hosts.paths]]
 prefix = "/seals"
 upstream = "http://127.0.0.1:8092"
+strip_prefix = false
+proxy_protocol_outbound = "off"
 upstream_allowlist = ["127.0.0.1"]
 retry_max = 1
 retry_methods = ["GET", "HEAD"]
@@ -95,6 +104,8 @@ response_headers = [{ name = "X-Content-Type-Options", value = "nosniff" }]
 [[routes.hosts.paths]]
 prefix = "/keys"
 upstream = "http://127.0.0.1:8092"
+strip_prefix = false
+proxy_protocol_outbound = "off"
 upstream_allowlist = ["127.0.0.1"]
 retry_max = 1
 retry_methods = ["GET", "HEAD"]
